@@ -42,13 +42,13 @@ src.innerHTML=html;
 if(!failed){
   var base=B.invoiceBase(fl), box=document.getElementById('invBase');
   var eligible=m.invoice==='eligible';
-  var note=base>0?(eligible?'年包彩豆与充值彩豆可开具消费发票，按整笔申请。':INV[0]):
+  var note=base>0?(eligible?'套餐彩豆与加油包彩豆可开具消费发票，按整笔申请。':INV[0]):
     '这笔消费仅使用免费彩豆，不开票。';
   box.hidden=false;
   box.style.marginTop='14px';
   var bt=B.invoiceLines(fl), gifted=bt.some(function(x){return !x.plain;});
   var lines=gifted?bt.map(function(x){return '<div class="ded-row"><span>'+B.esc(x.label)+' <em class="src-note">'+B.fmt(x.beans)+' 彩豆'+(x.plain?' × 1':' × 未分摊 '+B.money(x.remainPaid)+' ÷ 未使用 '+B.fmt(x.remainBeans)+' 彩豆')+'</em></span><b>'+B.money(x.amount)+'</b></div>';}).join(''):'';
-  if(gifted&&eligible) note='按来源年包或充值订单的未分摊实付 ÷ 未使用彩豆折算，赠送部分不开票；批次用完时合计等于实付。按整笔申请。';
+  if(gifted&&eligible) note='按来源套餐或加油包订单的未分摊实付 ÷ 未使用彩豆折算，赠送部分不开票；批次用完时合计等于实付。按整笔申请。';
   box.innerHTML='<div class="ded-list">'+lines+'<div class="ded-row total"><span>'+(m.invoice==='pending'||m.invoice==='done'?'开票金额':'可开票金额')+'</span><b>'+B.money(eligible||m.invoice==='pending'||m.invoice==='done'?base:0)+'</b></div></div>'+
     '<p class="ded-note">'+note+'</p>';
 }

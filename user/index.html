@@ -150,29 +150,28 @@ document.addEventListener('click',function(e){
 (function(){
 var B=window.BeanPlan;
 function render(){
-  var b=B.buckets(), s=B.monthStats(), cp=B.currentPlan(), cfg=B.loadCfg(), personal=B.isPersonal();
+  var b=B.buckets(), s=B.monthStats(), acts=B.activePlans(), cp=acts[0]||null, cfg=B.loadCfg(), personal=B.isPersonal();
   document.getElementById('welcome').textContent='欢迎回来，'+(personal?'张敏':'李用户');
   document.getElementById('ovBalance').textContent=B.fmt(b.total)+' 彩豆';
   document.getElementById('ovBalanceLabel').textContent=B.walletName()+'余额';
-  document.getElementById('ovBalanceSub').textContent=(personal?'免费 '+B.fmt(b.free)+' · ':'')+'年包 '+B.fmt(b.plan)+' · 充值 '+B.fmt(b.recharge);
+  document.getElementById('ovBalanceSub').textContent=(personal?'免费 '+B.fmt(b.free)+' · ':'')+'套餐 '+B.fmt(b.plan)+' · 加油包 '+B.fmt(b.recharge);
   document.getElementById('ovCalls').textContent=s.calls;
   document.getElementById('ovConsume').textContent=B.fmt(s.consume)+' 彩豆';
   var planCard;
   if(cp){
-    var ups=B.upgradeTargets(cp);
-    planCard='<div class="panel bp-card"><div><h4>'+B.esc(cp.name)+'年包 · 剩余 '+B.fmt(cp.remaining)+' 彩豆</h4><p>'+cp.expireAt+' 到期，剩余 '+cp.daysLeft+' 天</p><div class="bp-progress"><i style="width:'+Math.max(2,cp.remaining/cp.total*100).toFixed(1)+'%"></i></div></div>'+
-      (ups.length?'<a class="bp-btn ghost" href="recharge-add.html?type=upgrade&plan='+encodeURIComponent(cp.id)+'">升级年包</a>':'<a class="bp-btn ghost" href="balance.html">查看</a>')+'</div>';
+    var totAll=acts.reduce(function(n,x){return n+x.total;},0)||cp.total;
+    var planTitle=acts.length>1?'当前 '+acts.length+' 份套餐生效中 · 共剩余 '+B.fmt(b.plan)+' 彩豆':B.esc(cp.name)+B.cycleLabel(cp.cycle)+'套餐 · 剩余 '+B.fmt(cp.remaining)+' 彩豆';
+    var planSub=acts.length>1?'最早到期：'+B.esc(cp.name)+B.cycleLabel(cp.cycle)+'（'+cp.expireAt+'，剩 '+cp.daysLeft+' 天），可叠加月/年付或加油包':cp.expireAt+' 到期（剩余 '+cp.daysLeft+' 天），可叠加月/年付或加油包';
+    planCard='<div class="panel bp-card"><div><h4>'+planTitle+'</h4><p>'+planSub+'</p><div class="bp-progress"><i style="width:'+Math.max(2,b.plan/totAll*100).toFixed(1)+'%"></i></div></div>'+
+      '<a class="bp-btn ghost" href="balance.html">查看</a></div>';
   } else {
-    var st=B.cheapestPlan();
-    planCard=st?'<div class="panel bp-card"><div><h4>年包最高赠送 '+B.maxRatio()+'% 彩豆</h4><p>'+B.esc(st.name)+' '+B.money(st.price,0)+' 起，'+cfg.validityMonths+' 个月有效</p></div><a class="bp-btn ghost" href="recharge-list.html#plans">了解年包</a></div>':'';
+    var st=B.cheapestPlan('year',cfg), stm=B.cheapestPlan('month',cfg);
+    planCard=st?'<div class="panel bp-card"><div><h4>订阅套餐最高赠 '+B.maxRatio('year',cfg)+'% 彩豆</h4><p>'+(stm?'月付 '+B.money(stm.price,0)+'/月起 · ':'')+'年付 '+B.money(st.price,0)+'/年起，可叠加永久加油包</p></div><a class="bp-btn ghost" href="recharge-list.html#plans">查看套餐</a></div>':'';
   }
   var freeCard;
-  var mOn=cfg.monthly&&cfg.monthly.on;
-  if(personal&&cfg.login.on){
+  if(personal&&cfg.login&&cfg.login.on){
     var done=s.login>=cfg.login.cap;
-    freeCard='<div class="panel bp-card"><div><h4>'+(done?'本月登录赠豆已领满':'今日登录赠豆已到账')+'</h4><p>'+(mOn?'本月月度赠豆 '+B.fmtInt(s.monthly)+' · ':'')+'登录赠豆 '+B.fmtInt(s.login)+' / '+cfg.login.cap+' · 免费彩豆 '+B.fmt(b.free)+'，'+b.freeExpire+' 到期</p><div class="bp-progress"><i style="width:'+Math.min(100,s.login/cfg.login.cap*100).toFixed(1)+'%"></i></div></div><button type="button" class="bp-link" data-bp-rules>规则</button></div>';
-  } else if(personal&&mOn){
-    freeCard='<div class="panel bp-card"><div><h4>本月月度赠豆已到账</h4><p>本月赠送 '+B.fmtInt(s.monthly)+' 彩豆 · 免费彩豆 '+B.fmt(b.free)+'，'+b.freeExpire+' 到期</p></div><button type="button" class="bp-link" data-bp-rules>规则</button></div>';
+    freeCard='<div class="panel bp-card"><div><h4>'+(done?'本月登录赠豆已领满':'今日登录赠豆已到账')+'</h4><p>登录赠豆 '+B.fmtInt(s.login)+' / '+cfg.login.cap+' · 免费彩豆 '+B.fmt(b.free)+'，'+b.freeExpire+' 到期</p><div class="bp-progress"><i style="width:'+Math.min(100,s.login/cfg.login.cap*100).toFixed(1)+'%"></i></div></div><button type="button" class="bp-link" data-bp-rules>规则</button></div>';
   } else freeCard='';
   var strip=document.getElementById('ovStrip');
   strip.classList.toggle('one',!(planCard&&freeCard));

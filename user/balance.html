@@ -28,14 +28,14 @@
 <main class="main-content"><section class="page-head"><div><h2>彩豆管理</h2></div><button type="button" class="bp-link-btn" data-bp-rules>彩豆规则</button></section>
 <section class="bp-balance-grid">
 <article class="panel bp-card" id="bpBalance" aria-label="彩豆余额"></article>
-<article class="panel bp-card bp-plan-mini" id="bpPlanMini" aria-label="年包"></article>
+<article class="panel bp-card bp-plan-mini" id="bpPlanMini" aria-label="我的套餐"></article>
 </section>
 <section class="panel warn-panel">
 <div class="section-head"><h3>余额预警</h3><span class="warn-meta">阈值 500 彩豆 · 平台默认</span></div>
 <div class="warn-body"><div class="warn-state"><span id="warnText"></span></div></div>
 </section>
 <section class="panel ledger-panel">
-<div class="section-head"><h3>彩豆变动明细</h3><div class="ledger-tools"><select id="lgType" aria-label="按业务类型筛选"><option value="all">全部类型</option><option value="recharge">单次充值</option><option value="plan">年包购买</option><option value="gift">免费彩豆</option><option value="consume">智能体消费</option><option value="expire">到期清零</option></select></div></div>
+<div class="section-head"><h3>彩豆变动明细</h3><div class="ledger-tools"><select id="lgType" aria-label="按业务类型筛选"><option value="all">全部类型</option><option value="plan">套餐购买</option><option value="booster">彩豆加油包</option><option value="gift">免费彩豆</option><option value="consume">智能体消费</option><option value="expire">到期清零</option></select></div></div>
 <div id="lgRows"></div>
 <div class="lg-empty hide" id="lgEmpty">暂无该类型的变动记录</div>
 <div class="records-footer"><span id="lgCount"></span><div class="pager"><button id="lgPrev" type="button" aria-label="上一页">‹</button><span class="page-current" id="lgCur">1</span><button id="lgNext" type="button" aria-label="下一页">›</button></div></div>
@@ -44,31 +44,37 @@
 <script>
 (function(){
 var B=window.BeanPlan, LG_SIZE=6, lgPage=1, lgType='all';
-var GROUP={recharge:'recharge',plan:'plan',upgrade:'plan',monthly:'gift',login:'gift',consume:'consume',expire:'expire'};
+var GROUP={booster:'booster',recharge:'booster',plan:'plan',login:'gift',consume:'consume',expire:'expire'};
 function renderTop(){
-  var b=B.buckets(), s=B.monthStats(), cfg=B.loadCfg(), personal=B.isPersonal(), cp=B.currentPlan();
+  var b=B.buckets(), s=B.monthStats(), cfg=B.loadCfg(), personal=B.isPersonal(), acts=B.activePlans();
   var pct=function(v){return b.total>0?(v/b.total*100).toFixed(2)+'%':'0';};
   var freeSub=b.freeExpire+' 到期';
-  var loginLine=(personal&&cfg.monthly&&cfg.monthly.on?'<span>本月月度赠豆 <b>'+B.fmtInt(s.monthly)+'</b></span>':'')+(personal&&cfg.login.on?'<span>本月登录赠豆 <b>'+B.fmtInt(s.login)+' / '+cfg.login.cap+'</b></span>':'');
-  document.getElementById('bpBalance').innerHTML='<div class="bp-card-head"><h3>'+B.walletName()+'余额</h3><span class="bp-note">'+(personal?'个人身份专用':'全体成员共用')+'</span></div>'+
+  var loginLine=personal&&cfg.login&&cfg.login.on?'<span>本月登录赠豆 <b>'+B.fmtInt(s.login)+' / '+cfg.login.cap+'</b></span>':'';
+  document.getElementById('bpBalance').innerHTML='<div class="bp-card-head"><h3>'+B.walletName()+'余额</h3><span class="bp-note">'+(personal?'个人身份专用':'全体成员共用 · 不限子账号数')+'</span></div>'+
     '<div class="bp-big">'+B.fmt(b.total)+' <small>彩豆</small></div>'+
     '<div class="bp-bar" aria-hidden="true"><i class="s-free" style="width:'+pct(b.free)+'"></i><i class="s-plan" style="width:'+pct(b.plan)+'"></i><i class="s-recharge" style="width:'+pct(b.recharge)+'"></i></div>'+
     '<div class="bp-legend'+(personal?'':' two')+'">'+(personal?'<div><span class="lab"><i class="bp-dot s-free"></i>免费彩豆</span><b>'+B.fmt(b.free)+'</b><em class="'+(b.free>0?'bp-exp':'')+'">'+freeSub+'</em></div>':'')+
-    '<div><span class="lab"><i class="bp-dot s-plan"></i>年包彩豆</span><b>'+B.fmt(b.plan)+'</b><em>'+(b.planExpire?b.planExpire+' 到期':'未购买年包')+'</em></div>'+
-    '<div><span class="lab"><i class="bp-dot s-recharge"></i>充值彩豆</span><b>'+B.fmt(b.recharge)+'</b><em>长期有效'+(b.rechargeGift?' · 累计获赠 '+B.fmtInt(b.rechargeGift):'')+'</em></div></div>'+
+    '<div><span class="lab"><i class="bp-dot s-plan"></i>套餐彩豆</span><b>'+B.fmt(b.plan)+'</b><em>'+(b.planExpire?'最早 '+b.planExpire+' 到期':'未购买套餐')+'</em></div>'+
+    '<div><span class="lab"><i class="bp-dot s-recharge"></i>加油包彩豆</span><b>'+B.fmt(b.recharge)+'</b><em>永久有效'+(b.rechargeGift?' · 累计获赠 '+B.fmtInt(b.rechargeGift):'')+'</em></div></div>'+
     '<div class="bp-month"><span>本月入账 <b>+'+B.fmt(s.income)+'</b></span><span>本月消费 <b>−'+B.fmt(s.consume)+'</b></span><span>本月成功调用 <b>'+s.calls+' 次</b></span>'+loginLine+'</div>';
   var mini=document.getElementById('bpPlanMini');
-  if(cp){
-    var ups=B.upgradeTargets(cp);
-    mini.innerHTML='<div class="bp-card-head"><h3>我的年包</h3><span class="bp-tag'+(cp.daysLeft<=30?' warn':'')+'">'+(cp.daysLeft<=30?'剩 '+cp.daysLeft+' 天到期':'生效中')+'</span></div>'+
-      '<div class="name">'+B.esc(cp.name)+'</div><div class="meta">'+cp.buyAt+' 至 '+cp.expireAt+(cp.upgrades.length?' · 已升级':'')+'</div>'+
-      '<div class="nums"><span>剩余 <b>'+B.fmt(cp.remaining)+'</b></span><span>总额 <b>'+B.fmtInt(cp.total)+'</b></span></div>'+
-      '<div class="bp-progress"><i style="width:'+Math.max(2,cp.remaining/cp.total*100).toFixed(1)+'%"></i></div>'+
-      '<div class="bp-note">已使用 '+B.fmt(cp.used)+' 彩豆，到期未使用部分清零</div>'+
-      '<div class="acts">'+(ups.length?'<a class="bp-btn" href="recharge-add.html?type=upgrade&plan='+encodeURIComponent(cp.id)+'">升级年包</a>':'')+'<a class="bp-btn ghost" href="recharge-list.html#plans">查看年包</a></div>';
+  if(acts.length){
+    var slots=acts.map(function(p){
+      return '<div class="bp-plan-slot">'+
+        '<div class="bp-plan-slot-hd"><b>'+B.esc(p.name)+' · '+B.cycleLabel(p.cycle)+'</b><span class="bp-tag'+(p.daysLeft<=30?' warn':'')+'">'+(p.daysLeft<=30?'剩 '+p.daysLeft+' 天':'生效中')+'</span></div>'+
+        '<div class="meta">'+p.buyAt+' 至 '+p.expireAt+'</div>'+
+        '<div class="nums"><span>剩余 <b>'+B.fmt(p.remaining)+'</b></span><span>总额 <b>'+B.fmtInt(p.total)+'</b></span></div>'+
+        '<div class="bp-progress"><i style="width:'+Math.max(2,p.remaining/p.total*100).toFixed(1)+'%"></i></div>'+
+        '</div>';
+    }).join('');
+    mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag">共 '+acts.length+' 份生效</span></div>'+
+      '<div class="bp-plan-stack">'+slots+'</div>'+
+      '<div class="bp-note" style="margin-top:10px">多份套餐按先到期先扣，到期未使用部分清零。</div>'+
+      '<div class="acts"><a class="bp-btn ghost" href="recharge-list.html#plans">套餐与加油包</a></div>';
   } else {
-    var st=B.cheapestPlan(), cfg2=B.loadCfg();
-    mini.innerHTML='<div class="bp-card-head"><h3>我的年包</h3><span class="bp-tag gray">未购买</span></div><p class="bp-empty-plan">'+(st?'年包最高赠送 '+B.maxRatio()+'% 彩豆，'+cfg2.validityMonths+' 个月有效。'+B.esc(st.name)+' '+B.money(st.price,0)+' 起，年度总彩豆 '+B.fmtInt(st.total)+'。':'暂无在售年包。')+'</p><div class="acts"><a class="bp-btn" href="recharge-list.html#plans">了解年包</a></div>';
+    var st=B.cheapestPlan('year',cfg), stm=B.cheapestPlan('month',cfg);
+    var desc=st?'年付最高赠 '+B.maxRatio('year',cfg)+'%（'+B.esc(st.name)+' '+B.money(st.price,0)+'/年起）'+(stm?'；月付 '+B.money(stm.price,0)+'/月起':'')+'，可叠加彩豆加油包。':'暂无在售套餐。';
+    mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag gray">未购买</span></div><p class="bp-empty-plan">'+desc+'</p><div class="acts"><a class="bp-btn" href="recharge-list.html#plans">了解套餐</a></div>';
   }
   document.getElementById('warnText').textContent=b.total<500?'当前余额 '+B.fmt(b.total)+' 彩豆，已低于预警阈值。':'当前余额 '+B.fmt(b.total)+' 彩豆，未触发预警。'+(personal?'':'余额低于阈值时通知机构主账号及具备“彩豆管理”权限的成员。');
 }
@@ -76,10 +82,10 @@ function renderLedger(){
   var all=B.ledger().filter(function(r){return lgType==='all'||GROUP[r.flow.kind]===lgType;});
   var pages=Math.max(1,Math.ceil(all.length/LG_SIZE)); lgPage=Math.min(Math.max(1,lgPage),pages);
   document.getElementById('lgRows').innerHTML=all.slice((lgPage-1)*LG_SIZE,lgPage*LG_SIZE).map(function(r){
-    var fl=r.flow,k=B.KIND[fl.kind],d=r.delta,meta=[fl.time];
-    if(fl.orderNo&&fl.kind!=='monthly')meta.push('业务单号：'+fl.orderNo);
+    var fl=r.flow,k=B.KIND[fl.kind]||B.KIND.booster,d=r.delta,meta=[fl.time];
+    if(fl.orderNo)meta.push('业务单号：'+fl.orderNo);
     if(fl.channel)meta.push(fl.channel);
-    var parts=(fl.kind==='consume'||fl.kind==='expire')?'<div class="lg-parts">'+B.partsText(fl)+'</div>':fl.kind==='recharge'&&fl.gift?'<div class="lg-parts">实付 '+B.money(fl.paid,0)+' · 充值 '+B.fmtInt(fl.paid)+' + 赠送 '+B.fmtInt(fl.gift)+' 彩豆</div>':'';
+    var parts=(fl.kind==='consume'||fl.kind==='expire')?'<div class="lg-parts">'+B.partsText(fl)+'</div>':(fl.kind==='booster'||fl.kind==='plan')&&fl.gift?'<div class="lg-parts">实付 '+B.money(fl.paid,0)+' · 基础 '+B.fmtInt(fl.paid)+' + 赠送 '+B.fmtInt(fl.gift)+' 彩豆</div>':'';
     return '<div class="lg-row"><div class="lg-icon '+k.cls+'">'+k.icon+'</div><div><div class="lg-title">'+B.esc(B.flowTitle(fl))+'</div><div class="lg-meta">'+B.esc(meta.join(' · '))+'</div>'+parts+
       '<div class="lg-bal">'+B.walletName()+'：<b>'+B.fmt(r.before)+'</b> → <b>'+B.fmt(r.after)+'</b></div></div><div class="lg-amt '+(fl.kind==='expire'?'zero':d>=0?'plus':'minus')+'">'+(d>=0?'+':'−')+B.fmt(Math.abs(d))+' 彩豆</div></div>';
   }).join('');

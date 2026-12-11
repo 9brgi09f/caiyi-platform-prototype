@@ -1,37 +1,110 @@
 /**
- * 彩豆年包 / 单次充值 / 免费彩豆 原型共享模型
- * - 配置（运营端可改）：caiyi.beanplan.config.v1
- * - 账本（用户端两种身份）：caiyi.beanplan.v1
- * 原型使用固定业务日期，保证月度赠豆、登录赠豆与有效期演示稳定。
+ * 彩翼平台收费方案（月/年付套餐 · 彩豆加油包 · 免费彩豆 · 监管/区域版咨询）原型共享模型
+ * - 配置（运营端可改）：caiyi.beanplan.config.v2
+ * - 账本（用户端企业/个人身份）：caiyi.beanplan.v2
+ * - 咨询线索（监管/区域版）：caiyi.beanplan.leads.v1
+ * 原型使用固定业务日期，保证登录赠豆、限购与有效期演示稳定。
  */
 (function () {
   'use strict';
 
-  var STATE_KEY = 'caiyi.beanplan.v1';
-  var CFG_KEY = 'caiyi.beanplan.config.v1';
+  var STATE_KEY = 'caiyi.beanplan.v2';
+  var CFG_KEY = 'caiyi.beanplan.config.v2';
+  var LEADS_KEY = 'caiyi.beanplan.leads.v1';
   var WS_KEY = 'caiyi.beanplan.ws';
   var TODAY = '2026-11-18';
-  var MAX_ON_SALE = 6; // 在售年包上限，保证用户端卡片可读
-  // 2026-11-25：年包升级本期不做，入口与下单均关闭（测算与分摊代码保留，改为 true 可恢复）
-  var UPGRADE_ENABLED = false;
+  var MAX_ON_SALE = 6; // 单周期在售套餐 / 在售加油包上限
+  var UPGRADE_ENABLED = false; // 套餐升级本期不做
 
   var DEFAULT_CFG = {
-    plans: [
-      { tier: 'starter', name: '入门版', price: 5980, ratio: 30, on: true },
-      { tier: 'standard', name: '标准版', price: 30980, ratio: 40, on: true },
-      { tier: 'pro', name: '专业版', price: 60980, ratio: 50, on: true }
+    cfgVersion: 2,
+    yearValidityMonths: 12,
+    monthValidityMonths: 1,
+    yearLimitPerNaturalYear: 1,
+    monthLimitPerNaturalMonth: 1,
+    yearPlans: [
+      {
+        tier: 'basic', name: '基础版', audience: '采购人、供应商', price: 5980, ratio: 30, hot: false, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，按任务灵活扣费', '可与月付套餐、彩豆加油包叠加使用']
+      },
+      {
+        tier: 'pro', name: '专业版', audience: '中型代理机构', price: 39800, ratio: 40, hot: true, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，高频用量更省', '优先客服响应支持', '可与月付套餐、彩豆加油包叠加使用']
+      },
+      {
+        tier: 'flagship', name: '旗舰版', audience: '大型代理机构 / 集采中心', price: 69800, ratio: 50, hot: false, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，充足额度保障', '专属客户成功经理服务', '可与月付套餐、彩豆加油包叠加使用']
+      }
     ],
-    validityMonths: 12,
-    small: [100, 500, 1000],
-    customMin: 10,
-    customMax: 10000,
-    rechargeGift: { on: true, ratio: 100, start: '2026-11-15', end: '2026-12-31' }, // 限时充值赠送，档位与自定义金额统一比例
-    monthly: { on: true, beans: 50 },
+    monthPlans: [
+      {
+        tier: 'basic', name: '基础版', audience: '采购人、供应商', price: 598, ratio: 10, hot: false, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，按月灵活试用', '可与年付套餐、彩豆加油包叠加使用']
+      },
+      {
+        tier: 'pro', name: '专业版', audience: '中型代理机构', price: 4680, ratio: 20, hot: true, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，高频用量更省', '优先客服响应支持', '可与年付套餐、彩豆加油包叠加使用']
+      },
+      {
+        tier: 'flagship', name: '旗舰版', audience: '大型代理机构 / 集采中心', price: 6680, ratio: 30, hot: false, on: true,
+        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，充足额度保障', '专属客户成功经理服务', '可与年付套餐、彩豆加油包叠加使用']
+      }
+    ],
+    boosters: [
+      { code: 'small', name: '小额包', price: 40, ratio: 0, desc: '轻度尝鲜，随用随充', on: true },
+      { code: 'medium', name: '中额包', price: 100, ratio: 5, desc: '日常高频，最受欢迎', on: true },
+      { code: 'large', name: '大额包', price: 400, ratio: 10, desc: '批量采购，更高赠送', on: true }
+    ],
     login: { on: true, beans: 5, cap: 50 },
     history: [
-      { time: '2026-11-10 10:00', item: '年包价格与赠送比例', before: '—', after: '入门版 ¥5,980 / 30% · 标准版 ¥30,980 / 40% · 专业版 ¥60,980 / 50%', by: '管理员' }
+      {
+        time: '2026-11-10 10:00',
+        item: '收费方案初始化',
+        after: '年付 基础/专业/旗舰（¥5,980 30% · ¥39,800 40% · ¥69,800 50%）；月付 基础/专业/旗舰（¥598 10% · ¥4,680 20% · ¥6,680 30%）；加油包 ¥40(0%) / ¥100(5%) / ¥400(10%)；个人登录赠豆 5/天（月上限 50）',
+        by: '管理员'
+      }
     ]
   };
+
+  var LEAD_STATUS = {
+    pending: { label: '待跟进', cls: 'pending' },
+    following: { label: '跟进中', cls: 'following' },
+    done: { label: '已转化', cls: 'done' },
+    closed: { label: '已关闭', cls: 'closed' }
+  };
+
+  var DEFAULT_LEADS = [
+    {
+      id: 'LD202611120935',
+      time: '2026-11-12 09:35',
+      type: '监管 / 区域版',
+      org: '惠州市某区公共资源交易中心',
+      contact: '陈主任',
+      phone: '13800138201',
+      scale: '区域级平台 · 年项目量 2,000+',
+      remark: '希望了解监管看板、全部查询类智能体不限次使用及本地化部署方案。',
+      source: '门户定价页',
+      status: 'pending',
+      assignee: '',
+      followNote: '',
+      updatedAt: '2026-11-12 09:35'
+    },
+    {
+      id: 'LD202611081520',
+      time: '2026-11-08 15:20',
+      type: '企业大单定制',
+      org: '粤港澳某大型建设集团采购中心',
+      contact: '林总监',
+      phone: '13922184560',
+      scale: '集团级 · 12 家下属单位共用',
+      remark: '咨询旗舰版年付叠加专属顾问服务及集团统一结算方案。',
+      source: '工作台套餐与充值页',
+      status: 'following',
+      assignee: '王顾问',
+      followNote: '11-10 已电话对接需求，约下周二线上演示监管看板。',
+      updatedAt: '2026-11-10 14:20'
+    }
+  ];
 
   // ---------- 工具 ----------
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -54,7 +127,9 @@
   function addMonths(dateStr, months) {
     var p = dateStr.split('-').map(Number);
     var d = new Date(p[0], p[1] - 1 + months, p[2]);
-    d.setDate(d.getDate() - 1);
+    // 到期日 = 对应日前一天；目标月无对应日（如 1 月 31 日 + 1 个月）时取目标月最后一天
+    if (d.getDate() !== p[2]) d = new Date(p[0], p[1] - 1 + months + 1, 0);
+    else d.setDate(d.getDate() - 1);
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
   function daysBetween(a, b) {
@@ -69,51 +144,111 @@
   function param(k) { return new URLSearchParams(location.search).get(k); }
 
   // ---------- 配置 ----------
+  function normalizeCfg(c) {
+    if (!c || c.cfgVersion !== 2 || !Array.isArray(c.yearPlans) || !Array.isArray(c.monthPlans) || !Array.isArray(c.boosters)) {
+      return clone(DEFAULT_CFG);
+    }
+    if (!c.login) c.login = clone(DEFAULT_CFG.login);
+    if (!c.yearValidityMonths) c.yearValidityMonths = 12;
+    if (!c.monthValidityMonths) c.monthValidityMonths = 1;
+    if (!c.yearLimitPerNaturalYear) c.yearLimitPerNaturalYear = 1;
+    if (!c.monthLimitPerNaturalMonth) c.monthLimitPerNaturalMonth = 1;
+    if (!Array.isArray(c.history)) c.history = clone(DEFAULT_CFG.history);
+    return c;
+  }
   function loadCfg() {
     try {
       var raw = localStorage.getItem(CFG_KEY);
-      if (raw) {
-        var c = JSON.parse(raw);
-        if (c && Array.isArray(c.plans)) {
-          if (!c.small || c.small.length !== 3) c.small = DEFAULT_CFG.small.slice(); // 兼容两档旧配置
-          if (!c.rechargeGift) c.rechargeGift = clone(DEFAULT_CFG.rechargeGift); // 充值赠送为新增配置
-          if (!c.monthly) c.monthly = clone(DEFAULT_CFG.monthly); // 月度赠豆恢复，兼容取消期间保存的配置
-          return c;
-        }
-      }
+      if (raw) return normalizeCfg(JSON.parse(raw));
     } catch (_) { /* 使用默认配置 */ }
     return clone(DEFAULT_CFG);
   }
   function saveCfg(cfg) {
+    cfg.cfgVersion = 2;
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
   }
-  function planDef(tier, cfg) {
+
+  function cycleList(cycle, cfg) {
     cfg = cfg || loadCfg();
-    for (var i = 0; i < cfg.plans.length; i++) if (cfg.plans[i].tier === tier) return planView(cfg.plans[i]);
+    return cycle === 'month' ? cfg.monthPlans : cfg.yearPlans;
+  }
+  function planView(p, cycle) {
+    var gift = Math.round(p.price * p.ratio / 100);
+    return {
+      cycle: cycle || p.cycle || 'year',
+      tier: p.tier,
+      name: p.name,
+      audience: p.audience || '',
+      price: p.price,
+      ratio: p.ratio,
+      hot: !!p.hot,
+      on: p.on !== false,
+      base: p.price,
+      gift: gift,
+      total: p.price + gift,
+      perks: Array.isArray(p.perks) ? p.perks.slice() : []
+    };
+  }
+  function planDef(cycle, tier, cfg) {
+    // 兼容旧签名 planDef(tier, cfg)
+    if (cycle !== 'year' && cycle !== 'month') {
+      cfg = tier; tier = cycle; cycle = 'year';
+    }
+    cfg = cfg || loadCfg();
+    var list = cycleList(cycle, cfg);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].tier === tier) return planView(list[i], cycle);
+    }
     return null;
   }
-  function planView(p) {
-    var gift = Math.round(p.price * p.ratio / 100);
-    return { tier: p.tier, name: p.name, price: p.price, ratio: p.ratio, on: p.on !== false, base: p.price, gift: gift, total: p.price + gift };
-  }
-  // 在售年包按价格升序；升级目标 = 价格更高的在售年包
-  function salePlans(cfg) {
+  function salePlans(cycle, cfg) {
+    if (cycle && typeof cycle === 'object') { cfg = cycle; cycle = 'year'; }
+    cycle = cycle === 'month' ? 'month' : 'year';
     cfg = cfg || loadCfg();
-    return cfg.plans.filter(function (p) { return p.on !== false; }).map(planView).sort(function (a, b) { return a.price - b.price; });
+    return cycleList(cycle, cfg)
+      .filter(function (p) { return p.on !== false; })
+      .map(function (p) { return planView(p, cycle); })
+      .sort(function (a, b) { return a.price - b.price; });
   }
-  function cheapestPlan(cfg) { return salePlans(cfg)[0] || null; }
-  // 充值赠送活动状态：开关打开且业务日期在起止日期内才赠送
-  function rechargePromo(cfg) {
+  function cheapestPlan(cycle, cfg) { return salePlans(cycle || 'year', cfg)[0] || null; }
+  function maxRatio(cycle, cfg) {
+    return salePlans(cycle || 'year', cfg).reduce(function (m, p) { return Math.max(m, p.ratio); }, 0);
+  }
+
+  function boosterView(b) {
+    var gift = Math.round(b.price * b.ratio / 100);
+    return {
+      code: b.code,
+      name: b.name,
+      price: b.price,
+      ratio: b.ratio,
+      desc: b.desc || '',
+      on: b.on !== false,
+      base: b.price,
+      gift: gift,
+      total: b.price + gift
+    };
+  }
+  function boosterDef(code, cfg) {
     cfg = cfg || loadCfg();
-    var g = cfg.rechargeGift || {};
-    var state = !g.on ? 'off' : TODAY < g.start ? 'upcoming' : TODAY > g.end ? 'ended' : 'active';
-    return { on: !!g.on, ratio: g.ratio || 0, start: g.start || '', end: g.end || '', state: state, active: state === 'active' && g.ratio > 0 };
+    for (var i = 0; i < cfg.boosters.length; i++) {
+      if (cfg.boosters[i].code === code) return boosterView(cfg.boosters[i]);
+    }
+    return null;
   }
-  function rechargeGiftOf(amount, cfg) {
-    var p = rechargePromo(cfg);
-    return p.active ? Math.round(amount * p.ratio / 100) : 0;
+  function saleBoosters(cfg) {
+    cfg = cfg || loadCfg();
+    return cfg.boosters
+      .filter(function (b) { return b.on !== false; })
+      .map(boosterView)
+      .sort(function (a, b) { return a.price - b.price; });
   }
-  function maxRatio(cfg) { return salePlans(cfg).reduce(function (m, p) { return Math.max(m, p.ratio); }, 0); }
+  function cycleLabel(cycle) { return cycle === 'month' ? '月付' : '年付'; }
+  function cycleUnit(cycle) { return cycle === 'month' ? '月' : '年'; }
+  function validityMonths(cycle, cfg) {
+    cfg = cfg || loadCfg();
+    return cycle === 'month' ? cfg.monthValidityMonths : cfg.yearValidityMonths;
+  }
 
   // ---------- 种子数据 ----------
   function f(time, kind, o) {
@@ -121,27 +256,28 @@
     return {
       id: kind + '-' + time.replace(/\D/g, ''), time: time, kind: kind,
       title: o.title || '', who: o.who || '', orderNo: o.orderNo || '', channel: o.channel || '',
-      planId: o.planId || '', note: o.note || '', meta: o.meta || null, gift: o.gift || 0, paid: o.paid || 0,
+      planId: o.planId || '', cycle: o.cycle || '', boosterCode: o.boosterCode || '',
+      note: o.note || '', meta: o.meta || null, gift: o.gift || 0, paid: o.paid || 0,
       parts: { free: o.free || 0, plan: o.plan || 0, recharge: o.recharge || 0 }
     };
   }
-  // 消费元数据：计费方式 / 渠道 / 调用状态 / 开票状态（eligible 待开票 · pending 开票中 · done 已开票 · none 不可开票）
   function cm(billing, ch, invoice, status) { return { billing: billing, ch: ch, invoice: invoice, status: status || '成功' }; }
   var PHONE = { '张敏': '139****1234', '王晨': '136****5678', '李用户': '138****8888', '陈晓': '137****9012' };
+
   function seedOrg() {
     var P = 'PK20260901102015';
     return {
       flows: [
-        f('2026-08-05 09:12:30', 'recharge', { who: '李用户', orderNo: 'RC20260805091230', channel: '机构对公账户', recharge: 500 }),
+        f('2026-08-05 09:12:30', 'booster', { who: '李用户', title: '大额包', boosterCode: 'large', orderNo: 'RB20260805091230', channel: '机构对公账户', recharge: 440, gift: 40, paid: 400 }),
         f('2026-08-08 15:26:12', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20260808152612', recharge: -109.24, meta: cm('Token 计费', 'API', 'done') }),
         f('2026-08-12 09:42:06', 'consume', { who: '张敏', title: '智能体内容助手', orderNo: 'USE20260812094206', recharge: -30, meta: cm('按次计费', 'Web', 'eligible') }),
-        f('2026-08-12 11:07:26', 'recharge', { who: '张敏', orderNo: 'RC20260812110726', channel: '微信支付（个人支付）', recharge: 100 }),
+        f('2026-08-12 11:07:26', 'booster', { who: '张敏', title: '中额包', boosterCode: 'medium', orderNo: 'RB20260812110726', channel: '微信支付（个人支付）', recharge: 105, gift: 5, paid: 100 }),
         f('2026-08-13 14:52:08', 'consume', { who: '王晨', title: '采购需求分析智能体', orderNo: 'USE20260813145208', recharge: -195.6, meta: cm('Token 计费', 'API', 'pending') }),
-        f('2026-08-14 16:06:31', 'recharge', { who: '李用户', orderNo: 'RC20260814160631', channel: '机构对公账户', recharge: 1000 }),
+        f('2026-08-14 16:06:31', 'booster', { who: '李用户', title: '大额包', boosterCode: 'large', orderNo: 'RB20260814160631', channel: '机构对公账户', recharge: 440, gift: 40, paid: 400 }),
         f('2026-08-15 11:05:31', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20260815110531', recharge: -80.15, meta: cm('Token 计费', 'Web', 'eligible') }),
         f('2026-08-16 10:22:05', 'consume', { who: '陈晓', title: '合规监测智能体', orderNo: 'USE20260816102205', meta: cm('Token 计费', 'Web', 'none', '失败') }),
         f('2026-08-18 14:36:21', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20260818143621', recharge: -10.4, meta: cm('Token 计费', 'Web', 'eligible') }),
-        f('2026-09-01 10:20:15', 'plan', { who: '李用户', title: '入门版', orderNo: P, channel: '机构对公账户', planId: P, plan: 7774 }),
+        f('2026-09-01 10:20:15', 'plan', { who: '李用户', title: '基础版', cycle: 'year', orderNo: P, channel: '机构对公账户', planId: P, plan: 7774, gift: 1794, paid: 5980 }),
         f('2026-09-05 15:12:40', 'consume', { who: '王晨', title: '采购需求分析智能体', orderNo: 'USE20260905151240', planId: P, plan: -320, meta: cm('Token 计费', 'Web', 'done') }),
         f('2026-09-18 10:31:08', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20260918103108', planId: P, plan: -860, meta: cm('按次计费', 'Web', 'pending') }),
         f('2026-10-12 14:05:22', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20261012140522', planId: P, plan: -1045.6, meta: cm('Token 计费', 'API', 'eligible') }),
@@ -149,50 +285,51 @@
         f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: cm('Token 计费', 'Web', 'eligible') })
       ],
       plans: [
-        { id: P, tier: 'starter', name: '入门版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, upgrades: [] }
+        { id: P, cycle: 'year', tier: 'basic', name: '基础版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, upgrades: [] }
       ],
       orders: [
-        { orderNo: P, time: '2026-09-01 10:20:15', who: '李用户', type: 'plan', title: '入门版年包', paid: 5980, base: 5980, gift: 1794, expireAt: '2027-08-31', channel: '机构对公账户', invoice: 'pending' },
-        { orderNo: 'RC20260814160631', time: '2026-08-14 16:06:31', who: '李用户', type: 'recharge', title: '单次充值', paid: 1000, base: 1000, gift: 0, channel: '企业账户', invoice: 'pending' },
-        { orderNo: 'RC20260812110726', time: '2026-08-12 11:07:26', who: '张敏', type: 'recharge', title: '单次充值', paid: 100, base: 100, gift: 0, channel: '微信支付（个人支付）', invoice: 'pending' },
-        { orderNo: 'RC20260805091230', time: '2026-08-05 09:12:30', who: '李用户', type: 'recharge', title: '单次充值', paid: 500, base: 500, gift: 0, channel: '企业账户', invoice: 'processing' },
-        { orderNo: 'RC20260728101502', time: '2026-07-28 10:15:02', who: '李用户', type: 'recharge', title: '单次充值', paid: 2000, base: 2000, gift: 0, channel: '企业账户', invoice: 'complete' },
-        { orderNo: 'RC20260722143010', time: '2026-07-22 14:30:10', who: '张敏', type: 'recharge', title: '单次充值', paid: 500, base: 500, gift: 0, channel: '微信支付（个人支付）', invoice: 'complete' }
+        { orderNo: P, time: '2026-09-01 10:20:15', who: '李用户', type: 'plan', cycle: 'year', tier: 'basic', title: '基础版 · 年付套餐', paid: 5980, base: 5980, gift: 1794, expireAt: '2027-08-31', channel: '机构对公账户', invoice: 'pending' },
+        { orderNo: 'RB20260814160631', time: '2026-08-14 16:06:31', who: '李用户', type: 'booster', boosterCode: 'large', title: '大额包（加油包）', paid: 400, base: 400, gift: 40, channel: '机构对公账户', invoice: 'pending' },
+        { orderNo: 'RB20260812110726', time: '2026-08-12 11:07:26', who: '张敏', type: 'booster', boosterCode: 'medium', title: '中额包（加油包）', paid: 100, base: 100, gift: 5, channel: '微信支付（个人支付）', invoice: 'pending' },
+        { orderNo: 'RB20260805091230', time: '2026-08-05 09:12:30', who: '李用户', type: 'booster', boosterCode: 'large', title: '大额包（加油包）', paid: 400, base: 400, gift: 40, channel: '机构对公账户', invoice: 'processing' },
+        { orderNo: 'RB20260728101502', time: '2026-07-28 10:15:02', who: '李用户', type: 'booster', boosterCode: 'large', title: '大额包（加油包）', paid: 400, base: 400, gift: 40, channel: '机构对公账户', invoice: 'complete' }
       ],
-      base: 17525.39 // 2026-08-05 前的充值彩豆结余
+      base: 18140.39 // 2026-08-05 前的永久结余（无赠送）
     };
   }
+
   function seedPersonal() {
+    // 免费版仅保留每日登录赠豆（5/天，月上限 50），无月度固定赠 50
     var logins = [];
     ['2026-10-08', '2026-10-09', '2026-10-10', '2026-10-15', '2026-10-20', '2026-10-28',
       '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-07', '2026-11-10', '2026-11-12', '2026-11-17']
       .forEach(function (d, i) { logins.push(f(d + ' 0' + (8 + (i % 2)) + ':1' + (i % 6) + ':0' + (i % 9), 'login', { free: 5 })); });
-    // 月度赠豆：当月首次登录时到账
-    logins.push(f('2026-10-08 08:10:00', 'monthly', { title: '10 月', free: 50 }));
-    logins.push(f('2026-11-03 08:10:06', 'monthly', { title: '11 月', free: 50 }));
+    // 10 月登录 6 天 = 30，10-16 消费扣 20 免费 + 40 加油包，10-31 过期 10 免费
+    // 11 月登录 7 天 = 35，11-10 消费扣 25 免费 + 15 加油包，11-17 消费扣 10 免费 + 200 加油包（跨小额无赠 + 中额5% + 大额10%）
+    // 今日(11-18)进入自动 +5 免费 → 免费余额 5，登录累计 40/50
     var flows = [
-      f('2026-10-09 20:16:42', 'recharge', { who: '张敏', orderNo: 'RC20261009201642', channel: '微信支付', recharge: 100 }),
-      f('2026-10-16 15:02:19', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261016150219', free: -70, recharge: -40, meta: cm('Token 计费', 'Web', 'eligible') }),
+      f('2026-10-09 20:16:42', 'booster', { who: '张敏', title: '小额包', boosterCode: 'small', orderNo: 'RB20261009201642', channel: '微信支付', recharge: 40, gift: 0, paid: 40 }),
+      f('2026-10-16 15:02:19', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261016150219', free: -20, recharge: -40, meta: cm('Token 计费', 'Web', 'eligible') }),
       f('2026-10-31 23:59:59', 'expire', { title: '10 月免费彩豆', free: -10 }),
-      f('2026-11-02 19:40:05', 'recharge', { who: '张敏', orderNo: 'RC20261102194005', channel: '支付宝', recharge: 100 }),
-      f('2026-11-10 14:22:37', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20261110142237', free: -75, recharge: -3, meta: cm('Token 计费', 'Web', 'eligible') }),
-      // 限时充值 1:1 赠送期间充值，随后一笔消费跨越无赠送与含赠送两个充值批次
-      f('2026-11-16 10:05:12', 'recharge', { who: '张敏', orderNo: 'RC20261116100512', channel: '微信支付', recharge: 200, gift: 100, paid: 100 }),
-      f('2026-11-17 14:30:26', 'consume', { who: '张敏', title: '政府采购数据分析智能体', orderNo: 'USE20261117143026', free: -10, recharge: -267,
-        meta: cm('Token 计费', 'Web', 'eligible') })
+      f('2026-11-02 19:40:05', 'booster', { who: '张敏', title: '中额包', boosterCode: 'medium', orderNo: 'RB20261102194005', channel: '支付宝', recharge: 105, gift: 5, paid: 100 }),
+      f('2026-11-10 14:22:37', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20261110142237', free: -25, recharge: -21, meta: cm('Token 计费', 'Web', 'eligible') }),
+      f('2026-11-16 10:05:12', 'booster', { who: '张敏', title: '大额包', boosterCode: 'large', orderNo: 'RB20261116100512', channel: '微信支付', recharge: 440, gift: 40, paid: 400 }),
+      // 跨批次：10 免费 + 84 来自中额包（余 80 元/84 豆，全部用完 → 80 元）+ 110 来自大额包（110 × 400 ÷ 440 = 100 元）→ 可开票 180 元！
+      f('2026-11-17 14:30:26', 'consume', { who: '张敏', title: '政府采购数据分析智能体', orderNo: 'USE20261117143026', free: -10, recharge: -194, meta: cm('Token 计费', 'Web', 'eligible') })
     ].concat(logins);
     return {
       flows: flows,
       plans: [],
       orders: [
-        { orderNo: 'RC20261116100512', time: '2026-11-16 10:05:12', who: '张敏', type: 'recharge', title: '单次充值', paid: 100, base: 100, gift: 100, channel: '微信支付', invoice: 'pending' },
-        { orderNo: 'RC20261102194005', time: '2026-11-02 19:40:05', who: '张敏', type: 'recharge', title: '单次充值', paid: 100, base: 100, gift: 0, channel: '支付宝', invoice: 'pending' },
-        { orderNo: 'RC20261009201642', time: '2026-10-09 20:16:42', who: '张敏', type: 'recharge', title: '单次充值', paid: 100, base: 100, gift: 0, channel: '微信支付', invoice: 'complete' }
+        { orderNo: 'RB20261116100512', time: '2026-11-16 10:05:12', who: '张敏', type: 'booster', boosterCode: 'large', title: '大额包（加油包）', paid: 400, base: 400, gift: 40, channel: '微信支付', invoice: 'pending' },
+        { orderNo: 'RB20261102194005', time: '2026-11-02 19:40:05', who: '张敏', type: 'booster', boosterCode: 'medium', title: '中额包（加油包）', paid: 100, base: 100, gift: 5, channel: '支付宝', invoice: 'pending' },
+        { orderNo: 'RB20261009201642', time: '2026-10-09 20:16:42', who: '张敏', type: 'booster', boosterCode: 'small', title: '小额包（加油包）', paid: 40, base: 40, gift: 0, channel: '微信支付', invoice: 'complete' }
       ],
       base: 0
     };
   }
-  function seed() { return { version: 8, org: seedOrg(), personal: seedPersonal() }; }
+
+  function seed() { return { version: 9, org: seedOrg(), personal: seedPersonal() }; }
 
   // ---------- 状态 ----------
   var memoryState = null;
@@ -200,7 +337,10 @@
     if (memoryState && !refresh) return memoryState;
     try {
       var raw = localStorage.getItem(STATE_KEY);
-      if (raw) { var s = JSON.parse(raw); if (s && s.version === 8 && s.org && s.personal) { memoryState = s; return s; } }
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && s.version === 9 && s.org && s.personal) { memoryState = s; return s; }
+      }
     } catch (_) { /* 重新初始化 */ }
     if (memoryState) return memoryState;
     memoryState = seed();
@@ -214,10 +354,88 @@
   function resetAll() {
     memoryState = seed();
     saveState();
-    try { localStorage.removeItem(CFG_KEY); } catch (_) { /* ignore */ }
+    try { localStorage.removeItem(CFG_KEY); localStorage.removeItem(LEADS_KEY); } catch (_) { /* ignore */ }
+  }
+
+  // ---------- 监管/区域版咨询线索 ----------
+  function loadLeads() {
+    try {
+      var raw = localStorage.getItem(LEADS_KEY);
+      if (raw) {
+        var list = JSON.parse(raw);
+        if (Array.isArray(list)) return list;
+      }
+    } catch (_) { /* ignore */ }
+    return clone(DEFAULT_LEADS);
+  }
+  function saveLeads(list) {
+    try { localStorage.setItem(LEADS_KEY, JSON.stringify(list)); return true; }
+    catch (_) { return false; }
+  }
+  function submitLead(data) {
+    var org = String(data.org || '').trim();
+    var contact = String(data.contact || '').trim();
+    var phone = String(data.phone || '').trim();
+    if (!org) throw new Error('请填写单位或机构名称');
+    if (!contact) throw new Error('请填写联系人姓名');
+    if (!/^1\d{10}$/.test(phone.replace(/[-\s]/g, ''))) throw new Error('请填写有效的 11 位手机号');
+    var list = loadLeads();
+    var now = stamp().slice(0, 16);
+    var item = {
+      id: orderNo('LD').slice(0, 14),
+      time: now,
+      type: String(data.type || '').trim() || '监管 / 区域版',
+      org: org,
+      contact: contact,
+      phone: phone.replace(/[-\s]/g, ''),
+      scale: String(data.scale || '').trim() || '未填写',
+      remark: String(data.remark || '').trim() || '—',
+      source: data.source || '门户定价页',
+      status: 'pending',
+      assignee: '',
+      followNote: '',
+      updatedAt: now
+    };
+    list.unshift(item);
+    if (!saveLeads(list)) throw new Error('咨询提交保存失败，请重试');
+    return item;
+  }
+  function updateLead(id, patch) {
+    var list = loadLeads();
+    var updated = null;
+    list.forEach(function (x) {
+      if (x.id === id) {
+        if (patch.status && LEAD_STATUS[patch.status]) x.status = patch.status;
+        if (patch.assignee !== undefined) x.assignee = String(patch.assignee || '').trim();
+        if (patch.followNote !== undefined) x.followNote = String(patch.followNote || '').trim();
+        x.updatedAt = stamp().slice(0, 16);
+        updated = x;
+      }
+    });
+    saveLeads(list);
+    return updated;
+  }
+  function markLeadDone(id) {
+    var list = loadLeads();
+    list.forEach(function (x) {
+      if (x.id === id) {
+        x.status = x.status === 'done' ? 'pending' : 'done';
+        x.updatedAt = stamp().slice(0, 16);
+      }
+    });
+    saveLeads(list);
+    return list;
+  }
+  function pendingLeadCount() {
+    return loadLeads().filter(function (x) { return x.status === 'pending'; }).length;
   }
 
   // ---------- 身份 ----------
+  function setWs(ws) {
+    var v = ws === 'personal' ? 'personal' : 'org';
+    try { sessionStorage.setItem(WS_KEY, v); } catch (_) { /* ignore */ }
+    return v;
+  }
   function getWs() {
     var q = param('ws');
     try {
@@ -245,10 +463,10 @@
     a.flows.forEach(function (fl) { b.free += fl.parts.free; b.plan += fl.parts.plan; b.recharge += fl.parts.recharge; });
     b.free = round2(b.free); b.plan = round2(b.plan); b.recharge = round2(b.recharge);
     b.total = round2(b.free + b.plan + b.recharge);
-    b.rechargeGift = a.flows.reduce(function (n, fl) { return n + (fl.kind === 'recharge' ? fl.gift || 0 : 0); }, 0);
+    b.rechargeGift = a.flows.reduce(function (n, fl) { return n + ((fl.kind === 'booster' || fl.kind === 'recharge') ? fl.gift || 0 : 0); }, 0);
     b.freeExpire = monthEnd(TODAY);
     var act = activePlans(ws);
-    b.planExpire = act.length ? act.map(function (p) { return p.expireAt; }).sort()[0] : '';
+    b.planExpire = act.length ? act[0].expireAt : '';
     return b;
   }
   function isFailed(fl) { return !!(fl.meta && fl.meta.status === '失败'); }
@@ -263,39 +481,47 @@
     rows = rows.reverse();
     return withFailed ? rows : rows.filter(function (r) { return !isFailed(r.flow); });
   }
+
   // ---------- 本金分摊（开票与开发者分账共用） ----------
-  // 每份年包、每笔充值各为一个批次，记“未分摊实付（分）”与“未使用彩豆”。
-  // 每笔消费的金额 = 消费彩豆 × 未分摊实付 ÷ 未使用彩豆，四舍五入到分后从未分摊实付中扣除；
-  // 用完批次最后一笔取全部余额，故批次用完时合计恰好等于实付。升级把补差价与补发彩豆并入原批次。
+  // 每份年付/月付套餐、每笔加油包各为一个批次，记“未分摊实付（分）”与“未使用彩豆”。
+  // 每笔消费的分摊金额 = 消费彩豆 × 未分摊实付 ÷ 未使用彩豆，四舍五入到分并扣减；
+  // 用完批次最后一笔取全部剩余未分摊实付，确保批次用完时合计精确等于实付。
   function cents(n) { return Math.round(n * 100); }
   function take(bt, x) {
     var amt = x >= bt.S - 1e-9 ? bt.R : Math.min(bt.R, Math.round(x * bt.R / bt.S));
-    var line = { orderNo: bt.orderNo, label: bt.label, beans: round2(x), amount: amt / 100, remainPaid: bt.R / 100, remainBeans: round2(bt.S), gift: bt.gift, plan: bt.plan };
+    var line = {
+      orderNo: bt.orderNo, label: bt.label, beans: round2(x), amount: amt / 100,
+      remainPaid: bt.R / 100, remainBeans: round2(bt.S), gift: bt.gift, plan: bt.plan
+    };
     bt.R -= amt; bt.S = round2(bt.S - x);
     return line;
   }
   function allocations(ws) {
     var a = acct(ws), plans = {}, pool = [], out = { lines: {}, cleared: [], plans: plans, pool: pool };
-    if (a.base) pool.push({ orderNo: '', label: '历史充值', R: cents(a.base), S: a.base, gift: false });
+    if (a.base) pool.push({ orderNo: '', label: '历史结余', R: cents(a.base), S: a.base, gift: false });
     a.plans.forEach(function (p) {
-      var up = (p.upgrades || []).reduce(function (o, u) { o.pay += u.pay; o.beans += u.beans; return o; }, { pay: 0, beans: 0 });
-      plans[p.id] = { orderNo: p.id, label: '年包', name: p.name, R: 0, S: 0, initPaid: p.paid - up.pay, plan: true, gift: true, upgrades: p.upgrades || [] };
+      var cLabel = cycleLabel(p.cycle);
+      plans[p.id] = {
+        orderNo: p.id, label: (p.name || '') + cLabel + '套餐', name: p.name, cycle: p.cycle || 'year',
+        R: 0, S: 0, initPaid: p.paid, plan: true, gift: p.gift > 0
+      };
     });
     sortedFlows(a).forEach(function (fl) {
       var pb = fl.planId ? plans[fl.planId] : null;
-      if (fl.kind === 'plan' && pb) { pb.R += cents(pb.initPaid); pb.S = round2(pb.S + fl.parts.plan); }
-      else if (fl.kind === 'upgrade' && pb) {
-        var u = pb.upgrades.filter(function (x) { return x.orderNo === fl.orderNo; })[0];
-        pb.R += cents(u ? u.pay : 0); pb.S = round2(pb.S + fl.parts.plan);
-      } else if (fl.kind === 'recharge') {
+      if (fl.kind === 'plan' && pb) {
+        pb.R += cents(pb.initPaid); pb.S = round2(pb.S + fl.parts.plan);
+      } else if (fl.kind === 'booster' || fl.kind === 'recharge') {
         var paid = fl.paid || fl.parts.recharge;
-        pool.push({ orderNo: fl.orderNo, label: fl.gift ? '限时赠送充值' : '充值', R: cents(paid), S: fl.parts.recharge, gift: !!fl.gift });
+        var lbl = fl.title ? fl.title + '（加油包）' : '彩豆加油包';
+        pool.push({ orderNo: fl.orderNo, label: lbl, R: cents(paid), S: fl.parts.recharge, gift: !!fl.gift });
       } else if (fl.kind === 'expire' && pb && fl.parts.plan) {
         out.cleared.push({ planId: fl.planId, beans: -fl.parts.plan, amount: pb.R / 100 }); pb.R = 0; pb.S = 0;
       } else if (fl.kind === 'consume' && !isFailed(fl)) {
         var lines = [];
         var xp = -(fl.parts.plan || 0);
-        if (xp && pb && pb.S > 0) { var l = take(pb, Math.min(xp, pb.S)); l.label = (pb.name || '') + '年包'; lines.push(l); }
+        if (xp && pb && pb.S > 0) {
+          lines.push(take(pb, Math.min(xp, pb.S)));
+        }
         var xr = round2(-(fl.parts.recharge || 0));
         for (var i = 0; i < pool.length && xr > 0; i++) {
           if (pool[i].S <= 0) continue;
@@ -307,13 +533,12 @@
     });
     return out;
   }
-  // 可开票明细：无赠送的充值批次合并为一行，年包与含赠送批次逐批展示
   function invoiceLines(fl) {
     if (fl.kind !== 'consume' || isFailed(fl)) return [];
     var lines = allocations().lines[fl.orderNo] || [], plain = null, out = [];
     lines.forEach(function (l) {
       if (!l.plan && !l.gift) {
-        if (!plain) { plain = { label: '无赠送充值', beans: 0, amount: 0, plain: true }; out.push(plain); }
+        if (!plain) { plain = { label: '无赠送加油包 / 结余', beans: 0, amount: 0, plain: true }; out.push(plain); }
         plain.beans = round2(plain.beans + l.beans); plain.amount = round2(plain.amount + l.amount);
       } else out.push(l);
     });
@@ -326,97 +551,106 @@
     return ledger(ws, true).filter(function (r) { return r.flow.kind === 'consume'; });
   }
   function monthStats(ws) {
-    var a = acct(ws), m = TODAY.slice(0, 7), s = { income: 0, consume: 0, calls: 0, members: {}, free: 0, login: 0, loginDays: 0, monthly: 0 };
+    var a = acct(ws), m = TODAY.slice(0, 7), s = { income: 0, consume: 0, calls: 0, members: {}, free: 0, login: 0, loginDays: 0 };
     a.flows.forEach(function (fl) {
       if (fl.time.slice(0, 7) !== m) return;
       var t = flowTotal(fl);
       if (fl.kind === 'consume') { if (isFailed(fl)) return; s.consume += -t; s.calls++; if (fl.who) s.members[fl.who] = 1; }
       else if (fl.kind !== 'expire') s.income += t;
-      if (fl.kind === 'monthly' || fl.kind === 'login') s.free += t;
-      if (fl.kind === 'login') { s.login += t; s.loginDays++; }
-      if (fl.kind === 'monthly') s.monthly += t;
+      if (fl.kind === 'login') { s.free += t; s.login += t; s.loginDays++; }
     });
     s.income = round2(s.income); s.consume = round2(s.consume); s.memberCount = Object.keys(s.members).length;
     return s;
   }
+
+  // 生效套餐列表：按到期日升序（先到期先扣）
   function activePlans(ws) {
     var a = acct(ws);
-    return a.plans.filter(function (p) { return p.expireAt >= TODAY; }).map(function (p) {
-      var r = planRemaining(a, p.id);
-      return Object.assign({}, p, { remaining: r, used: round2(p.total - r), daysLeft: daysBetween(TODAY, p.expireAt) });
-    });
+    return a.plans
+      .filter(function (p) { return p.expireAt >= TODAY; })
+      .map(function (p) {
+        var r = planRemaining(a, p.id);
+        return Object.assign({}, p, { remaining: r, used: round2(p.total - r), daysLeft: daysBetween(TODAY, p.expireAt) });
+      })
+      .sort(function (x, y) { return x.expireAt < y.expireAt ? -1 : x.expireAt > y.expireAt ? 1 : 0; });
   }
   function currentPlan(ws) {
     var list = activePlans(ws);
-    if (!list.length) return null;
-    return list.sort(function (x, y) { return x.buyAt < y.buyAt ? 1 : -1; })[0];
+    return list.length ? list[0] : null;
+  }
+
+  // 限购校验：同一自然年内限购 1 次年付套餐；同一自然月内限购 1 次月付套餐
+  function planLimitState(cycle, ws, cfg) {
+    cycle = cycle === 'month' ? 'month' : 'year';
+    cfg = cfg || loadCfg();
+    var a = acct(ws);
+    var prefix = cycle === 'month' ? TODAY.slice(0, 7) : TODAY.slice(0, 4);
+    var limit = cycle === 'month' ? (cfg.monthLimitPerNaturalMonth || 1) : (cfg.yearLimitPerNaturalYear || 1);
+    var matched = a.plans.filter(function (p) { return (p.cycle || 'year') === cycle && p.buyAt.slice(0, prefix.length) === prefix; });
+    var limited = matched.length >= limit;
+    var latest = matched[matched.length - 1] || null;
+    var reason = '';
+    if (limited) {
+      reason = cycle === 'year'
+        ? '本自然年（' + prefix + '）已购买' + (latest ? latest.name : '') + '年付套餐，同一自然年内仅可购买 ' + limit + ' 次；如需补充额度，可叠加购买月付套餐或彩豆加油包。'
+        : '本自然月（' + prefix + '）已购买' + (latest ? latest.name : '') + '月付套餐，同一自然月内仅可购买 ' + limit + ' 次；如需补充额度，可叠加购买年付套餐或彩豆加油包。';
+    }
+    return { cycle: cycle, limited: limited, count: matched.length, limit: limit, latest: latest, reason: reason };
   }
   function loginToday(ws) {
     var a = acct(ws);
     return a.flows.some(function (fl) { return fl.kind === 'login' && fl.time.slice(0, 10) === TODAY; });
   }
 
-  // ---------- 升级测算 ----------
-  function calcUpgrade(plan, toTier, cfg) {
-    if (!UPGRADE_ENABLED) return { ok: false, reason: '年包升级暂未开放' };
-    var target = planDef(toTier, cfg);
-    if (!plan || !target) return { ok: false, reason: '年包信息不存在' };
-    if (plan.expireAt < TODAY) return { ok: false, reason: '原年包已到期，不可升级' };
-    if (!target.on) return { ok: false, reason: '目标年包已停售' };
-    if (target.tier === plan.tier || target.price <= plan.price) return { ok: false, reason: '仅支持升级到价格更高的年包' };
-    var pay = round2(target.price - plan.paid);
-    var beans = Math.round(target.total - plan.total);
-    if (pay <= 0 || beans <= 0) return { ok: false, reason: '当前价格配置下不可升级，请联系平台' };
-    var giftAdd = beans - pay;
-    var giftOnNew = Math.round(pay * target.ratio / 100);
-    return {
-      ok: true, from: plan, to: target, pay: pay, beans: beans, baseAdd: pay, giftAdd: giftAdd,
-      giftOnNew: giftOnNew, giftCatchup: giftAdd - giftOnNew,
-      remainingAfter: round2((plan.remaining || 0) + beans),
-      expireAt: plan.expireAt, daysLeft: daysBetween(TODAY, plan.expireAt)
-    };
-  }
-
-  function upgradeTargets(plan, cfg) {
-    if (!plan || !UPGRADE_ENABLED) return [];
-    return salePlans(cfg).map(function (p) { return calcUpgrade(plan, p.tier, cfg); }).filter(function (c) { return c.ok; });
-  }
-
   // ---------- 下单（模拟支付成功） ----------
   function who(ws) { return isPersonal(ws) ? '张敏' : '李用户'; }
-  function createRecharge(amount, channel) {
-    var ws = getWs(), a = loadState(true)[ws], no = orderNo('RC'), t = stamp(), gift = rechargeGiftOf(amount);
-    a.flows.push(f(t, 'recharge', { who: who(ws), orderNo: no, channel: channel, recharge: amount + gift, gift: gift, paid: amount }));
-    var o = { orderNo: no, time: t, who: who(ws), type: 'recharge', title: '单次充值', paid: amount, base: amount, gift: gift, channel: channel, invoice: 'pending' };
-    a.orders.unshift(o);
-    return saveState() ? o : null;
-  }
-  function createPlan(tier, channel) {
-    var ws = getWs(), a = loadState(true)[ws], def = planDef(tier), no = orderNo('PK'), t = stamp(), cfg = loadCfg();
+  function createPlan(cycle, tier, channel) {
+    // 兼容旧签名 createPlan(tier, channel)
+    if (cycle !== 'year' && cycle !== 'month') {
+      channel = tier; tier = cycle; cycle = 'year';
+    }
+    var ws = getWs(), a = loadState(true)[ws], cfg = loadCfg();
+    var def = planDef(cycle, tier, cfg);
     if (!def || !def.on) return null;
-    var plan = { id: no, tier: tier, name: def.name, buyAt: TODAY, expireAt: addMonths(TODAY, cfg.validityMonths), price: def.price, ratio: def.ratio, paid: def.price, base: def.base, gift: def.gift, total: def.total, upgrades: [] };
+    if (planLimitState(cycle, ws, cfg).limited) return null;
+    var no = orderNo(cycle === 'month' ? 'PM' : 'PK'), t = stamp();
+    var exp = addMonths(TODAY, validityMonths(cycle, cfg));
+    var plan = {
+      id: no, cycle: cycle, tier: tier, name: def.name, buyAt: TODAY, expireAt: exp,
+      price: def.price, ratio: def.ratio, paid: def.price, base: def.base, gift: def.gift, total: def.total, upgrades: []
+    };
     a.plans.push(plan);
-    a.flows.push(f(t, 'plan', { who: who(ws), title: def.name, orderNo: no, channel: channel, planId: no, plan: def.total }));
-    var o = { orderNo: no, time: t, who: who(ws), type: 'plan', title: def.name + '年包', paid: def.price, base: def.base, gift: def.gift, expireAt: plan.expireAt, channel: channel, invoice: 'pending' };
+    a.flows.push(f(t, 'plan', {
+      who: who(ws), title: def.name, cycle: cycle, orderNo: no, channel: channel,
+      planId: no, plan: def.total, gift: def.gift, paid: def.price
+    }));
+    var o = {
+      orderNo: no, time: t, who: who(ws), type: 'plan', cycle: cycle, tier: tier,
+      title: def.name + ' · ' + cycleLabel(cycle) + '套餐',
+      paid: def.price, base: def.base, gift: def.gift, expireAt: exp, channel: channel, invoice: 'pending'
+    };
     a.orders.unshift(o);
     return saveState() ? o : null;
   }
-  function createUpgrade(planId, toTier, channel) {
-    var ws = getWs(), a = loadState(true)[ws];
-    var plan = activePlans(ws).filter(function (p) { return p.id === planId; })[0];
-    var c = calcUpgrade(plan, toTier);
-    if (!c.ok) return null;
-    var no = orderNo('PU'), t = stamp();
-    var stored = a.plans.filter(function (p) { return p.id === planId; })[0];
-    stored.upgrades.push({ orderNo: no, time: t, from: stored.tier, to: toTier, pay: c.pay, beans: c.beans });
-    stored.tier = toTier; stored.name = c.to.name; stored.price = c.to.price; stored.ratio = c.to.ratio;
-    stored.paid = round2(stored.paid + c.pay); stored.base = round2(stored.base + c.baseAdd);
-    stored.gift = stored.gift + c.giftAdd; stored.total = stored.total + c.beans;
-    a.flows.push(f(t, 'upgrade', { who: who(ws), title: c.from.name + ' → ' + c.to.name, orderNo: no, channel: channel, planId: planId, plan: c.beans }));
-    var o = { orderNo: no, time: t, who: who(ws), type: 'upgrade', title: c.from.name + '升级' + c.to.name, paid: c.pay, base: c.baseAdd, gift: c.giftAdd, expireAt: stored.expireAt, channel: channel, invoice: 'pending', planId: planId };
+  function createBooster(code, channel) {
+    var ws = getWs(), a = loadState(true)[ws], cfg = loadCfg();
+    var def = boosterDef(code, cfg);
+    if (!def || !def.on) return null;
+    var no = orderNo('RB'), t = stamp();
+    a.flows.push(f(t, 'booster', {
+      who: who(ws), title: def.name, boosterCode: def.code, orderNo: no, channel: channel,
+      recharge: def.total, gift: def.gift, paid: def.price
+    }));
+    var o = {
+      orderNo: no, time: t, who: who(ws), type: 'booster', boosterCode: def.code,
+      title: def.name + '（加油包）',
+      paid: def.price, base: def.base, gift: def.gift, channel: channel, invoice: 'pending'
+    };
     a.orders.unshift(o);
     return saveState() ? o : null;
   }
+  function createUpgrade() { return null; }
+
   // ---------- 开票 ----------
   function invoicesOf(ws) { var a = acct(ws); a.invoices = a.invoices || []; return a.invoices; }
   function invoiceableOrders(ws) {
@@ -425,7 +659,6 @@
   function invoiceableConsumptions(ws) {
     return consumptions(ws).filter(function (r) { return r.flow.meta && r.flow.meta.invoice === 'eligible' && invoiceBase(r.flow) > 0; });
   }
-  // 提交开票申请：先整体校验，再统一占用资格；充值/年包订单按实付金额，消费按年包与充值彩豆折算金额
   function submitInvoice(kind, ids, details) {
     if (kind !== 'recharge' && kind !== 'consumption') throw new Error('开票来源无效');
     if (!ids || !ids.length) throw new Error('请至少选择一条记录');
@@ -435,7 +668,6 @@
     if (!title) throw new Error('请填写发票抬头');
     if (details.titleType === 'company' && !taxNo) throw new Error('请填写企业抬头的纳税人识别号');
 
-    // 重新读取账本，避免旧页面覆盖其他页面已提交的申请。
     var ws = getWs(), a = loadState(true)[ws], amount = 0, targets = [];
     ids.forEach(function (id) {
       if (kind === 'recharge') {
@@ -459,7 +691,6 @@
       receiptPhone: details.receiptPhone || '', receiptEmail: details.receiptEmail || '',
       time: stamp().slice(0, 16), status: 'pending', ids: ids.slice()
     };
-    // 校验完成后一次性提交申请与资格状态，保存失败时恢复原账本。
     targets.forEach(function (t) { if (kind === 'recharge') t.invoice = 'processing'; else t.meta.invoice = 'pending'; });
     invoicesOf(ws).unshift(req);
     if (!saveState()) {
@@ -468,64 +699,51 @@
     }
     return req;
   }
-  function findInvoice(id) {
-    return invoicesOf().find(function (r) { return r.id === id; }) || null;
-  }
-  function monthlyGranted(ws) {
-    var m = TODAY.slice(0, 7);
-    return acct(ws).flows.some(function (fl) { return fl.kind === 'monthly' && fl.time.slice(0, 7) === m; });
-  }
-  // 个人身份进入页面时发放：当月首次登录发月度赠豆，当天首次登录发登录赠豆
+  function findInvoice(id) { return invoicesOf().find(function (r) { return r.id === id; }) || null; }
+
+  // 个人身份每日首次登录发放登录赠豆（已移除月度固定赠豆）
   function claimLogin() {
     var ws = getWs();
     if (!isPersonal(ws)) return null;
     loadState(true);
-    var cfg = loadCfg(), out = { beans: 0, monthly: 0, login: 0, cap: cfg.login.cap };
-    if (cfg.monthly && cfg.monthly.on && cfg.monthly.beans > 0 && !monthlyGranted(ws)) {
-      acct(ws).flows.push(f(stamp(), 'monthly', { title: Number(TODAY.slice(5, 7)) + ' 月', free: cfg.monthly.beans }));
-      out.monthly = cfg.monthly.beans;
-    }
-    if (cfg.login.on && !loginToday(ws)) {
-      var s = monthStats(ws);
-      var give = Math.min(cfg.login.beans, cfg.login.cap - s.login);
-      if (give > 0) { acct(ws).flows.push(f(stamp(), 'login', { free: give })); out.login = give; }
-      else out.capped = true;
-    }
-    out.beans = out.monthly + out.login;
-    if (!out.beans) return out.capped ? out : null;
+    var cfg = loadCfg();
+    if (!cfg.login || !cfg.login.on || loginToday(ws)) return null;
+    var s = monthStats(ws);
+    var give = Math.min(cfg.login.beans, cfg.login.cap - s.login);
+    if (give <= 0) return { beans: 0, login: 0, cap: cfg.login.cap, month: s.login, capped: true };
+    acct(ws).flows.push(f(stamp(), 'login', { free: give }));
     if (!saveState()) return null;
-    out.month = monthStats(ws).login;
-    return out;
-  }
-  // 已产生订单的年包（含升级目标），运营端只能停售不能删除
-  function soldTiers() {
-    var s = loadState(), set = {};
-    ['org', 'personal'].forEach(function (k) {
-      s[k].plans.forEach(function (p) { set[p.tier] = 1; (p.upgrades || []).forEach(function (u) { set[u.from] = 1; set[u.to] = 1; }); });
-    });
-    return set;
-  }
-  function findOrder(no) {
-    return acct().orders.find(function (o) { return o.orderNo === no; }) || null;
+    return { beans: give, login: give, cap: cfg.login.cap, month: monthStats(ws).login };
   }
 
-  // ---------- 通用 UI ----------
+  // 已产生订单的套餐与加油包：运营端只能停售不能删除
+  function soldKeys() {
+    var s = loadState(), plans = { year: {}, month: {} }, boosters = {};
+    ['org', 'personal'].forEach(function (k) {
+      s[k].plans.forEach(function (p) { plans[p.cycle || 'year'][p.tier] = 1; });
+      s[k].orders.forEach(function (o) {
+        if (o.type === 'booster' && o.boosterCode) boosters[o.boosterCode] = 1;
+      });
+    });
+    return { plans: plans, boosters: boosters };
+  }
+  function findOrder(no) { return acct().orders.find(function (o) { return o.orderNo === no; }) || null; }
+
+  // ---------- 通用 UI 文案与弹窗 ----------
   var KIND = {
+    booster: { icon: '加', cls: 'in', label: '彩豆加油包' },
     recharge: { icon: '充', cls: 'in', label: '单次充值' },
-    plan: { icon: '包', cls: 'plan', label: '年包购买' },
-    upgrade: { icon: '升', cls: 'plan', label: '年包升级' },
-    monthly: { icon: '赠', cls: 'gift', label: '月度赠豆' },
+    plan: { icon: '套', cls: 'plan', label: '套餐购买' },
     login: { icon: '赠', cls: 'gift', label: '登录赠豆' },
     consume: { icon: '消', cls: 'out', label: '智能体消费' },
     expire: { icon: '期', cls: 'exp', label: '到期清零' }
   };
-  var PART_LABEL = { free: '免费彩豆', plan: '年包彩豆', recharge: '充值彩豆' };
+  var PART_LABEL = { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆' };
   function flowTitle(fl) {
     switch (fl.kind) {
+      case 'booster': return '购买' + (fl.title || '加油包') + ' · ' + fl.who;
       case 'recharge': return '单次充值 · ' + fl.who;
-      case 'plan': return '购买' + fl.title + '年包 · ' + fl.who;
-      case 'upgrade': return '年包升级 ' + fl.title + ' · ' + fl.who;
-      case 'monthly': return '月度赠豆' + (fl.title ? ' · ' + fl.title : '');
+      case 'plan': return '购买' + fl.title + cycleLabel(fl.cycle) + '套餐 · ' + fl.who;
       case 'login': return '每日登录赠豆';
       case 'expire': return fl.title + '到期清零';
       default: return fl.who + ' · ' + fl.title;
@@ -550,47 +768,110 @@
     setTimeout(function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 300); }, 4200);
   }
 
-  function rulesHtml() {
-    var cfg = loadCfg(), personal = isPersonal();
-    var sale = salePlans(cfg);
-    var rows = sale.map(function (v) {
-      return '<tr><td>' + esc(v.name) + '</td><td>' + money(v.price, 0) + '</td><td>' + fmtInt(v.total) + '</td><td>赠送 ' + v.ratio + '%</td></tr>';
-    }).join('');
+  function rulesHtml(forcePersonal) {
+    var cfg = loadCfg();
+    var personal = forcePersonal !== undefined ? forcePersonal : isPersonal();
+    var ySale = salePlans('year', cfg), mSale = salePlans('month', cfg), bSale = saleBoosters(cfg);
+    var planTable = function (list, unit) {
+      return '<table class="bp-mini-table"><thead><tr><th>档位</th><th>价格 / ' + unit + '</th><th>赠送比例</th><th>总彩豆</th></tr></thead><tbody>' +
+        list.map(function (v) {
+          return '<tr><td>' + esc(v.name) + '</td><td>' + money(v.price, 0) + '</td><td>' + v.ratio + '%（+' + fmtInt(v.gift) + '）</td><td>' + fmtInt(v.total) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    };
+    var boostTable = '<table class="bp-mini-table"><thead><tr><th>加油包</th><th>价格</th><th>赠送</th><th>到账彩豆</th></tr></thead><tbody>' +
+      bSale.map(function (b) {
+        return '<tr><td>' + esc(b.name) + '</td><td>' + money(b.price, 0) + '</td><td>' + (b.ratio ? '赠 ' + b.ratio + '%（+' + fmtInt(b.gift) + '）' : '无赠送') + '</td><td>' + fmtInt(b.total) + '</td></tr>';
+      }).join('') + '</tbody></table>';
     return '' +
-      '<section><h4>兑换</h4><p>1 元 = 1 彩豆，彩豆可用于平台全部智能体。</p></section>' +
-      (sale.length ? '<section><h4>年包</h4><table class="bp-mini-table"><thead><tr><th>年包</th><th>价格 / 年</th><th>年度总彩豆</th><th>额度权益</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p>自购买日起 ' + cfg.validityMonths + ' 个月有效，基础及赠送彩豆按同一有效期管理，到期未使用部分清零。可重复购买，每份年包单独计算有效期。</p></section>' +
-      (UPGRADE_ENABLED ? '<section><h4>年包升级</h4><p>生效中的年包可升级到价格更高的在售年包，补差价 = 目标年包价格 − 原年包已付金额；补发彩豆 = 目标年包总彩豆 − 原年包总彩豆。升级后有效期不变，不支持降级。</p></section>' : '') : '') +
-      '<section><h4>单次充值</h4><p>' + cfg.small.map(function (x) { return x + ' 元'; }).join(' / ') + ' 或自定义金额（' + cfg.customMin + '–' + fmtInt(cfg.customMax) + ' 元），长期有效。' + rechargeGiftText(cfg) + '</p></section>' +
-      (personal && (cfg.login.on || (cfg.monthly && cfg.monthly.on)) ? '<section><h4>免费彩豆</h4><p>' + freeRuleText(cfg) + '当月有效，月底未使用部分清零；可用于全部智能体，年包用户同样享有。</p></section>' : '') +
-      '<section><h4>扣减顺序</h4><p>' + (personal ? '免费彩豆 → ' : '') + '年包彩豆（先到期先用）→ 充值彩豆。</p></section>' +
-      '<section><h4>开票</h4><p>年包和单次充值按实付金额开票；赠送彩豆' + (personal ? '和免费彩豆' : '') + '不开票。消费年包彩豆或充值彩豆可开消费发票，金额按对应年包或充值订单的未分摊实付 ÷ 未使用彩豆折算，用完时合计等于实付。</p></section>';
+      '<section><h4>兑换与共用</h4><p>1 元 = 1 彩豆，所有智能体共用彩豆、按任务扣费。企业购买的套餐与加油包彩豆全员共用，不限制子账号数量。</p></section>' +
+      (ySale.length ? '<section><h4>年付套餐</h4>' + planTable(ySale, '年') + '<p>一次性到账，自购买日起 ' + cfg.yearValidityMonths + ' 个月有效，到期未使用部分清零。同一自然年内限购 ' + cfg.yearLimitPerNaturalYear + ' 次年付套餐，可与月付套餐、加油包叠加使用。</p></section>' : '') +
+      (mSale.length ? '<section><h4>月付套餐</h4>' + planTable(mSale, '月') + '<p>一次性到账，自购买日起 ' + cfg.monthValidityMonths + ' 个月有效，到期未使用部分清零。同一自然月内限购 ' + cfg.monthLimitPerNaturalMonth + ' 次月付套餐，可与年付套餐、加油包叠加使用。</p></section>' : '') +
+      (bSale.length ? '<section><h4>彩豆加油包</h4>' + boostTable + '<p>永久有效、不过期，不限购买次数与时间，可与任意套餐叠加使用。</p></section>' : '') +
+      (personal && cfg.login && cfg.login.on ? '<section><h4>免费彩豆（仅个人身份）</h4><p>每日首次登录赠送 ' + cfg.login.beans + ' 彩豆，每月最多 ' + cfg.login.cap + ' 彩豆，当月有效、月底清零；可用于全部智能体，已购套餐的个人用户同样享有；企业身份不赠豆。</p></section>' : '') +
+      '<section><h4>扣减顺序</h4><p>' + (personal ? '免费彩豆 → ' : '') + '套餐彩豆（月付 / 年付按先到期先扣）→ 加油包彩豆（按入账先后）。命中新用户免费体验次数时优先扣次数，不扣彩豆。</p></section>' +
+      '<section><h4>开票与分账</h4><p>套餐和加油包订单均按实付金额开具预付卡发票，赠送彩豆' + (personal ? '和免费彩豆' : '') + '不开票、不参与开发者分账。消费套餐彩豆或加油包彩豆均可申请消费发票，按来源批次“未分摊实付 ÷ 未使用彩豆”逐笔折算，批次用完时合计等于实付。</p></section>' +
+      '<section><h4>退款与账户归属</h4><p>套餐彩豆与加油包彩豆一经支付生效后，不支持退款、提现或转入其他账户。企业身份购买的彩豆全员共用；个人身份购买的彩豆仅限个人账户使用，无法与企业成员共享。</p></section>';
   }
-  function rechargeGiftText(cfg) {
-    var p = rechargePromo(cfg);
-    if (p.active) return '限时活动（' + p.start + ' 至 ' + p.end + '）：档位与自定义金额均按充值金额的 ' + p.ratio + '% 赠送彩豆，赠送彩豆同样长期有效，不开票。';
-    if (p.state === 'upcoming') return '充值赠送活动将于 ' + p.start + ' 开始，当前不赠送。';
-    return '当前不赠送。';
-  }
-  function freeRuleText(cfg) {
-    var t = '';
-    if (cfg.monthly && cfg.monthly.on) t += '每月赠送 ' + cfg.monthly.beans + ' 彩豆，当月首次登录到账。';
-    if (cfg.login.on) t += '每日首次登录赠送 ' + cfg.login.beans + ' 彩豆，每月最多 ' + cfg.login.cap + ' 彩豆。';
-    return t;
-  }
-  function openRules() {
+
+  function openRules(forcePersonal) {
     var old = document.getElementById('bpRules');
     if (old) old.remove();
     var wrap = document.createElement('div');
     wrap.id = 'bpRules';
     wrap.className = 'bp-modal';
     wrap.innerHTML = '<div class="bp-modal-mask" data-close></div><div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="bpRulesTitle">' +
-      '<div class="bp-modal-head"><h3 id="bpRulesTitle">彩豆规则</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>' +
-      '<div class="bp-modal-body">' + rulesHtml() + '</div></div>';
+      '<div class="bp-modal-head"><h3 id="bpRulesTitle">彩豆与套餐规则</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>' +
+      '<div class="bp-modal-body">' + rulesHtml(forcePersonal) + '</div></div>';
     document.body.appendChild(wrap);
     wrap.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) wrap.remove(); });
     document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { wrap.remove(); document.removeEventListener('keydown', onKey); } });
     var x = wrap.querySelector('.bp-modal-x'); if (x) x.focus();
+  }
+
+  // 监管 / 区域版留资咨询弹窗（门户定价页与工作台共用，支持已登录预填）
+  function openConsult(source, prefill) {
+    var old = document.getElementById('bpConsult');
+    if (old) old.remove();
+    prefill = prefill || {};
+    var wrap = document.createElement('div');
+    wrap.id = 'bpConsult';
+    wrap.className = 'bp-modal';
+    wrap.innerHTML =
+      '<div class="bp-modal-mask" data-close></div>' +
+      '<div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="bpConsultTitle">' +
+      '<div class="bp-modal-head"><h3 id="bpConsultTitle">监管 / 区域版定制咨询</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>' +
+      '<div class="bp-modal-body" style="padding:18px 22px 22px">' +
+      '<p class="bp-note" style="margin:0 0 14px">面向监管单位、集团采购中心及区域平台，¥10万起按区域项目量核定，含监管看板、查询类智能体不限次使用及专属部署服务。提交后客户成功顾问将在 1 个工作日内联系您。</p>' +
+      '<form id="bpLeadForm" class="bp-lead-form" novalidate>' +
+      '<div class="bp-lead-grid">' +
+      '<label><span>单位 / 机构名称 <em>*</em></span><input type="text" name="org" required placeholder="如：XX 市公共资源交易中心" value="' + esc(prefill.org || '') + '"/></label>' +
+      '<label><span>联系人 <em>*</em></span><input type="text" name="contact" required placeholder="请填写姓名" value="' + esc(prefill.contact || '') + '"/></label>' +
+      '<label><span>联系电话 <em>*</em></span><input type="tel" name="phone" required placeholder="11 位手机号" value="' + esc(prefill.phone || '') + '"/></label>' +
+      '<label><span>覆盖范围 / 年项目量</span><input type="text" name="scale" placeholder="如：市级平台 · 约 1,500 项目/年"/></label>' +
+      '<label class="full"><span>定制需求说明</span><textarea name="remark" rows="3" placeholder="可补充监管看板、专属部署或集成诉求（选填）"></textarea></label>' +
+      '</div>' +
+      '<div class="bp-err" id="bpLeadErr" role="alert" hidden></div>' +
+      '<div class="bp-lead-actions"><button type="button" class="bp-btn ghost" data-close>取消</button><button type="submit" class="bp-btn">提交咨询</button></div>' +
+      '</form></div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) wrap.remove(); });
+    document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { wrap.remove(); document.removeEventListener('keydown', onKey); } });
+    var form = wrap.querySelector('#bpLeadForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var errEl = wrap.querySelector('#bpLeadErr');
+      errEl.hidden = true;
+      var fd = new FormData(form);
+      try {
+        var saved = submitLead({
+          type: prefill.type || '监管 / 区域版',
+          org: fd.get('org'), contact: fd.get('contact'), phone: fd.get('phone'),
+          scale: fd.get('scale'), remark: fd.get('remark'), source: source || '门户定价页'
+        });
+        wrap.querySelector('.bp-modal-body').innerHTML =
+          '<div style="text-align:center;padding:18px 8px">' +
+          '<div class="bp-result-icon" aria-hidden="true">✓</div>' +
+          '<h3 style="margin:14px 0 6px;color:var(--bp-ink);font-size:19px">咨询已提交</h3>' +
+          '<p class="bp-note" style="margin:0 0 18px">单号 ' + esc(saved.id) + ' · 专属顾问将在 1 个工作日内联系 ' + esc(saved.contact) + '（' + esc(saved.phone) + '）。</p>' +
+          '<button type="button" class="bp-btn" data-close>我知道了</button></div>';
+        document.dispatchEvent(new CustomEvent('beanplan:leads'));
+      } catch (err) {
+        errEl.hidden = false;
+        errEl.textContent = err.message;
+      }
+    });
+    var first = form.querySelector('input'); if (first) first.focus();
+  }
+
+  // 运营端彩豆规则摘要（用于 rules-list.html 动态展示）
+  function configSummary(cfg) {
+    cfg = cfg || loadCfg();
+    var ys = salePlans('year', cfg), ms = salePlans('month', cfg), bs = saleBoosters(cfg);
+    var yTxt = ys.length ? '年付 ' + ys.length + ' 档（最高赠 ' + maxRatio('year', cfg) + '%，' + cfg.yearValidityMonths + ' 个月）' : '暂无在售年付';
+    var mTxt = ms.length ? '月付 ' + ms.length + ' 档（最高赠 ' + maxRatio('month', cfg) + '%，' + cfg.monthValidityMonths + ' 个月）' : '暂无在售月付';
+    var bTxt = bs.length ? '加油包 ' + bs.map(function (b) { return '¥' + fmtInt(b.price) + (b.ratio ? '(+' + b.ratio + '%)' : ''); }).join(' / ') : '暂无加油包';
+    var lTxt = cfg.login && cfg.login.on ? '个人登录赠豆 ' + cfg.login.beans + '/天（月上限 ' + cfg.login.cap + '）' : '登录赠豆关闭';
+    return '1元=1彩豆；' + yTxt + '；' + mTxt + '；' + bTxt + '；' + lTxt;
   }
 
   // 顶栏身份切换：企业身份 / 个人身份 / 开发者
@@ -613,7 +894,7 @@
       item('org', '示例科技有限公司', '采购单位', !personal) +
       item('personal', '张敏', '个人用户', personal) +
       item('', '示例科技有限公司', '开发者', false) +
-      '<div class="id-menu-sep"></div><a class="id-menu-action" href="register-select.html">＋ 注册新机构类型</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
+      '<div class="id-menu-sep"></div><a class="id-menu-action" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a><a class="id-menu-action" href="register-select.html">＋ 注册新机构类型</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
     if (old) old.replaceWith(sw); else right.appendChild(sw);
     var trig = sw.querySelector('.id-trigger');
     var toggle = function (e) { e.stopPropagation(); sw.classList.toggle('open'); };
@@ -626,7 +907,7 @@
     if (!isPersonal()) return;
     var sidebar = document.querySelector('.sidebar.user');
     if (!sidebar) return;
-    ['member-list.html', 'role-list.html'].forEach(function (href) {
+    ['member-list.html', 'role-list.html', 'payment-accounts.html'].forEach(function (href) {
       sidebar.querySelectorAll('a[href="' + href + '"]').forEach(function (a) { a.style.display = 'none'; });
     });
   }
@@ -638,22 +919,27 @@
       history.replaceState(null, '', u.toString());
     }
     document.addEventListener('click', function (e) {
-      var t = e.target.closest && e.target.closest('[data-bp-rules]');
-      if (t) { e.preventDefault(); openRules(); }
+      var r = e.target.closest && e.target.closest('[data-bp-rules]');
+      if (r) { e.preventDefault(); openRules(r.getAttribute('data-bp-rules') === 'all' ? true : undefined); return; }
+      var c = e.target.closest && e.target.closest('[data-bp-consult]');
+      if (c) {
+        e.preventDefault();
+        var pre = {};
+        if (document.querySelector('.sidebar.user')) {
+          pre = isPersonal() ? { contact: '张敏', phone: PHONE } : { org: '示例科技有限公司', contact: '李用户' };
+        }
+        openConsult(c.getAttribute('data-bp-consult') || '门户定价页', pre);
+      }
     });
     if (!document.querySelector('.sidebar.user')) return;
-    // 由浏览器后退缓存恢复时，重新读取当前身份和账本。
-    window.addEventListener('pageshow', function (event) {
-      if (event.persisted) location.reload();
-    });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) location.reload(); });
     getWs();
     renderTopbar();
     applyPersonalSidebar();
     if (isPersonal()) {
       var r = claimLogin();
       if (r && r.beans) {
-        var head = r.monthly && r.login ? '本月赠送 ' + r.monthly + ' 彩豆 + 今日登录赠送 ' + r.login + ' 彩豆' : r.monthly ? '本月赠送 ' + r.monthly + ' 彩豆已到账' : '今日登录赠送 ' + r.login + ' 彩豆';
-        toast('<span class="bp-toast-coin">+' + r.beans + '</span><span><b>' + head + '</b><small>本月登录赠豆 ' + r.month + ' / ' + r.cap + '，当月有效</small></span>');
+        toast('<span class="bp-toast-coin">+' + r.beans + '</span><span><b>今日登录赠送 ' + r.login + ' 彩豆</b><small>本月登录赠豆 ' + r.month + ' / ' + r.cap + '，当月有效</small></span>');
         document.dispatchEvent(new CustomEvent('beanplan:change'));
       }
     }
@@ -661,12 +947,22 @@
 
   window.BeanPlan = {
     TODAY: TODAY, MAX_ON_SALE: MAX_ON_SALE, UPGRADE_ENABLED: UPGRADE_ENABLED, KIND: KIND, PART_LABEL: PART_LABEL,
-    fmt: fmt, fmtInt: fmtInt, money: money, esc: esc, param: param, daysBetween: daysBetween,
-    loadCfg: loadCfg, saveCfg: saveCfg, defaultCfg: function () { return clone(DEFAULT_CFG); }, planDef: planDef, planView: planView, salePlans: salePlans, cheapestPlan: cheapestPlan, maxRatio: maxRatio, upgradeTargets: upgradeTargets, soldTiers: soldTiers,
-    getWs: getWs, isPersonal: isPersonal, walletName: walletName, acct: acct,
-    buckets: buckets, ledger: ledger, consumptions: consumptions, invoiceBase: invoiceBase, invoiceLines: invoiceLines, allocations: allocations, isFailed: isFailed, PHONE: PHONE, SOURCE_LABEL: { free: '免费彩豆', plan: '年包彩豆', recharge: '充值彩豆' }, monthStats: monthStats, activePlans: activePlans, currentPlan: currentPlan,
-    calcUpgrade: calcUpgrade, createRecharge: createRecharge, createPlan: createPlan, createUpgrade: createUpgrade,
-    freeRuleText: freeRuleText, rechargePromo: rechargePromo, rechargeGiftOf: rechargeGiftOf, rechargeGiftText: rechargeGiftText, findOrder: findOrder, invoicesOf: invoicesOf, invoiceableOrders: invoiceableOrders, invoiceableConsumptions: invoiceableConsumptions, submitInvoice: submitInvoice, findInvoice: findInvoice, flowTitle: flowTitle, partsText: partsText, toast: toast, openRules: openRules, resetAll: resetAll
+    SOURCE_LABEL: { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆' },
+    PHONE: PHONE,
+    fmt: fmt, fmtInt: fmtInt, money: money, esc: esc, param: param, daysBetween: daysBetween, addMonths: addMonths,
+    cycleLabel: cycleLabel, cycleUnit: cycleUnit, validityMonths: validityMonths,
+    loadCfg: loadCfg, saveCfg: saveCfg, defaultCfg: function () { return clone(DEFAULT_CFG); }, configSummary: configSummary,
+    planDef: planDef, planView: planView, salePlans: salePlans, cheapestPlan: cheapestPlan, maxRatio: maxRatio,
+    boosterDef: boosterDef, boosterView: boosterView, saleBoosters: saleBoosters, soldKeys: soldKeys,
+    getWs: getWs, setWs: setWs, isPersonal: isPersonal, walletName: walletName, acct: acct,
+    buckets: buckets, ledger: ledger, consumptions: consumptions, invoiceBase: invoiceBase, invoiceLines: invoiceLines,
+    allocations: allocations, isFailed: isFailed, monthStats: monthStats, activePlans: activePlans, currentPlan: currentPlan,
+    planLimitState: planLimitState, createPlan: createPlan, createBooster: createBooster, createUpgrade: createUpgrade,
+    claimLogin: claimLogin, findOrder: findOrder,
+    invoicesOf: invoicesOf, invoiceableOrders: invoiceableOrders, invoiceableConsumptions: invoiceableConsumptions,
+    submitInvoice: submitInvoice, findInvoice: findInvoice,
+    LEAD_STATUS: LEAD_STATUS, loadLeads: loadLeads, submitLead: submitLead, updateLead: updateLead, markLeadDone: markLeadDone, pendingLeadCount: pendingLeadCount,
+    flowTitle: flowTitle, partsText: partsText, toast: toast, openRules: openRules, openConsult: openConsult, resetAll: resetAll
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

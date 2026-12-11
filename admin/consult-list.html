@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>咨询管理 - 平台管理端</title>
+<link href="../styles.css" rel="stylesheet"/>
+<script src="../app.js"></script>
+<script src="../user/bean-plan.js"></script>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
+<style>
+  .consult-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-wrap: wrap; gap: 14px; margin-bottom: var(--spacing-lg);
+  }
+  .consult-head h2 { margin: 0 0 6px; }
+  .consult-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-md); margin-bottom: var(--spacing-lg);
+  }
+  .kpi-card {
+    background: var(--card-bg); border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+  }
+  .kpi-card .kpi-num { font-size: 28px; font-weight: 800; color: #1d356b; font-variant-numeric: tabular-nums; line-height: 1.2; background: transparent !important; }
+  .kpi-card .kpi-num.is-warn { color: #b45309; }
+  .kpi-card .kpi-num.is-blue { color: #2456d4; }
+  .kpi-card .kpi-num.is-ok { color: #07845b; }
+  .kpi-card .lbl { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: var(--spacing-md);
+  }
+  .status-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .status-pill {
+    border: 1px solid #d5e2fb; border-radius: 999px; background: #f6f9ff;
+    color: #3b4c6b; padding: 6px 14px; font-size: 13px; font-weight: 650; cursor: pointer;
+    transition: border-color .14s, background .14s;
+  }
+  .status-pill:hover { border-color: #9bb8f7; color: #2456d4; }
+  .status-pill.active, .status-pill.active:hover {
+    border-color: transparent; background: linear-gradient(145deg,#4f7dff,#356cf6);
+    color: #fff; box-shadow: 0 4px 12px rgba(53,108,246,.24);
+  }
+  .search-group { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .search-group select.input { width: auto; min-width: 146px; height: 36px; font-size: 13px; padding: 0 12px; }
+  .search-group input.input { width: 220px; height: 36px; font-size: 13px; }
+
+  .lead-status { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .lead-status.pending { background: #fff4de; color: #a16207; }
+  .lead-status.following { background: #e8f1ff; color: #2456d4; }
+  .lead-status.done { background: #e5f8f0; color: #07845b; }
+  .lead-status.closed { background: #f1f5f9; color: #64748b; }
+  .lead-type { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: #eef4ff; color: #2b4fa8; font-size: 11px; font-weight: 650; margin-bottom: 4px; }
+  .sub-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .follow-note {
+    margin-top: 6px; padding: 6px 9px; border-radius: 8px;
+    background: #f4f8ff; border: 1px solid #dbe7fe;
+    color: #355089; font-size: 12px; line-height: 1.5;
+  }
+  .empty-cell { text-align: center; color: #7b8aa6; padding: 28px !important; }
+  .table-wrapper { overflow-x: auto; }
+
+  /* 跟进处理弹窗 */
+  [hidden] { display: none !important; }
+  .cm-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; }
+  .cm-mask { position: absolute; inset: 0; background: rgba(15, 28, 56, .34); backdrop-filter: blur(4px); }
+  .cm-card {
+    position: relative; width: min(100%, 520px); border-radius: 18px;
+    background: #fff; border: 1px solid #dbe5f6;
+    box-shadow: 0 24px 60px rgba(20, 42, 92, .22); overflow: hidden;
+  }
+  .cm-hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eef2f8; }
+  .cm-hd h3 { margin: 0; font-size: 16px; color: #172544; }
+  .cm-x { border: 0; background: transparent; font-size: 20px; color: #64748b; cursor: pointer; padding: 2px 6px; }
+  .cm-bd { padding: 18px 20px 20px; display: grid; gap: 14px; }
+  .cm-summary { padding: 12px 14px; border-radius: 12px; background: #f6f9ff; border: 1px solid #e2ecfc; font-size: 13px; color: #334155; line-height: 1.6; }
+  .cm-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+  .cm-field select, .cm-field input, .cm-field textarea {
+    padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+    font-size: 13px; font-family: inherit; color: #1e293b; background: #fff;
+  }
+  .cm-ft { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #eef2f8; }
+
+  @media (max-width: 960px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="bento-lite">
+<header class="top-bar admin">
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
+  </div>
+</header>
+<aside class="sidebar admin">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon"></span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"></span><span>账户对账</span></a>
+    <a class="sidebar-link" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link active" href="consult-list.html" aria-current="page"><span class="icon"></span><span>咨询管理</span></a>
+    <a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="consult-head">
+    <div>
+      <h2>咨询管理</h2>
+      <p>统一承接门户定价页与工作台提交的监管 / 区域版定制及企业大单咨询线索，支持商务跟进与状态留痕</p>
+    </div>
+    <a class="btn btn-outline" href="../user/pricing.html" target="_blank" rel="noopener">预览门户定价页 ↗</a>
+  </div>
+
+  <div class="kpi-row" id="kpiRow">
+    <div class="kpi-card"><div class="kpi-num" id="kAll">0</div><div class="lbl">全部咨询</div></div>
+    <div class="kpi-card"><div class="kpi-num is-warn" id="kPending">0</div><div class="lbl">待跟进</div></div>
+    <div class="kpi-card"><div class="kpi-num is-blue" id="kFollowing">0</div><div class="lbl">跟进中</div></div>
+    <div class="kpi-card"><div class="kpi-num is-ok" id="kDone">0</div><div class="lbl">已转化</div></div>
+  </div>
+
+  <div class="content-card">
+    <div class="toolbar">
+      <div class="status-pills" role="tablist" aria-label="咨询状态筛选" id="statusPills">
+        <button type="button" class="status-pill active" data-st="all">全部</button>
+        <button type="button" class="status-pill" data-st="pending">待跟进</button>
+        <button type="button" class="status-pill" data-st="following">跟进中</button>
+        <button type="button" class="status-pill" data-st="done">已转化</button>
+        <button type="button" class="status-pill" data-st="closed">已关闭</button>
+      </div>
+      <div class="search-group">
+        <select class="input" id="typeFilter" aria-label="业务类型">
+          <option value="all">全部业务类型</option>
+          <option value="监管 / 区域版">监管 / 区域版</option>
+          <option value="企业大单定制">企业大单定制</option>
+        </select>
+        <input class="input" id="kwInput" type="search" placeholder="搜索单位 / 联系人 / 手机号" aria-label="搜索线索"/>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>提交时间 / 来源</th>
+            <th>业务类型 / 单位与规模</th>
+            <th>联系人</th>
+            <th>需求与跟进记录</th>
+            <th>状态 / 跟进人</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="leadRows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="cm-modal" id="followModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+    <div class="cm-hd">
+      <h3 id="fmTitle">跟进处理</h3>
+      <button type="button" class="cm-x" aria-label="关闭" data-close>×</button>
+    </div>
+    <form class="cm-bd" id="followForm">
+      <div class="cm-summary" id="fmSummary"></div>
+      <label class="cm-field">
+        <span>跟进状态</span>
+        <select id="fmStatus">
+          <option value="pending">待跟进</option>
+          <option value="following">跟进中</option>
+          <option value="done">已转化</option>
+          <option value="closed">已关闭</option>
+        </select>
+      </label>
+      <label class="cm-field">
+        <span>跟进顾问</span>
+        <input type="text" id="fmAssignee" placeholder="如：王顾问" maxlength="20"/>
+      </label>
+      <label class="cm-field">
+        <span>跟进备注</span>
+        <textarea id="fmNote" rows="3" placeholder="记录客户诉求、报价进展或下一步安排"></textarea>
+      </label>
+      <div class="cm-ft">
+        <button type="button" class="btn btn-outline" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存跟进</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var B = window.BeanPlan;
+  var curStatus = B.param('status') || 'all';
+  if (!{ all: 1, pending: 1, following: 1, done: 1, closed: 1 }[curStatus]) curStatus = 'all';
+  var curType = 'all', curKw = '', editingId = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function render(){
+    var all = B.loadLeads();
+    $('kAll').textContent = all.length;
+    $('kPending').textContent = all.filter(function(x){ return x.status === 'pending'; }).length;
+    $('kFollowing').textContent = all.filter(function(x){ return x.status === 'following'; }).length;
+    $('kDone').textContent = all.filter(function(x){ return x.status === 'done'; }).length;
+
+    document.querySelectorAll('#statusPills .status-pill').forEach(function(btn){
+      btn.classList.toggle('active', btn.dataset.st === curStatus);
+    });
+
+    var list = all.filter(function(l){
+      if (curStatus !== 'all' && l.status !== curStatus) return false;
+      var tp = l.type || '监管 / 区域版';
+      if (curType !== 'all' && tp !== curType) return false;
+      if (curKw) {
+        var hay = (l.org + ' ' + l.contact + ' ' + l.phone + ' ' + (l.remark || '') + ' ' + (l.assignee || '')).toLowerCase();
+        if (hay.indexOf(curKw) === -1) return false;
+      }
+      return true;
+    });
+
+    $('leadRows').innerHTML = list.length ? list.map(function(l){
+      var st = B.LEAD_STATUS[l.status] || B.LEAD_STATUS.pending;
+      var tp = l.type || '监管 / 区域版';
+      var noteHtml = l.followNote ? '<div class="follow-note"><b>跟进记录：</b>' + B.esc(l.followNote) + '</div>' : '';
+      return '<tr>' +
+        '<td><div>' + B.esc(l.time) + '</div><div class="sub-meta">' + B.esc(l.source || '门户定价页') + '</div></td>' +
+        '<td><span class="lead-type">' + B.esc(tp) + '</span><div><b>' + B.esc(l.org) + '</b></div>' +
+          (l.scale && l.scale !== '—' && l.scale !== '未填写' ? '<div class="sub-meta">' + B.esc(l.scale) + '</div>' : '') + '</td>' +
+        '<td><div>' + B.esc(l.contact) + '</div><div class="sub-meta">' + B.esc(l.phone) + '</div></td>' +
+        '<td style="white-space:normal;min-width:210px;max-width:300px"><div>' + B.esc(l.remark || '—') + '</div>' + noteHtml + '</td>' +
+        '<td><span class="lead-status ' + st.cls + '">' + st.label + '</span>' +
+          (l.assignee ? '<div class="sub-meta">顾问：' + B.esc(l.assignee) + '</div>' : '<div class="sub-meta">未指派</div>') + '</td>' +
+        '<td><button type="button" class="btn btn-sm btn-outline openFollow" data-lid="' + B.esc(l.id) + '">跟进处理</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-cell">暂无符合条件的咨询记录</td></tr>';
+
+    $('leadRows').querySelectorAll('.openFollow').forEach(function(btn){
+      btn.addEventListener('click', function(){ openModal(btn.dataset.lid); });
+    });
+  }
+
+  function openModal(id){
+    var item = B.loadLeads().find(function(x){ return x.id === id; });
+    if (!item) return;
+    editingId = id;
+    $('fmSummary').innerHTML = '<b>' + B.esc(item.org) + '</b> · ' + B.esc(item.contact) + '（' + B.esc(item.phone) + '）<br/>' +
+      '<span style="color:#64748b">来源：' + B.esc(item.source || '门户定价页') + ' · 提交于 ' + B.esc(item.time) + '</span>';
+    $('fmStatus').value = item.status || 'pending';
+    $('fmAssignee').value = item.assignee || '王顾问';
+    $('fmNote').value = item.followNote || '';
+    $('followModal').hidden = false;
+    $('fmStatus').focus();
+  }
+  function closeModal(){ $('followModal').hidden = true; editingId = null; }
+
+  $('followModal').addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('followModal').hidden) closeModal(); });
+  $('followForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!editingId) return;
+    B.updateLead(editingId, {
+      status: $('fmStatus').value,
+      assignee: $('fmAssignee').value,
+      followNote: $('fmNote').value
+    });
+    closeModal();
+    render();
+  });
+
+  $('statusPills').addEventListener('click', function(e){
+    var btn = e.target.closest('.status-pill');
+    if (!btn) return;
+    curStatus = btn.dataset.st;
+    render();
+  });
+  $('typeFilter').addEventListener('change', function(){ curType = this.value; render(); });
+  $('kwInput').addEventListener('input', function(){ curKw = this.value.trim().toLowerCase(); render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

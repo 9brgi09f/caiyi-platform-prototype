@@ -18,13 +18,26 @@ button,select,input{font-family:inherit;}
 .pt-brand{display:flex;align-items:center;gap:18px;text-decoration:none;color:#1e293b;}
 .pt-brand img{height:38px;}
 .pt-brand span{font-size:18px;font-weight:600;padding-left:18px;border-left:1px solid #dbe3f0;}
-.pt-right{display:flex;align-items:center;gap:12px;}
-.pt-btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid #dbe3f0;background:#fff;color:#334155;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;}
+.pt-right{display:flex;align-items:center;gap:10px;}
+.pt-tool{height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#3b4d6b;font-size:14px;font-weight:550;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:color .16s,background .16s;}
+.pt-tool svg{width:15px;height:15px;flex-shrink:0;}
+.pt-tool:hover{color:#2563EB;background:rgba(53,108,246,.07);}
+.pt-vsep{width:1px;height:16px;background:#dce4f2;flex-shrink:0;}
+.pt-btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid #dbe3f0;background:#fff;color:#334155;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;white-space:nowrap;}
 .pt-btn:hover{border-color:#93b4f5;color:#2563EB;}
 .pt-btn.primary{border-color:#bcd2fb;color:#2563EB;font-weight:600;}
-.pt-user{display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;padding-left:6px;}
-.pt-user i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#EFF4FF;color:#2563EB;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.pt-btn svg{width:15px;height:15px;flex-shrink:0;}
+.pt-acct{position:relative;}
+.pt-user{display:inline-flex;align-items:center;gap:8px;height:42px;padding:3px 12px 3px 5px;border-radius:999px;border:1px solid #dce5f4;background:#fff;font-size:13px;color:#334155;cursor:pointer;text-align:left;}
+.pt-user:hover{border-color:#abc4fa;}
+.pt-user i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#EFF4FF;color:#2563EB;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pt-user span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;}
 .pt-user small{display:block;font-size:11px;color:#2563EB;}
+.pt-acct-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:120;min-width:240px;border-radius:14px;border:1px solid #dce5f4;background:#fff;box-shadow:0 14px 32px rgba(20,42,92,.14);overflow:hidden;}
+.pt-acct.open .pt-acct-menu{display:block;}
+.pt-acct-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:0;background:transparent;font-size:13px;color:#1e293b;cursor:pointer;text-align:left;}
+.pt-acct-menu button:hover{background:#f5f8ff;color:#2563EB;}
+.pt-acct-menu .sep{height:1px;background:#eef2f8;margin:4px 0;}
 .wrap{flex:1;width:min(1240px,calc(100% - 64px));margin:0 auto;padding:16px 0 48px;}
 /* 蓝色主区：专区、搜索、任务压缩为两行。不用 overflow:hidden，避免裁掉搜索联想 */
 .hero{position:relative;z-index:5;border-radius:18px;padding:16px 24px 18px;color:#fff;box-shadow:0 12px 30px rgba(37,99,235,.16);
@@ -99,10 +112,22 @@ button,select,input{font-family:inherit;}
 <header class="pt-bar">
   <a class="pt-brand" href="../index.html"><img src="../logo.dc57457c.png" alt="彩翼高科"/><span>彩翼公共采购智能体协同管理平台</span></a>
   <div class="pt-right">
-    <button type="button" class="pt-btn" onclick="CYMarket.toast('客服热线：020-0000 0000')">联系客服</button>
+    <a class="pt-tool" href="pricing.html">定价</a>
+    <span class="pt-vsep"></span>
+    <button type="button" class="pt-tool" onclick="CYMarket.toast('客服热线：020-0000 0000')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>联系客服</button>
     <a class="pt-btn" href="agent-list.html" id="favLink">☆ 我的收藏</a>
-    <a class="pt-btn primary" href="index.html">进入工作台</a>
-    <div class="pt-user"><i>张</i><span>示例科技有限公司<small>采购单位</small></span></div>
+    <a class="pt-btn primary" href="index.html" id="wbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>进入工作台</a>
+    <button type="button" class="pt-btn primary" id="loginBtn" style="display:none">登录/注册</button>
+    <div class="pt-acct" id="ptAcct">
+      <button type="button" class="pt-user" id="ptUserBtn"><i id="ptAv">张</i><span><b id="ptName" style="font-weight:600">示例科技有限公司</b><small id="ptRole">采购单位</small></span></button>
+      <div class="pt-acct-menu">
+        <button type="button" data-pauth="org">示例科技有限公司 · 采购单位</button>
+        <button type="button" data-pauth="personal">张敏 · 个人用户</button>
+        <button type="button" data-pauth="dev">杭州阳光采购管理咨询... · 开发者</button>
+        <div class="sep"></div>
+        <button type="button" data-pauth="guest">退出登录</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -251,6 +276,44 @@ button,select,input{font-family:inherit;}
     btn.classList.toggle('on', on); btn.textContent = on ? '★' : '☆'; btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '取消收藏' : '加入我的收藏';
     favText();
   });
+  // 与门户定价页共享登录态（caiyi.portal.auth）
+  var AUTH_KEY = 'caiyi.portal.auth';
+  var PROFILES = {
+    org: { av: '张', name: '示例科技有限公司', role: '采购单位', wb: 'index.html?ws=org' },
+    personal: { av: '敏', name: '张敏', role: '个人用户', wb: 'index.html?ws=personal' },
+    dev: { av: '乎', name: '杭州阳光采购管理咨询有限公司', role: '开发者', wb: '../developer/index.html' }
+  };
+  function syncAuth(){
+    var cur = 'org';
+    try { cur = sessionStorage.getItem(AUTH_KEY) || 'org'; } catch (_) {}
+    var guest = cur === 'guest' || !PROFILES[cur];
+    $('#favLink').style.display = guest ? 'none' : '';
+    $('#wbBtn').style.display = guest ? 'none' : '';
+    $('#ptAcct').style.display = guest ? 'none' : '';
+    $('#loginBtn').style.display = guest ? '' : 'none';
+    if (!guest) {
+      var p = PROFILES[cur];
+      $('#ptAv').textContent = p.av;
+      $('#ptName').textContent = p.name;
+      $('#ptRole').textContent = p.role;
+      $('#wbBtn').href = p.wb;
+    }
+  }
+  $('#ptUserBtn').addEventListener('click', function(e){ e.stopPropagation(); $('#ptAcct').classList.toggle('open'); });
+  document.addEventListener('click', function(e){ if (!$('#ptAcct').contains(e.target)) $('#ptAcct').classList.remove('open'); });
+  document.querySelectorAll('[data-pauth]').forEach(function(b){
+    b.addEventListener('click', function(){
+      try { sessionStorage.setItem(AUTH_KEY, b.getAttribute('data-pauth')); } catch (_) {}
+      $('#ptAcct').classList.remove('open');
+      syncAuth();
+    });
+  });
+  $('#loginBtn').addEventListener('click', function(){
+    try { sessionStorage.setItem(AUTH_KEY, 'org'); } catch (_) {}
+    syncAuth();
+    M.toast('已登录：示例科技有限公司（采购单位）');
+  });
+  syncAuth();
   render();
 })();
 </script>

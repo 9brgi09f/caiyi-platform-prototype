@@ -7,6 +7,7 @@
 <title>平台管理端 - 彩翼智能体平台原型</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="../user/bean-plan.js"></script>
 <style>
         .page-header {
             background: linear-gradient(135deg, #2563EB, #1D4ED8);
@@ -82,6 +83,7 @@
 <a class="btn btn-outline" href="settlement-list.html" style="padding: var(--spacing-lg); text-align: center; text-decoration: none;">结算管理</a>
 <a class="btn btn-outline" href="reconciliation-list.html" style="padding: var(--spacing-lg); text-align: center; text-decoration: none;">账户对账</a>
 <a class="btn btn-outline" href="withdrawal-audit-list.html" style="padding: var(--spacing-lg); text-align: center; text-decoration: none;">提现审核</a>
+<a class="btn btn-outline" href="consult-list.html" style="padding: var(--spacing-lg); text-align: center; text-decoration: none;">咨询管理</a>
 <a class="btn btn-outline" href="rules-list.html" style="padding: var(--spacing-lg); text-align: center; text-decoration: none;">规则设置</a>
 </div>
 </div>
@@ -142,7 +144,7 @@
 <th>操作</th>
 </tr>
 </thead>
-<tbody>
+<tbody id="adminTodoBody">
 
 <tr>
 <td><span class="badge badge-warning">开票</span></td>
@@ -170,5 +172,23 @@
 </div>
 </div>
 </main>
+<script>
+(function(){
+  if (!window.BeanPlan) return;
+  var pending = BeanPlan.loadLeads().filter(function(l){ return l.status === 'pending'; });
+  var body = document.getElementById('adminTodoBody');
+  if (!pending.length || !body) return;
+  var latest = pending[0];
+  var tr = document.createElement('tr');
+  tr.id = 'todoConsultRow';
+  tr.innerHTML =
+    '<td><span class="badge badge-info">咨询</span></td>' +
+    '<td>监管 / 区域版定制咨询待跟进（共 ' + pending.length + ' 条，最新：' + BeanPlan.esc(latest.org) + ' · ' + BeanPlan.esc(latest.contact) + '）</td>' +
+    '<td class="amount">-</td>' +
+    '<td>' + BeanPlan.esc(latest.time) + '</td>' +
+    '<td><a class="btn btn-sm btn-primary" href="consult-list.html?status=pending">去跟进</a></td>';
+  body.insertBefore(tr, body.firstChild);
+})();
+</script>
 </body>
 </html>

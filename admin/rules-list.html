@@ -7,6 +7,7 @@
 <title>规则设置 - 平台管理端</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="../user/bean-plan.js"></script>
 <style>
         .page-header {
             background: linear-gradient(135deg, #2563EB, #1D4ED8);
@@ -118,7 +119,7 @@
 <div class="rule-icon" style="color:var(--klein);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8l3 4 3-4"/><path d="M12 12v5"/><path d="M9.5 13.5h5"/></svg></div>
 <div class="rule-info">
 <div class="rule-name">彩豆规则</div>
-<div class="rule-desc">1元=1彩豆；单次充值 100 / 500 / 1,000 元，限时充值赠送 100%；年包由运营自定义，12 个月有效；个人身份每月赠 50 彩豆、登录赠豆 5 / 天（月上限 50）</div>
+<div class="rule-desc" id="beanRuleSummary">1元=1彩豆；年付 3 档（最高赠 50%，12 个月）；月付 3 档（最高赠 30%，1 个月）；加油包 ¥40 / ¥100(+5%) / ¥400(+10%)；个人登录赠豆 5/天（月上限 50）</div>
 </div>
 <div class="rule-status">
 <label class="rule-switch">
@@ -192,5 +193,13 @@
 -->
 
 </main>
+<script>
+(function(){
+  if(window.BeanPlan){
+    var bel = document.getElementById('beanRuleSummary');
+    if(bel) bel.textContent = BeanPlan.configSummary();
+  }
+})();
+</script>
 </body>
 </html>

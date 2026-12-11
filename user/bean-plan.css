@@ -1,5 +1,6 @@
 /* 彩豆年包与免费彩豆：沿用企业用户端玻璃 Soft UI（白底 + 克莱因淡蓝强调） */
 :root{--bp-blue:#315df4;--bp-blue-2:#6f8fe9;--bp-blue-3:#b8c9f8;--bp-ink:#172544;--bp-soft:#52627e;--bp-muted:#7c899e;--bp-line:#e6ebf5;--bp-bg:#f3f6ff;--bp-ok:#07845b;--bp-warn:#b7791f;--bp-value:#365db7}
+[hidden]{display:none!important}
 
 /* 身份切换（与概览页一致） */
 .id-switcher{position:relative;display:inline-flex;align-items:center}
@@ -211,3 +212,71 @@
 .bp-src.s-plan{background:#e6edff;color:#2a55d8}
 .bp-src.s-recharge{background:#eef1f7;color:#53657d}
 .bp-src.s-free{background:#e9f1ff;color:#5b7be0}
+
+/* 月付 / 年付周期切换 */
+.bp-cycle-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.bp-cycle-tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(148,170,214,.32);border-radius:999px;background:rgba(255,255,255,.78);box-shadow:inset 0 1px 2px rgba(54,83,150,.06)}
+.bp-cycle-tab{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#475672;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.bp-cycle-tab:hover{color:#2456d4}
+.bp-cycle-tab.active{background:linear-gradient(145deg,#4f7dff,#356cf6);color:#fff;box-shadow:0 6px 14px rgba(53,108,246,.24)}
+.bp-cycle-pill{padding:2px 7px;border-radius:99px;background:rgba(53,108,246,.12);color:#2456d4;font-size:11px;font-weight:700}
+.bp-cycle-tab.active .bp-cycle-pill{background:rgba(255,255,255,.24);color:#fff}
+
+/* 套餐卡片增强（热门 / 限购 / 周期） */
+.bp-plan.hot{border-color:rgba(79,125,255,.68);background:linear-gradient(165deg,#f4f8ff,#fff);box-shadow:0 12px 28px rgba(53,108,246,.11)}
+.bp-hot-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:99px;background:linear-gradient(145deg,#4f7dff,#356cf6);color:#fff;font-size:11px;font-weight:750;letter-spacing:.03em;box-shadow:0 4px 10px rgba(53,108,246,.26);white-space:nowrap}
+.bp-plan-aud{margin-top:4px;color:var(--bp-muted);font-size:12px}
+.bp-plan-cycle-note{margin:14px 0 0;color:var(--bp-muted);font-size:12px;line-height:1.6}
+.bp-limit-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:14px;padding:12px 16px;border:1px solid #d5e2ff;border-radius:14px;background:rgba(239,245,255,.78);color:#274799;font-size:13px;line-height:1.6}
+.bp-limit-bar .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 彩豆加油包卡片 */
+.bp-boost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:16px}
+.bp-boost{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid rgba(148,170,214,.32);border-radius:16px;background:rgba(255,255,255,.82);text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.bp-boost:hover{border-color:#93b4fa;box-shadow:0 10px 22px rgba(53,108,246,.09);transform:translateY(-2px)}
+.bp-boost.active{border-color:#4f7dff;background:linear-gradient(155deg,#eff5ff,#fff);box-shadow:0 0 0 3px rgba(53,108,246,.10)}
+.bp-boost-name{color:var(--bp-muted);font-size:12px;font-weight:700}
+.bp-boost-price{color:var(--bp-ink);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bp-boost-beans{color:var(--bp-value);font-size:14px;font-weight:750}
+.bp-boost-desc{color:var(--bp-muted);font-size:12px;margin-top:2px}
+.bp-boost-tag{position:absolute;top:14px;right:14px;padding:2px 9px;border-radius:99px;background:#eef4ff;color:#2456d4;font-size:11px;font-weight:750}
+.bp-boost-tag.warm{background:#fff3e6;color:#b4531a}
+.bp-boost-perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bp-boost-perks span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(239,245,255,.8);color:#3a568e;font-size:12px;font-weight:600}
+
+/* 监管 / 区域版横幅卡 */
+.bp-gov-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 28px;padding:22px 26px;margin-bottom:18px;border:1px solid rgba(124,160,248,.38);border-radius:20px;background:linear-gradient(125deg,rgba(241,246,255,.92),rgba(255,255,255,.92) 60%,rgba(232,244,255,.90));box-shadow:12px 14px 30px rgba(84,110,168,.10),-6px -6px 18px rgba(255,255,255,.76)}
+.bp-gov-info{flex:1 1 420px}
+.bp-gov-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:rgba(53,108,246,.10);color:#2456d4;font-size:11px;font-weight:750}
+.bp-gov-info h3{margin:8px 0 6px;color:var(--bp-ink);font-size:18px;font-weight:800}
+.bp-gov-info p{margin:0;color:var(--bp-soft);font-size:13px;line-height:1.65}
+.bp-gov-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bp-gov-tags span{padding:4px 10px;border:1px solid rgba(148,170,214,.28);border-radius:8px;background:rgba(255,255,255,.85);color:#354b75;font-size:12px;font-weight:600}
+.bp-gov-cta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.bp-gov-price{color:var(--bp-value);font-size:24px;font-weight:800;letter-spacing:-.02em}
+.bp-gov-price small{font-size:13px;font-weight:600;color:var(--bp-muted);margin-left:3px}
+.bp-gov-sub{color:var(--bp-muted);font-size:12px;margin-bottom:4px}
+
+/* 我的套餐多份堆叠 */
+.bp-plan-stack{display:grid;gap:12px}
+.bp-plan-slot{padding:12px 14px;border:1px solid #e6ecf8;border-radius:13px;background:rgba(249,251,255,.82)}
+.bp-plan-slot-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-plan-slot-hd b{color:var(--bp-ink);font-size:14px}
+
+/* 监管/区域版留资表单 */
+.bp-lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.bp-lead-grid label{display:flex;flex-direction:column;gap:5px;color:#3d4e6a;font-size:12px;font-weight:650}
+.bp-lead-grid label.full{grid-column:1/-1}
+.bp-lead-grid label em{color:#e11d48;font-style:normal}
+.bp-lead-grid input,.bp-lead-grid textarea{padding:9px 12px;border:1px solid rgba(148,170,214,.55);border-radius:10px;background:#fff;color:#15213c;font-size:13px;font-family:inherit}
+.bp-lead-grid input:focus,.bp-lead-grid textarea:focus{outline:0;border-color:#4f7dff;box-shadow:0 0 0 3px rgba(53,108,246,.14)}
+.bp-lead-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #eef2f8}
+
+/* 确认弹窗（个人身份购买套餐提醒 / 身份切换提醒） */
+.bp-confirm-box{padding:20px 22px 22px}
+.bp-confirm-alert{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid #fde3be;background:#fffaf0;color:#8a5210;font-size:13px;line-height:1.7}
+.bp-confirm-alert b{color:#6b3e09}
+.bp-confirm-ic{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fef0d6;color:#c26d10;font-weight:800;font-size:14px;margin-top:1px}
+.bp-confirm-sub{margin:12px 0 0;color:var(--bp-soft);font-size:13px;line-height:1.65}
+.bp-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #eef2f8}
+@media(max-width:640px){.bp-lead-grid{grid-template-columns:1fr}.bp-gov-cta{align-items:flex-start;width:100%}.bp-gov-cta .bp-btn{width:100%}.bp-confirm-actions{flex-direction:column-reverse}.bp-confirm-actions .bp-btn{width:100%}}

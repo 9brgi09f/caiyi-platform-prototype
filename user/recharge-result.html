@@ -142,12 +142,12 @@ document.addEventListener('click',function(e){
 <script>
 (function(){
 var B=window.BeanPlan, o=B.findOrder(B.param('order')), box=document.getElementById('rrBox');
-if(!o){box.innerHTML='<h3>未找到订单</h3><p>订单不存在或已失效，请在充值记录中查看。</p><div class="bp-result-actions" style="margin-top:20px"><a class="bp-btn" href="recharge-list.html">返回账户充值</a></div>';return;}
-var b=B.buckets(), T={plan:'年包购买',upgrade:'年包升级',recharge:'单次充值'};
-var rows=[['订单号',o.orderNo],['订单类型',T[o.type]+(o.type==='recharge'?'':' · '+o.title)],['实付金额',B.money(o.paid)],['到账彩豆',B.fmt(o.base+o.gift)+' 彩豆'+(o.gift?'（基础 '+B.fmtInt(o.base)+' + 赠送 '+B.fmtInt(o.gift)+'）':'')],['有效期至',o.expireAt||'长期有效'],['支付方式',o.channel],['当前'+B.walletName(),B.fmt(b.total)+' 彩豆']];
+if(!o){box.innerHTML='<h3>未找到订单</h3><p>订单不存在或已失效，请在充值记录中查看。</p><div class="bp-result-actions" style="margin-top:20px"><a class="bp-btn" href="recharge-list.html">返回套餐与充值</a></div>';return;}
+var b=B.buckets();
+var rows=[['订单号',o.orderNo],['订单类型',o.title],['实付金额',B.money(o.paid)],['到账彩豆',B.fmt(o.base+o.gift)+' 彩豆'+(o.gift?'（基础 '+B.fmtInt(o.base)+' + 赠送 '+B.fmtInt(o.gift)+'）':'')],['有效期至',o.expireAt||'永久有效'],['支付方式',o.channel],['当前'+B.walletName(),B.fmt(b.total)+' 彩豆']];
 box.innerHTML='<div class="bp-result-icon" aria-hidden="true">✓</div><h3>支付成功，彩豆已到账</h3><p>'+o.time+'</p>'+
  '<dl>'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+B.esc(r[1])+'</dd>';}).join('')+'</dl>'+
- '<div class="bp-result-actions"><a class="bp-btn" href="balance.html">查看彩豆</a><a class="bp-btn ghost" href="recharge-list.html">返回账户充值</a></div>';
+ '<div class="bp-result-actions"><a class="bp-btn" href="balance.html">查看彩豆</a><a class="bp-btn ghost" href="recharge-list.html">返回套餐与充值</a></div>';
 })();
 </script></body>
 </html>

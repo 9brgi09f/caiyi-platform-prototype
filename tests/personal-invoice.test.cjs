@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 
 const model = readFileSync(require('node:path').join(__dirname, '../user/bean-plan.js'), 'utf8');
-const stateKey = 'caiyi.beanplan.v1';
+const stateKey = 'caiyi.beanplan.v2';
 
 function storage() {
   const data = new Map();
@@ -26,21 +26,21 @@ function createWorkspace(ws, localStorage = storage()) {
 
 test('个人充值和消费按本人账本计费，单位订单无法提交', () => {
   const personal = createWorkspace('personal');
-  const order = personal.invoiceableOrders()[0];
+  const order = personal.invoiceableOrders()[0]; // 大额包 400 元
   const ids = Array.from(personal.invoiceableConsumptions(), row => row.flow.orderNo);
   assert.equal(personal.invoiceableOrders().length, 2);
   assert.throws(() => personal.submitInvoice('recharge', ['PK20260901102015'], { title: '张敏' }), /不可开票/);
   const recharge = personal.submitInvoice('recharge', [order.orderNo], { title: '张敏', taxNo: '' });
   const consumption = personal.submitInvoice('consumption', ids, { title: '个人自选企业', taxNo: '91440101MA5EXMPL3K' });
-  assert.equal(recharge.amount, 100);
+  assert.equal(recharge.amount, 400);
   assert.equal(recharge.title, '张敏');
-  assert.equal(consumption.amount, 255);
+  assert.equal(consumption.amount, 240); // 40 + 20 + 180
   assert.equal(consumption.title, '个人自选企业');
   assert.equal(consumption.taxNo, '91440101MA5EXMPL3K');
   assert.equal(personal.invoiceableOrders().length, 1);
   assert.equal(personal.invoiceableConsumptions().length, 0);
 
-  const plan = personal.createPlan('starter', '支付宝');
+  const plan = personal.createPlan('year', 'basic', '支付宝');
   assert.equal(personal.submitInvoice('recharge', [plan.orderNo], { title: '张敏' }).amount, 5980);
 });
 
@@ -56,7 +56,7 @@ test('个人与单位各自提交开票并凭单号查询，不覆盖已存在�
   const updatedPersonal = createWorkspace('personal', shared);
   const updatedOrg = createWorkspace('org', shared);
   assert.equal(updatedOrg.findInvoice(orgInvoice.id).amount, orgOrder.paid);
-  assert.equal(updatedPersonal.findInvoice(personalInvoice.id).amount, 100);
+  assert.equal(updatedPersonal.findInvoice(personalInvoice.id).amount, 400);
   assert.equal(updatedPersonal.findInvoice(orgInvoice.id), null);
   assert.equal(updatedOrg.findInvoice(personalInvoice.id), null);
 });
@@ -88,12 +88,12 @@ test('旧支付页写入新订单时保留其他页面已提交的个人申请',
   org.invoiceableOrders();
   const order = personal.invoiceableOrders()[0];
   const invoice = personal.submitInvoice('recharge', [order.orderNo], { title: '张敏' });
-  const orgOrder = org.createRecharge(500, '机构对公账户');
+  const orgOrder = org.createBooster('large', '机构对公账户');
   const updatedPersonal = createWorkspace('personal', shared);
-  assert.equal(updatedPersonal.findInvoice(invoice.id).amount, 100);
+  assert.equal(updatedPersonal.findInvoice(invoice.id).amount, 400);
   assert.equal(updatedPersonal.invoiceableOrders().some(row => row.orderNo === order.orderNo), false);
   assert.equal(updatedPersonal.findOrder(orgOrder.orderNo), null);
-  assert.equal(org.findOrder(orgOrder.orderNo).paid, 500);
+  assert.equal(org.findOrder(orgOrder.orderNo).paid, 400);
 });
 
 test('企业抬头拒绝空白税号，申请保留两种收票方式', () => {

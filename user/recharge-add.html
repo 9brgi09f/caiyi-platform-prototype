@@ -138,84 +138,111 @@ document.addEventListener('click',function(e){
 </div>
 </header>
 <aside class="sidebar user"><div class="sidebar-section"><a class="sidebar-link" href="index.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg></span><span>概览</span></a><a class="sidebar-link" href="agent-list.html"><span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><span>智能体市场</span></a><a class="sidebar-link active" href="recharge-list.html"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M16 14h2"/></svg></span><span>账户充值</span></a><a class="sidebar-link" href="payment-accounts.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-6 9 6v9H3v-9Z"/><path d="M6 10v9m4-9v9m4-9v9m4-9v9M2 19h20"/></svg></span><span>付款账户</span></a><a class="sidebar-link" href="balance.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17.5v-10Z"/><path d="M4 8h13M15 14h3"/></svg></span><span>彩豆管理</span></a><a class="sidebar-link" href="consumption-list.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></span><span>消费记录</span></a><a class="sidebar-link" href="invoice-list.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 9h6m-6 4h6"/></svg></span><span>发票管理</span></a><a class="sidebar-link" href="member-list.html"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.6-3.4 3-5 7-5s6.4 1.6 7 5"/></svg></span><span>账号管理</span></a><a class="sidebar-link" href="role-list.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.9 7.9 7 10 4.1-2.1 7-5.5 7-10V6l-7-3Z"/><path d="M9 12h6m-3-3v6"/></svg></span><span>岗位管理</span></a></div></aside>
-<main class="main-content"><div class="recharge-workbench"><div class="page-header"><a class="back-link" href="recharge-list.html">← 返回账户充值</a><h2 id="raTitle">确认充值</h2></div>
+<main class="main-content"><div class="recharge-workbench"><div class="page-header"><a class="back-link" href="recharge-list.html">← 返回套餐与充值</a><h2 id="raTitle">确认支付</h2></div>
 <section class="confirmation-card" aria-labelledby="raInfoTitle"><div class="card-heading"><h3 id="raInfoTitle">订单信息</h3><button type="button" class="bp-link" data-bp-rules>彩豆规则</button></div><div id="raInfo"></div></section>
 <section class="confirmation-card" aria-label="付款方式"><div class="card-heading"><h3>付款方式</h3><a class="manage-accounts" href="payment-accounts.html">管理付款账户</a></div><div class="payment-content"><div><div class="payment-group-title">个人支付</div><div class="payment-options"><button type="button" class="payment-method selected" data-channel="微信支付（个人支付）"><span class="payment-icon" style="background:#07c160;color:#fff;">微</span><span><span class="payment-name">微信支付</span><span class="payment-note">推荐使用</span></span></button><button type="button" class="payment-method" data-channel="支付宝（个人支付）"><span class="payment-icon" style="background:#1677ff;color:#fff;">支</span><span><span class="payment-name">支付宝</span></span></button><button type="button" class="payment-method" data-channel="招商银行 尾号 3333（个人支付）"><span class="payment-icon" style="background:#c0392b;color:#fff;">银</span><span><span class="payment-name">招商银行 尾号 3333</span><span class="payment-note">个人储蓄卡</span></span></button></div></div><div class="bp-org-pay"><div class="payment-group-title">企业支付</div><div class="payment-options"><button type="button" class="payment-method" data-channel="机构对公账户"><span class="payment-icon" style="background:#c0392b;color:#fff;">银</span><span><span class="payment-name">招商银行 尾号 8888</span><span class="payment-note">对公主账户 · 默认</span></span></button><button type="button" class="payment-method" data-channel="机构对公账户"><span class="payment-icon" style="background:#e67e22;color:#fff;">银</span><span><span class="payment-name">工商银行 尾号 6666</span><span class="payment-note">对公子账户</span></span></button></div></div></div><div class="payment-total"><span>应付金额</span><strong id="paymentTotal">—</strong></div></section>
-<div class="pay-action"><label class="bp-agree" id="agreeWrap"><input type="checkbox" id="agree"/> 我已阅读并同意<button type="button" class="bp-link" data-bp-rules>《彩豆规则》</button></label><span class="pay-tip" id="payTip">支付成功后，彩豆即时到账。</span><button class="btn btn-primary" type="button" id="payBtn">确认支付</button></div>
+<div class="pay-action"><label class="bp-agree" id="agreeWrap" style="flex:1;align-items:flex-start;line-height:1.65"><input type="checkbox" id="agree" style="margin-top:4px;flex-shrink:0"/><span id="agreeText">我已阅读并同意<button type="button" class="bp-link" data-bp-rules>《彩豆与套餐规则》</button>，知悉本订单一经支付生效不支持退款、提现或转入其他账户。</span></label><button class="btn btn-primary" type="button" id="payBtn">确认支付</button></div>
 <div class="bp-err" id="payErr" role="alert" hidden></div>
 </div></main>
+<div class="bp-modal" id="personalPlanModal" hidden>
+  <div class="bp-modal-mask" data-close></div>
+  <div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="ppTitle" style="max-width:480px">
+    <div class="bp-modal-head"><h3 id="ppTitle">确认以个人身份购买套餐？</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>
+    <div class="bp-confirm-box">
+      <div class="bp-confirm-alert">
+        <span class="bp-confirm-ic" aria-hidden="true">!</span>
+        <div>您当前使用的是<b>个人身份</b>，购买后套餐彩豆仅归个人账户使用，<b>无法与企业成员共享</b>，且不支持退款或转入企业账户。</div>
+      </div>
+      <p class="bp-confirm-sub">如需全员共用，请先切换为企业身份后再购买。</p>
+      <div class="bp-confirm-actions">
+        <button type="button" class="bp-btn ghost" id="switchOrgBtn">切换为企业身份</button>
+        <button type="button" class="bp-btn" id="confirmPersonalPayBtn">仍以个人身份支付</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
-var B=window.BeanPlan, type=B.param('type')||'recharge', tier=B.param('tier'), planId=B.param('plan'), info=document.getElementById('raInfo'), order=null;
+var B=window.BeanPlan, type=B.param('type')||'booster', cycle=B.param('cycle')==='month'?'month':'year', tier=B.param('tier'), code=B.param('code'), info=document.getElementById('raInfo'), order=null;
 var personal=B.isPersonal(), wallet=B.walletName(), b=B.buckets();
 if(personal){document.querySelectorAll('.bp-org-pay').forEach(function(el){el.style.display='none';});document.querySelector('.payment-content').style.gridTemplateColumns='1fr';}
 function row(k,v,x,hl){return '<div class="bp-calc-row'+(hl?' hl':'')+'"><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="x">'+(x||'')+'</span></div>';}
 function fail(msg){info.innerHTML='<div class="bp-warnbox">'+msg+'</div>';document.getElementById('payBtn').disabled=true;document.getElementById('paymentTotal').textContent='—';}
 function build(){
   var cfg=B.loadCfg();
-  if(type==='recharge'){
-    var amt=Number(B.param('amount'));
-    if(!(amt>=cfg.customMin&&amt<=cfg.customMax)) return fail('充值金额无效，请返回重新选择。');
-    var gift=B.rechargeGiftOf(amt,cfg), promo=B.rechargePromo(cfg);
-    order={pay:amt};
-    document.getElementById('raTitle').textContent='确认充值';
-    document.getElementById('agreeWrap').style.display='none';
-    info.innerHTML='<div class="bp-calc">'+row('订单类型','单次充值')+row('到账彩豆',B.fmt(amt+gift)+' 彩豆',gift?'充值 '+B.fmtInt(amt)+' + 赠送 '+B.fmtInt(gift)+'（限时 '+promo.ratio+'%，'+promo.end+' 截止）':'不赠送，长期有效')+row('有效期','长期有效')+row('当前'+wallet,B.fmt(b.total)+' 彩豆')+row('充值后'+wallet,B.fmt(b.total+amt+gift)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(amt,0)+' 开票'+(gift?'，赠送彩豆不开票':'')+'。赠送按支付成功时的活动规则计算。</p>';
+  if(type==='booster'){
+    var bo=B.boosterDef(code,cfg);
+    if(!bo||!bo.on) return fail('该彩豆加油包暂不可购买，请返回重新选择。');
+    order={pay:bo.price};
+    document.getElementById('raTitle').textContent='购买彩豆加油包';
+    document.getElementById('agreeText').innerHTML='我已阅读并同意<button type="button" class="bp-link" data-bp-rules>《彩豆与套餐规则》</button>，知悉加油包彩豆<b>永久有效，一经支付到账不支持退款、提现或转入其他账户</b>。';
+    info.innerHTML='<div class="bp-calc">'+
+      row('订单类型','彩豆加油包 · '+B.esc(bo.name))+
+      row('到账彩豆',B.fmtInt(bo.total)+' 彩豆',bo.gift?'基础 '+B.fmtInt(bo.base)+' + 赠送 '+B.fmtInt(bo.gift)+'（赠 '+bo.ratio+'%）':'无赠送，永久有效')+
+      row('有效期','永久有效','不限购买次数，可与套餐叠加')+
+      row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
+      row('到账后'+wallet,B.fmt(b.total+bo.total)+' 彩豆','',true)+'</div>'+
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(bo.price,0)+' 开具预付卡发票'+(bo.gift?'，赠送彩豆不开票、不参与开发者分账':'')+'。</p>';
   } else if(type==='plan'){
-    var p=B.planDef(tier,cfg);
-    if(!p||!p.on) return fail('该年包暂不可购买，请返回重新选择。');
+    var p=B.planDef(cycle,tier,cfg);
+    if(!p||!p.on) return fail('该套餐暂不可购买，请返回重新选择。');
+    var lim=B.planLimitState(cycle,null,cfg);
+    if(lim.limited){
+      var altCycle=cycle==='year'?'month':'year';
+      return fail(B.esc(lim.reason)+' <a class="bp-link" href="recharge-list.html?cycle='+altCycle+'">查看'+(altCycle==='month'?'月付':'年付')+'套餐</a> · <a class="bp-link" href="recharge-list.html#boosters">购买加油包</a>');
+    }
+    var vm=B.validityMonths(cycle,cfg), exp=B.addMonths(B.TODAY,vm), cLbl=B.cycleLabel(cycle);
     order={pay:p.price};
-    document.getElementById('raTitle').textContent='购买年包';
-    var d=new Date(B.TODAY);d.setMonth(d.getMonth()+cfg.validityMonths);d.setDate(d.getDate()-1);
-    var exp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    info.innerHTML='<div class="bp-calc">'+row('年包',p.name)+row('年度总彩豆',B.fmtInt(p.total)+' 彩豆','基础 '+B.fmtInt(p.base)+' + 赠送 '+B.fmtInt(p.gift)+'（'+p.ratio+'%）')+
-      row('有效期',B.TODAY+' 至 '+exp,cfg.validityMonths+' 个月，到期未使用部分清零')+row('当前'+wallet,B.fmt(b.total)+' 彩豆')+row('购买后'+wallet,B.fmt(b.total+p.total)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开票，赠送彩豆不开票。</p>';
-  } else if(type==='upgrade'&&!B.UPGRADE_ENABLED){
-    return fail('年包升级暂未开放，可再购一份年包或单次充值。');
+    document.getElementById('raTitle').textContent='购买'+cLbl+'套餐';
+    document.getElementById('agreeText').innerHTML='我已阅读并同意<button type="button" class="bp-link" data-bp-rules>《彩豆与套餐规则》</button>，知悉套餐彩豆<b>一次性到账、到期未使用部分自动清零，一经支付生效不支持退款、提现或转入其他账户</b>。';
+    info.innerHTML='<div class="bp-calc">'+
+      row('套餐档位',B.esc(p.name)+' · '+cLbl+'套餐',personal?'个人账户专用':'企业全员共用，不限子账号数')+
+      row((cycle==='year'?'年度':'月度')+'总彩豆',B.fmtInt(p.total)+' 彩豆','基础 '+B.fmtInt(p.base)+' + 赠送 '+B.fmtInt(p.gift)+'（'+p.ratio+'%）')+
+      row('有效期',B.TODAY+' 至 '+exp,vm+' 个月有效，到期未使用部分清零')+
+      row('限购与叠加','本'+(cycle==='year'?'自然年':'自然月')+'限购 1 次','可与'+(cycle==='year'?'月付':'年付')+'套餐、加油包叠加')+
+      row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
+      row('购买后'+wallet,B.fmt(b.total+p.total)+' 彩豆','',true)+'</div>'+
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开具预付卡发票，赠送彩豆不开票、不参与开发者分账；消费时按本金分摊金额开消费发票。</p>';
   } else if(type==='upgrade'){
-    var plan=B.activePlans().filter(function(x){return x.id===planId;})[0];
-    if(!plan) return fail('年包不存在或已到期，请返回重新选择。');
-    var targets=B.upgradeTargets(plan,cfg);
-    if(!targets.length) return fail('当前年包已是最高档位，暂无可升级的年包。');
-    if(!targets.some(function(t){return t.to.tier===tier;})) tier=targets[0].to.tier;
-    document.getElementById('raTitle').textContent='升级年包';
-    var c=targets.filter(function(t){return t.to.tier===tier;})[0];
-    order={pay:c.pay};
-    var ratioUp=c.to.ratio-c.from.ratio;
-    info.innerHTML='<div class="bp-from"><span>当前年包</span><b>'+B.esc(c.from.name)+'</b><em>已付 '+B.money(c.from.paid,0)+' · '+B.fmtInt(c.from.total)+' 彩豆 · 剩余 '+B.fmt(c.from.remaining)+' · '+c.from.expireAt+' 到期</em></div>'+
-      '<div class="bp-pick-title" id="pickTitle">升级为</div><div class="bp-pick" role="radiogroup" aria-labelledby="pickTitle">'+targets.map(function(t){
-        var on=t.to.tier===tier;
-        return '<button type="button" class="bp-pick-item'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-tier="'+t.to.tier+'"><b>'+B.esc(t.to.name)+'</b><span>'+B.money(t.to.price,0)+' · '+B.fmtInt(t.to.total)+' 彩豆</span><em>补 '+B.money(t.pay,0)+' · 补发 '+B.fmtInt(t.beans)+' 彩豆</em></button>';
-      }).join('')+'</div>'+
-      '<div class="bp-calc">'+row('补差价',B.money(c.pay,0),B.money(c.to.price,0)+' − 已付 '+B.money(c.from.paid,0),true)+
-      row('补发彩豆',B.fmtInt(c.beans)+' 彩豆',B.fmtInt(c.to.total)+' − 原年包 '+B.fmtInt(c.from.total))+
-      row('其中基础彩豆',B.fmtInt(c.baseAdd),'等于补差价')+
-      row('其中赠送彩豆',B.fmtInt(c.giftAdd),'补差价 × '+c.to.ratio+'% = '+B.fmtInt(c.giftOnNew)+(c.giftCatchup?'；原基础彩豆赠送比例 '+(ratioUp>=0?'+':'')+ratioUp+'% = '+B.fmtInt(c.giftCatchup):''))+
-      row('升级后年包剩余',B.fmt(c.remainingAfter)+' 彩豆',B.fmt(c.from.remaining)+' + '+B.fmtInt(c.beans))+
-      row('有效期','不变，'+c.expireAt+' 到期')+'</div>'+
-      (c.daysLeft<90?'<div class="bp-warnbox">当前年包剩余 '+c.daysLeft+' 天到期，补发彩豆须在 '+c.expireAt+' 前用完。如需完整 '+cfg.validityMonths+' 个月，可<a class="bp-link" href="recharge-add.html?type=plan&tier='+tier+'">单独购买'+B.esc(c.to.name)+'</a>。</div>':'')+
-      '<p class="bp-note" style="margin:10px 2px 0">按补差价 '+B.money(c.pay,0)+' 开票，赠送彩豆不开票。</p>';
-    info.querySelectorAll('.bp-pick-item').forEach(function(btn){btn.addEventListener('click',function(){
-      tier=btn.dataset.tier;
-      var u=new URL(location.href);u.searchParams.set('tier',tier);history.replaceState(null,'',u.toString());
-      build();
-      var cur=info.querySelector('.bp-pick-item.on'); if(cur) cur.focus();
-    });});
-  } else return fail('订单类型无效，请返回重新选择。');
+    return fail('套餐升级暂未开放。如需更多彩豆，可叠加购买另一周期套餐或彩豆加油包。');
+  } else {
+    return fail('订单类型无效，请返回重新选择。');
+  }
   document.getElementById('paymentTotal').textContent=B.money(order.pay);
 }
 build();
 document.querySelectorAll('.payment-method').forEach(function(m){m.addEventListener('click',function(){document.querySelectorAll('.payment-method').forEach(function(x){x.classList.remove('selected');});m.classList.add('selected');});});
+function executePay(){
+  var err=document.getElementById('payErr'); err.hidden=true;
+  var ch=document.querySelector('.payment-method.selected').dataset.channel;
+  var o=type==='booster'?B.createBooster(code,ch):B.createPlan(cycle,tier,ch);
+  if(!o){err.hidden=false;err.textContent='下单失败，可能已达到当期购买上限或商品已停售。';return;}
+  location.href='recharge-result.html?order='+encodeURIComponent(o.orderNo);
+}
+var ppModal=document.getElementById('personalPlanModal');
+function closePp(){ppModal.hidden=true;}
+ppModal.addEventListener('click',function(e){if(e.target.hasAttribute('data-close'))closePp();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ppModal.hidden)closePp();});
+document.getElementById('switchOrgBtn').addEventListener('click',function(){
+  B.setWs('org');
+  var u=new URL(location.href); u.searchParams.set('ws','org');
+  location.href=u.pathname+u.search;
+});
+document.getElementById('confirmPersonalPayBtn').addEventListener('click',function(){
+  closePp();
+  executePay();
+});
 document.getElementById('payBtn').addEventListener('click',function(){
   var err=document.getElementById('payErr'); err.hidden=true;
   if(!order) return;
-  if(type!=='recharge'&&!document.getElementById('agree').checked){err.hidden=false;err.textContent='请先阅读并同意《彩豆规则》';return;}
-  var ch=document.querySelector('.payment-method.selected').dataset.channel;
-  var o=type==='recharge'?B.createRecharge(order.pay,ch):type==='plan'?B.createPlan(tier,ch):B.createUpgrade(planId,tier,ch);
-  if(!o){err.hidden=false;err.textContent='支付结果保存失败，请重试。';return;}
-  location.href='recharge-result.html?order='+encodeURIComponent(o.orderNo);
+  var agreeEl=document.getElementById('agree');
+  if(!agreeEl.checked){err.hidden=false;err.textContent='请先阅读并同意规则及不退款声明';agreeEl.focus();return;}
+  if(personal&&type==='plan'){
+    ppModal.hidden=false;
+    document.getElementById('switchOrgBtn').focus();
+    return;
+  }
+  executePay();
 });
 })();
 </script></body>

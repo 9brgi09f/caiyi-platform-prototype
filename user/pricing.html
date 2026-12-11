@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>定价 · 彩翼公共采购智能体协同管理平台</title>
+<link href="bean-plan.css" rel="stylesheet"/>
+<script src="bean-plan.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;min-height:100vh;display:flex;flex-direction:column;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:#15213c;
+    background:
+      radial-gradient(760px 540px at 8% 36%, rgba(126,164,255,.11), transparent 68%),
+      radial-gradient(700px 520px at 94% 48%, rgba(146,210,255,.13), transparent 66%),
+      linear-gradient(180deg, #f3f7ff 0%, #f7faff 48%, #fafcff 100%);
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,textarea{font-family:inherit}
+  a{color:inherit;text-decoration:none}
+
+  /* 顶部通栏：1:1 对齐线上彩翼门户（未登录 / 已登录双态统一锚点） */
+  .pt-bar{
+    position:sticky;top:0;z-index:80;height:72px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:0 40px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid #e6edf8;
+  }
+  .pt-left{display:flex;align-items:center;gap:16px;min-width:0}
+  .pt-brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .pt-brand img{height:36px;display:block;flex-shrink:0}
+  .pt-brand span{
+    font-size:17px;font-weight:650;color:#172544;letter-spacing:-.01em;
+    padding-left:16px;border-left:1px solid #dbe4f2;white-space:nowrap;
+  }
+  .pt-zone-pill{
+    display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;
+    border-radius:999px;background:#f5f9ff;border:1px solid #d4e3fc;
+    color:#2456d4;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;
+  }
+  .pt-zone-pill svg{width:15px;height:15px;flex-shrink:0}
+
+  .pt-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .pt-tools{display:flex;align-items:center;gap:4px}
+  .pt-tool{
+    display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;
+    border:0;border-radius:999px;background:transparent;
+    color:#3b4d6b;font-size:14px;font-weight:550;cursor:pointer;white-space:nowrap;
+    transition:color .16s,background .16s;
+  }
+  .pt-tool svg{width:15px;height:15px;flex-shrink:0}
+  .pt-tool:hover{color:#2456d4;background:rgba(53,108,246,.07)}
+  .pt-tool.active{color:#2456d4;background:#edf3ff;font-weight:700}
+  .pt-vsep{width:1px;height:16px;background:#dce4f2;margin:0 2px;flex-shrink:0}
+
+  .pt-cta-pill{
+    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 18px;
+    border-radius:999px;border:1px solid #c9dbfc;background:#fff;
+    color:#2456d4;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+    box-shadow:0 2px 8px rgba(53,108,246,.06);
+    transition:border-color .16s,box-shadow .16s,background .16s;
+  }
+  .pt-cta-pill svg{width:15px;height:15px;flex-shrink:0}
+  .pt-cta-pill:hover{border-color:#8db0fa;background:#f7faff;box-shadow:0 6px 16px rgba(53,108,246,.12)}
+
+  /* 已登录账号胶囊（1:1 复刻线上截图 2） */
+  .pt-acct{position:relative}
+  .pt-acct-pill{
+    display:inline-flex;align-items:center;gap:10px;height:44px;padding:4px 12px 4px 6px;
+    border-radius:999px;border:1px solid #dce5f4;background:#fff;
+    cursor:pointer;text-align:left;transition:border-color .16s,box-shadow .16s;
+  }
+  .pt-acct-pill:hover{border-color:#abc4fa;box-shadow:0 4px 14px rgba(53,108,246,.10)}
+  .pt-acct-av{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    display:grid;place-items:center;
+    background:#eaf1ff;color:#2456d4;font-size:13px;font-weight:750;
+  }
+  .pt-acct-meta{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .pt-acct-name{
+    font-size:13px;font-weight:600;color:#1e293b;
+    max-width:152px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pt-acct-role{font-size:11px;font-weight:600;color:#2563eb;margin-top:1px}
+  .pt-acct-chev{width:14px;height:14px;color:#8a99b3;flex-shrink:0;transition:transform .18s}
+  .pt-acct.open .pt-acct-chev{transform:rotate(180deg)}
+
+  .pt-acct-menu{
+    display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:120;
+    min-width:258px;border-radius:14px;border:1px solid #dce5f4;background:#fff;
+    box-shadow:0 16px 38px rgba(20,42,92,.14);overflow:hidden;
+  }
+  .pt-acct.open .pt-acct-menu{display:block}
+  .pt-am-hd{padding:10px 14px 8px;font-size:11px;font-weight:700;color:#8a99b3;letter-spacing:.05em;border-bottom:1px solid #eef2f8}
+  .pt-am-item{
+    width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;
+    border:0;background:transparent;text-align:left;cursor:pointer;transition:background .14s;
+  }
+  .pt-am-item:hover{background:#f5f8ff}
+  .pt-am-item.current{background:#f2f6ff}
+  .pt-am-dot{width:8px;height:8px;border-radius:50%;background:#dbe4f2;flex-shrink:0}
+  .pt-am-item.current .pt-am-dot{background:#2563eb}
+  .pt-am-org{font-size:13px;font-weight:600;color:#172544}
+  .pt-am-sub{font-size:11px;color:#7b8aa6;margin-top:1px}
+  .pt-am-tag{margin-left:auto;padding:2px 8px;border-radius:999px;background:#e8f0ff;color:#2456d4;font-size:10px;font-weight:700}
+  .pt-am-sep{height:1px;background:#eef2f8;margin:4px 0}
+  .pt-am-act{
+    width:100%;display:flex;align-items:center;gap:8px;padding:10px 14px;
+    border:0;background:transparent;color:#52627e;font-size:12px;font-weight:550;cursor:pointer;text-align:left;
+  }
+  .pt-am-act:hover{background:#f8fafc;color:#2456d4}
+
+  /* 头部浅克莱因蓝环境光带：衔接门户气质，保持清透白底层次 */
+  .portal-hero-band{
+    position:relative;
+    background:
+      radial-gradient(640px 300px at 16% 0%, rgba(79,125,255,.20), transparent 72%),
+      radial-gradient(580px 280px at 86% 6%, rgba(114,196,255,.22), transparent 70%),
+      linear-gradient(180deg, rgba(224,237,255,.82) 0%, rgba(239,246,255,.46) 56%, rgba(244,248,255,0) 100%);
+    padding:16px 0 6px;
+  }
+
+  /* 门户 6 板块玻璃胶囊（1:1 对齐线上截图 2 & 3，当前页均未选中） */
+  .portal-pills-wrap{display:flex;justify-content:center;padding:0 16px}
+  .portal-pills{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 7px;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 10px 26px rgba(53,108,246,.10), inset 0 1px 0 #fff;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    overflow-x:auto;max-width:100%;
+  }
+  .portal-pill{
+    padding:8px 18px;border-radius:999px;font-size:13px;font-weight:600;
+    color:#2b3e63;white-space:nowrap;cursor:pointer;border:0;background:transparent;
+    transition:all .16s;
+  }
+  .portal-pill:hover{background:rgba(255,255,255,.92);color:#2456d4}
+
+  /* 主内容区 */
+  .wrap{flex:1;width:min(1240px,calc(100% - 48px));margin:0 auto;padding:20px 0 60px}
+
+  .hero{text-align:center;max-width:740px;margin:0 auto 24px}
+  .hero-kicker{
+    display:inline-flex;align-items:center;gap:8px;padding:5px 14px;
+    border-radius:999px;background:rgba(255,255,255,.88);border:1px solid rgba(154,183,247,.52);
+    color:#2456d4;font-size:12px;font-weight:700;
+    box-shadow:0 4px 14px rgba(53,108,246,.08);
+  }
+  .hero-kicker i{width:6px;height:6px;border-radius:50%;background:#356cf6;display:inline-block}
+  .hero h1{
+    margin:14px 0 10px;font-size:34px;font-weight:850;line-height:1.2;
+    letter-spacing:-.03em;color:#15213c;
+  }
+  .hero p{margin:0;color:#4f607d;font-size:15px;line-height:1.7}
+
+  /* 周期切换滑块 */
+  .cycle-switch-wrap{display:flex;justify-content:center;margin:20px 0 26px}
+  .cycle-switch{
+    display:inline-flex;align-items:center;gap:4px;padding:5px;
+    border-radius:999px;background:rgba(255,255,255,.86);
+    border:1px solid rgba(186,206,246,.65);
+    box-shadow:0 8px 22px rgba(53,108,246,.08), inset 0 1px 0 #fff;
+  }
+  .cycle-btn{
+    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 22px;
+    border:0;border-radius:999px;background:transparent;
+    color:#4c5d7a;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;
+  }
+  .cycle-btn.active{
+    background:linear-gradient(145deg,#4f7dff,#356cf6);color:#fff;
+    box-shadow:0 6px 16px rgba(53,108,246,.28), inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .cycle-tag{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:750;background:rgba(53,108,246,.12);color:#2456d4}
+  .cycle-btn.active .cycle-tag{background:rgba(255,255,255,.22);color:#fff}
+
+  /* 四档套餐网格 */
+  .plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+  .plan-card{
+    position:relative;display:flex;flex-direction:column;
+    padding:24px 22px 22px;border-radius:20px;
+    background:rgba(255,255,255,.86);
+    border:1px solid rgba(255,255,255,.94);
+    box-shadow:14px 16px 34px rgba(84,110,168,.10), -6px -6px 18px rgba(255,255,255,.82), inset 0 1px 0 #fff;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    transition:transform .18s,box-shadow .18s,border-color .18s;
+  }
+  .plan-card:hover{
+    transform:translateY(-3px);border-color:rgba(124,160,248,.62);
+    box-shadow:16px 20px 38px rgba(53,108,246,.13), -6px -6px 18px rgba(255,255,255,.88);
+  }
+  .plan-card.hot{
+    border:1.5px solid rgba(79,125,255,.72);
+    background:linear-gradient(165deg,rgba(241,246,255,.96),rgba(255,255,255,.94) 55%);
+    box-shadow:0 18px 40px rgba(53,108,246,.14), -6px -6px 18px rgba(255,255,255,.86), inset 0 1px 0 #fff;
+  }
+  .hot-ribbon{
+    position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    padding:4px 14px;border-radius:999px;
+    background:linear-gradient(145deg,#4f7dff,#356cf6);color:#fff;
+    font-size:11px;font-weight:750;letter-spacing:.04em;
+    box-shadow:0 6px 14px rgba(53,108,246,.30);white-space:nowrap;
+  }
+  .plan-name{margin:0;font-size:19px;font-weight:800;color:#15213c}
+  .plan-aud{margin:5px 0 0;color:#6c7d99;font-size:13px;min-height:19px}
+  .plan-price-row{margin-top:18px;display:flex;align-items:baseline;gap:4px}
+  .plan-price-row .yen{font-size:17px;font-weight:800;color:#2456d4}
+  .plan-price-row .num{font-size:34px;font-weight:850;color:#1b45ba;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+  .plan-price-row .unit{font-size:13px;font-weight:600;color:#6c7d99;margin-left:2px}
+  .plan-price-row .free-word{font-size:28px;font-weight:850;color:#2456d4;letter-spacing:-.02em;line-height:1.15}
+  .plan-sub-line{
+    margin-top:10px;min-height:24px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+    font-size:13px;color:#354a73;font-weight:650;
+  }
+  .gift-pill{
+    display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;
+    background:#eaf1ff;color:#2456d4;font-size:11px;font-weight:750;
+  }
+  .plan-cta{
+    margin-top:18px;width:100%;height:42px;border-radius:12px;border:0;
+    font-size:14px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:transform .14s,box-shadow .16s,background .16s;
+  }
+  .plan-cta.primary{
+    background:linear-gradient(145deg,#4f7dff,#356cf6);color:#fff;
+    box-shadow:0 8px 18px rgba(53,108,246,.24), inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .plan-cta.primary:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(53,108,246,.32)}
+  .plan-cta.ghost{background:#fff;color:#2456d4;border:1px solid #cddcfb}
+  .plan-cta.ghost:hover{background:#f4f8ff;border-color:#93b4fa}
+
+  .plan-divider{height:1px;background:#edf2fa;margin:18px 0 14px}
+  .plan-perks{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1}
+  .plan-perks li{
+    display:flex;align-items:flex-start;gap:9px;
+    font-size:13px;line-height:1.55;color:#3d4f6e;
+  }
+  .plan-perks .ck{
+    flex:0 0 16px;height:16px;margin-top:2px;border-radius:50%;
+    display:grid;place-items:center;font-size:10px;font-weight:800;
+    background:#eaf1ff;color:#2456d4;
+  }
+  .plan-perks .ck.hi{background:#e4f7ef;color:#07845b}
+  .plan-perks b{color:#15213c}
+  .plan-perks small{display:block;color:#7c8ba6;font-size:12px;margin-top:2px}
+
+  /* 套餐统一说明条 */
+  .plan-footnote{
+    margin:18px 0 0;padding:12px 18px;border-radius:14px;
+    background:rgba(255,255,255,.78);border:1px solid rgba(196,212,246,.52);
+    text-align:center;color:#4f607d;font-size:13px;line-height:1.65;
+  }
+
+  /* 通用玻璃面板 */
+  .sec-panel{
+    margin-top:28px;padding:28px 30px;border-radius:22px;
+    background:rgba(255,255,255,.84);
+    border:1px solid rgba(255,255,255,.94);
+    box-shadow:14px 16px 34px rgba(84,110,168,.09), -6px -6px 18px rgba(255,255,255,.80), inset 0 1px 0 #fff;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  }
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  .sec-head h2{margin:0;font-size:21px;font-weight:800;color:#15213c;letter-spacing:-.02em}
+  .sec-head h2::after{
+    content:"";display:block;width:28px;height:4px;margin-top:8px;border-radius:99px;
+    background:linear-gradient(90deg,#4f7dff,#78d9ef);
+  }
+  .sec-head p{margin:6px 0 0;color:#647594;font-size:13px}
+  .sec-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .sec-tags span{
+    padding:5px 12px;border-radius:999px;background:#eef4ff;border:1px solid #d7e4fe;
+    color:#2456d4;font-size:12px;font-weight:650;
+  }
+
+  .boost-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+  .boost-card{
+    position:relative;display:flex;flex-direction:column;gap:6px;
+    padding:20px 22px;border-radius:16px;
+    background:rgba(255,255,255,.92);border:1px solid rgba(164,186,232,.36);
+    transition:transform .16s,border-color .16s,box-shadow .16s;
+  }
+  .boost-card:hover{transform:translateY(-2px);border-color:#84a8f8;box-shadow:0 12px 24px rgba(53,108,246,.10)}
+  .boost-card .b-name{font-size:13px;font-weight:700;color:#5c6e8c}
+  .boost-card .b-price{font-size:28px;font-weight:850;color:#15213c;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .boost-card .b-price small{font-size:15px;font-weight:700;margin-right:2px}
+  .boost-card .b-beans{font-size:14px;font-weight:750;color:#2456d4}
+  .boost-card .b-desc{font-size:12px;color:#73839f;margin:2px 0 12px}
+  .boost-card .b-tag{
+    position:absolute;top:16px;right:16px;padding:3px 10px;border-radius:999px;
+    font-size:11px;font-weight:750;background:#eef4ff;color:#2456d4;
+  }
+  .boost-card .b-tag.warm{background:#fff3e6;color:#b4531a}
+  .boost-card .b-btn{
+    margin-top:auto;height:38px;border-radius:10px;border:1px solid #cddcfb;background:#fff;
+    color:#2456d4;font-size:13px;font-weight:750;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;transition:all .15s;
+  }
+  .boost-card .b-btn:hover{background:#356cf6;border-color:#356cf6;color:#fff}
+
+  /* 监管 / 区域版定制横幅 */
+  .gov-banner{
+    margin-top:26px;padding:26px 30px;border-radius:22px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px 32px;
+    border:1px solid rgba(124,160,248,.46);
+    background:linear-gradient(125deg, rgba(238,244,255,.94), rgba(255,255,255,.94) 58%, rgba(232,245,255,.92));
+    box-shadow:14px 16px 34px rgba(53,108,246,.10), -6px -6px 18px rgba(255,255,255,.82);
+  }
+  .gov-info{flex:1 1 460px}
+  .gov-kicker{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+    background:rgba(53,108,246,.11);color:#2456d4;font-size:12px;font-weight:750;
+  }
+  .gov-info h3{margin:10px 0 6px;font-size:21px;font-weight:850;color:#15213c}
+  .gov-info p{margin:0;color:#4a5d7c;font-size:14px;line-height:1.7}
+  .gov-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .gov-tags span{
+    padding:5px 11px;border-radius:9px;background:rgba(255,255,255,.92);
+    border:1px solid rgba(154,180,234,.36);color:#324975;font-size:12px;font-weight:650;
+  }
+  .gov-cta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+  .gov-price{font-size:28px;font-weight:850;color:#2456d4;letter-spacing:-.02em}
+  .gov-price small{font-size:14px;font-weight:650;color:#6c7d99;margin-left:3px}
+  .gov-sub{font-size:12px;color:#6c7d99;margin-bottom:6px}
+
+  /* FAQ */
+  .faq-list{display:grid;gap:10px}
+  .faq-item{
+    border:1px solid rgba(164,186,232,.34);border-radius:14px;
+    background:rgba(255,255,255,.88);overflow:hidden;
+  }
+  .faq-item summary{
+    list-style:none;cursor:pointer;padding:15px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:14px;font-weight:750;color:#172544;
+  }
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary::after{
+    content:"+";flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(53,108,246,.09);color:#2456d4;font-size:16px;font-weight:700;
+  }
+  .faq-item[open] summary::after{content:"−"}
+  .faq-item p{margin:0;padding:0 18px 16px;color:#475672;font-size:13px;line-height:1.75}
+
+  /* 身份登录 / 切换弹窗 */
+  .auth-intent{
+    margin-bottom:14px;padding:10px 14px;border-radius:12px;
+    background:#eff5ff;border:1px solid #cfe0fc;color:#24489f;font-size:13px;line-height:1.55;
+  }
+  .auth-list{display:grid;gap:10px}
+  .auth-opt{
+    width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;
+    border-radius:14px;border:1px solid #dbe5f6;background:#fff;
+    text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .auth-opt:hover{border-color:#7ca4f8;background:#f7faff;box-shadow:0 8px 18px rgba(53,108,246,.08)}
+  .auth-opt-av{
+    width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+    background:#eaf1ff;color:#2456d4;font-weight:800;font-size:14px;
+  }
+  .auth-opt-title{font-size:14px;font-weight:700;color:#15213c}
+  .auth-opt-desc{font-size:12px;color:#6c7d99;margin-top:2px}
+  .auth-opt-arr{margin-left:auto;color:#2456d4;font-weight:700;font-size:14px}
+
+  /* 页脚 */
+  .pt-foot{flex-shrink:0;background:rgba(255,255,255,.86);border-top:1px solid #e4ecf8;padding:16px 20px 18px;text-align:center;font-size:13px}
+  .pt-foot nav,.pt-foot p{display:flex;justify-content:center;flex-wrap:wrap;row-gap:8px;margin:0}
+  .pt-foot nav{margin-bottom:8px}
+  .pt-foot a,.pt-foot span{padding:0 18px;line-height:1.2}
+  .pt-foot nav a{color:#334155}
+  .pt-foot nav a:hover{color:#2456d4}
+  .pt-foot p a,.pt-foot p span{color:#7b8aa6}
+  .pt-foot a+a,.pt-foot a+span,.pt-foot span+span{border-left:1px solid #dbe4f3}
+
+  @media(max-width:1120px){
+    .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pt-brand span,.pt-zone-pill{display:none}
+  }
+  @media(max-width:760px){
+    .pt-bar{padding:0 12px;height:62px;gap:8px}
+    .pt-brand img{height:28px}
+    .pt-right{gap:6px}
+    .pt-tool{padding:0 9px;height:32px;font-size:13px}
+    .pt-tool.hide-sm,.pt-vsep.hide-sm{display:none}
+    .pt-acct-meta{display:none}
+    .pt-acct-pill{padding:3px 7px 3px 4px;height:38px;gap:5px}
+    .pt-acct-av{width:30px;height:30px;font-size:12px}
+    .pt-cta-pill{padding:0 11px;height:34px;font-size:12px;gap:5px}
+    .pt-cta-pill svg{display:none}
+    .wrap{width:calc(100% - 28px);padding:16px 0 44px}
+    .hero h1{font-size:26px}
+    .plans-grid{grid-template-columns:1fr}
+    .pt-foot a,.pt-foot span{padding:0 12px}
+    .sec-panel,.gov-banner{padding:20px 18px}
+    .gov-cta{align-items:flex-start;width:100%}
+    .gov-cta .bp-btn{width:100%}
+    .portal-pills-wrap{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="pt-bar">
+  <div class="pt-left">
+    <a class="pt-brand" href="agent-square.html">
+      <img src="../logo.dc57457c.png" alt="彩翼高科"/>
+      <span>彩翼公共采购智能体协同管理平台</span>
+    </a>
+    <span class="pt-zone-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 21 19 3 19 12 3"/><line x1="12" y1="10" x2="12" y2="15"/></svg>
+      惠州专区
+    </span>
+  </div>
+  <div class="pt-right">
+    <div class="pt-tools">
+      <a class="pt-tool active" href="pricing.html" aria-current="page">定价</a>
+      <span class="pt-vsep hide-sm"></span>
+      <button type="button" class="pt-tool hide-sm" id="kfBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        联系客服
+      </button>
+    </div>
+    <div id="portalAuthArea" style="display:flex;align-items:center;gap:10px"></div>
+  </div>
+</header>
+
+<div class="portal-hero-band">
+  <nav class="portal-pills-wrap" aria-label="平台产品板块">
+    <div class="portal-pills">
+      <a class="portal-pill" href="agent-square.html">智能体广场</a>
+      <button type="button" class="portal-pill" data-sec="智慧解决方案">智慧解决方案</button>
+      <button type="button" class="portal-pill" data-sec="SaaS服务">SaaS服务</button>
+      <button type="button" class="portal-pill" data-sec="模型广场">模型广场</button>
+      <button type="button" class="portal-pill" data-sec="算力广场">算力广场</button>
+      <button type="button" class="portal-pill" data-sec="可信数据空间">可信数据空间</button>
+    </div>
+  </nav>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="hero-kicker"><i></i>彩豆体系 · 1 彩豆 = ¥1 · 全平台智能体通用</span>
+    <h1>透明定价，按需选用</h1>
+    <p>月付灵活起步，年付更高赠送；企业全员共用彩豆，加油包永久有效、按需叠加。</p>
+  </section>
+
+  <div class="cycle-switch-wrap">
+    <div class="cycle-switch" role="tablist" aria-label="计费周期">
+      <button type="button" class="cycle-btn" id="tabMonth" data-cycle="month" role="tab" aria-selected="false">月付</button>
+      <button type="button" class="cycle-btn active" id="tabYear" data-cycle="year" role="tab" aria-selected="true">年付 <span class="cycle-tag" id="yearSaveTag">最高赠 50%</span></button>
+    </div>
+  </div>
+
+  <section class="plans-grid" id="plansGrid" aria-label="订阅套餐"></section>
+  <p class="plan-footnote" id="planFootnote"></p>
+
+  <section class="sec-panel" id="boosters" aria-labelledby="boosterTitle">
+    <div class="sec-head">
+      <div>
+        <h2 id="boosterTitle">彩豆加油包</h2>
+        <p>彩豆不够用时随时补充，与任意套餐叠加使用</p>
+      </div>
+      <div class="sec-tags">
+        <span>永久有效，不过期</span>
+        <span>不限购买次数</span>
+        <span>赠送按档位自动到账</span>
+      </div>
+    </div>
+    <div class="boost-cards" id="boostCards"></div>
+  </section>
+
+  <section class="gov-banner" aria-label="监管与区域版">
+    <div class="gov-info">
+      <span class="gov-kicker">监管 / 区域版</span>
+      <h3>为区域与集团采购定制</h3>
+      <p>面向监管单位、集团采购中心及区域平台，按区域项目量定制方案，含监管看板与全部查询类智能体不限次使用，并提供专属部署与服务支持。</p>
+      <div class="gov-tags">
+        <span>监管看板</span>
+        <span>查询类不限次</span>
+        <span>按项目量定制</span>
+        <span>专属部署与服务</span>
+      </div>
+    </div>
+    <div class="gov-cta">
+      <div class="gov-price">¥10万<small>起</small></div>
+      <div class="gov-sub">按区域项目量核定</div>
+      <button type="button" class="bp-btn" id="consultBtn">联系咨询 →</button>
+    </div>
+  </section>
+
+  <section class="sec-panel" aria-labelledby="faqTitle">
+    <div class="sec-head">
+      <div>
+        <h2 id="faqTitle">计费与开票说明</h2>
+        <p>清晰透明的扣减顺序、限购叠加与发票口径</p>
+      </div>
+      <button type="button" class="bp-link" data-bp-rules="all">查看完整彩豆规则 →</button>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>企业购买套餐后，成员账号怎么共用彩豆？</summary>
+        <p>企业主账号或具备充值权限的子账号购买年付、月付套餐及加油包后，到账彩豆自动进入单位账户，企业内全体有权限成员共用，不限制子账号数量。个人身份购买的彩豆仅归个人使用，无法与企业成员共享。</p>
+      </details>
+      <details class="faq-item">
+        <summary>年付、月付套餐和彩豆加油包可以叠加使用吗？</summary>
+        <p>可以。同一自然年内限购 1 次年付套餐，同一自然月内限购 1 次月付套餐，但年付、月付及任意次数的加油包均可自由叠加。消费时系统按「免费彩豆 → 套餐彩豆（先到期先扣）→ 加油包彩豆（先入账先扣）」自动扣减。</p>
+      </details>
+      <details class="faq-item">
+        <summary>免费版登录赠豆和「新用户免费体验次数」冲突吗？</summary>
+        <p>不冲突，两套权益相互独立。个人身份每日首次登录赠 5 彩豆（每月上限 50，当月有效、月底清零），企业身份登录不赠豆；调用智能体若命中新用户免费体验次数，优先扣减次数，不扣彩豆。</p>
+      </details>
+      <details class="faq-item">
+        <summary>购买套餐或加油包怎么开票？支持退款吗？</summary>
+        <p>套餐与加油包订单均按实付人民币金额开具预付卡发票，赠送彩豆与免费彩豆不开票；消费时按来源批次「未分摊实付 ÷ 未使用彩豆」折算开具消费发票。彩豆一经支付生效后不支持退款、提现或转入其他账户。</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- 登录 / 选择身份弹窗（未登录点击登录或下单触发） -->
+<div class="bp-modal" id="portalAuthModal" hidden>
+  <div class="bp-modal-mask" data-close></div>
+  <div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="max-width:460px">
+    <div class="bp-modal-head"><h3 id="authTitle">登录彩翼平台</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>
+    <div class="bp-confirm-box">
+      <div class="auth-intent" id="authIntent" hidden></div>
+      <div class="auth-list">
+        <button type="button" class="auth-opt" data-pick-auth="org">
+          <span class="auth-opt-av">张</span>
+          <span><div class="auth-opt-title">示例科技有限公司</div><div class="auth-opt-desc">采购单位 · 企业身份（套餐彩豆全员共用）</div></span>
+          <span class="auth-opt-arr">→</span>
+        </button>
+        <button type="button" class="auth-opt" data-pick-auth="personal">
+          <span class="auth-opt-av">敏</span>
+          <span><div class="auth-opt-title">张敏</div><div class="auth-opt-desc">个人用户 · 个人身份（每日登录赠豆）</div></span>
+          <span class="auth-opt-arr">→</span>
+        </button>
+        <button type="button" class="auth-opt" data-pick-auth="dev">
+          <span class="auth-opt-av">乎</span>
+          <span><div class="auth-opt-title">杭州阳光采购管理咨询有限公司</div><div class="auth-opt-desc">开发者身份（管理智能体与结算）</div></span>
+          <span class="auth-opt-arr">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 身份分流提示弹窗（开发者购买拦截 / 企业点免费试用引导） -->
+<div class="bp-modal" id="portalActionModal" hidden>
+  <div class="bp-modal-mask" data-close></div>
+  <div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="actTitle" style="max-width:480px">
+    <div class="bp-modal-head"><h3 id="actTitle">身份提示</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>
+    <div class="bp-confirm-box">
+      <div class="bp-confirm-alert"><span class="bp-confirm-ic" aria-hidden="true">!</span><div id="actBody"></div></div>
+      <div class="bp-confirm-actions" id="actBtns"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="pt-foot">
+  <nav aria-label="门户快捷入口">
+    <a href="agent-square.html">智能体广场</a>
+    <a href="pricing.html">定价</a>
+    <a href="recharge-list.html?ws=org">企业工作台</a>
+    <a href="../admin/consult-list.html">咨询管理</a>
+    <a href="../admin/rules-bean-edit.html">运营配置</a>
+  </nav>
+  <p><a href="#">广州市政府采购中心</a><span>粤ICP备2025473350号-1</span></p>
+</footer>
+
+<script>
+(function(){
+  var B = window.BeanPlan;
+  var AUTH_KEY = 'caiyi.portal.auth';
+  var PROFILES = {
+    org: { avatar: '张', name: '示例科技有限公司', role: '采购单位', wb: 'index.html?ws=org', prefill: { org: '示例科技有限公司', contact: '李用户' } },
+    personal: { avatar: '敏', name: '张敏', role: '个人用户', wb: 'index.html?ws=personal', prefill: { contact: '张敏', phone: B.PHONE } },
+    dev: { avatar: '乎', name: '杭州阳光采购管理咨询有限公司', role: '开发者', wb: '../developer/index.html', prefill: { org: '杭州阳光采购管理咨询有限公司', contact: '乎然' } }
+  };
+
+  function initAuth(){
+    var q = B.param('auth');
+    if (q === 'guest' || PROFILES[q]) {
+      try { sessionStorage.setItem(AUTH_KEY, q); } catch (_) {}
+      try {
+        var u = new URL(location.href); u.searchParams.delete('auth');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (_) {}
+      return q;
+    }
+    try {
+      var saved = sessionStorage.getItem(AUTH_KEY);
+      if (saved === 'guest' || PROFILES[saved]) return saved;
+    } catch (_) {}
+    return 'guest';
+  }
+  var curAuth = initAuth();
+  function getAuth(){ return curAuth; }
+  function setAuth(v){
+    curAuth = (v === 'guest' || PROFILES[v]) ? v : 'guest';
+    try { sessionStorage.setItem(AUTH_KEY, curAuth); } catch (_) {}
+    if (curAuth === 'org' || curAuth === 'personal') B.setWs(curAuth);
+    renderAuthBar();
+  }
+
+  var cycle = B.param('cycle') === 'month' ? 'month' : 'year';
+  var pendingIntent = null;
+
+  function renderAuthBar(){
+    var auth = getAuth();
+    var box = document.getElementById('portalAuthArea');
+    if (auth === 'guest') {
+      box.innerHTML = '<button type="button" class="pt-cta-pill" id="loginOpenBtn">登录/注册</button>';
+      document.getElementById('loginOpenBtn').addEventListener('click', function(){ openAuthModal(null); });
+      return;
+    }
+    var p = PROFILES[auth];
+    var gridIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>';
+    var chevIc = '<svg class="pt-acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+    var menuItem = function(k){
+      var it = PROFILES[k], cur = k === auth;
+      return '<button type="button" class="pt-am-item' + (cur ? ' current' : '') + '" data-sw-auth="' + k + '">' +
+        '<span class="pt-am-dot"></span><span><div class="pt-am-org">' + B.esc(it.name) + '</div><div class="pt-am-sub">' + B.esc(it.role) + '</div></span>' +
+        (cur ? '<span class="pt-am-tag">当前</span>' : '') + '</button>';
+    };
+    box.innerHTML =
+      '<a class="pt-cta-pill" id="wbLink" href="' + p.wb + '">' + gridIc + '进入工作台</a>' +
+      '<div class="pt-acct" id="ptAcct">' +
+        '<button type="button" class="pt-acct-pill" id="ptAcctBtn" aria-expanded="false">' +
+          '<span class="pt-acct-av">' + B.esc(p.avatar) + '</span>' +
+          '<span class="pt-acct-meta"><span class="pt-acct-name">' + B.esc(p.name) + '</span><span class="pt-acct-role">' + B.esc(p.role) + '</span></span>' +
+          chevIc +
+        '</button>' +
+        '<div class="pt-acct-menu" role="menu">' +
+          '<div class="pt-am-hd">切换当前身份</div>' +
+          menuItem('org') + menuItem('personal') + menuItem('dev') +
+          '<div class="pt-am-sep"></div>' +
+          '<button type="button" class="pt-am-act" data-sw-auth="guest">退出登录</button>' +
+        '</div>' +
+      '</div>';
+
+    var wrap = document.getElementById('ptAcct'), btn = document.getElementById('ptAcctBtn');
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    wrap.querySelectorAll('[data-sw-auth]').forEach(function(item){
+      item.addEventListener('click', function(){
+        var target = item.getAttribute('data-sw-auth');
+        wrap.classList.remove('open');
+        setAuth(target);
+        B.toast(target === 'guest' ? '<span><b>已退出登录</b><small>当前为未登录门户视图</small></span>' : '<span><b>已切换为' + B.esc(PROFILES[target].role) + '</b><small>' + B.esc(PROFILES[target].name) + '</small></span>');
+      });
+    });
+  }
+  document.addEventListener('click', function(e){
+    var w = document.getElementById('ptAcct');
+    if (w && !w.contains(e.target)) w.classList.remove('open');
+  });
+
+  // 弹窗：登录
+  var authModal = document.getElementById('portalAuthModal');
+  function closeAuth(){ authModal.hidden = true; pendingIntent = null; }
+  function openAuthModal(intent){
+    pendingIntent = intent || null;
+    var hint = document.getElementById('authIntent');
+    if (pendingIntent && pendingIntent.label) {
+      hint.hidden = false;
+      hint.innerHTML = '登录后将自动前往：<b>' + B.esc(pendingIntent.label) + '</b>';
+    } else {
+      hint.hidden = true;
+    }
+    authModal.hidden = false;
+  }
+  authModal.addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) closeAuth(); });
+  authModal.querySelectorAll('[data-pick-auth]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var chosen = btn.getAttribute('data-pick-auth');
+      var intent = pendingIntent;
+      closeAuth();
+      setAuth(chosen);
+      if (intent) routeIntent(intent);
+      else B.toast('<span><b>欢迎登录</b><small>当前身份：' + B.esc(PROFILES[chosen].name) + '（' + B.esc(PROFILES[chosen].role) + '）</small></span>');
+    });
+  });
+
+  // 弹窗：身份分流提示
+  var actModal = document.getElementById('portalActionModal');
+  function closeAct(){ actModal.hidden = true; }
+  actModal.addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) closeAct(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (!authModal.hidden) closeAuth();
+      if (!actModal.hidden) closeAct();
+    }
+  });
+  function openActionModal(title, html, buttons){
+    document.getElementById('actTitle').textContent = title;
+    document.getElementById('actBody').innerHTML = html;
+    var wrap = document.getElementById('actBtns');
+    wrap.innerHTML = '';
+    buttons.forEach(function(b){
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'bp-btn' + (b.ghost ? ' ghost' : '');
+      el.textContent = b.text;
+      el.addEventListener('click', function(){ closeAct(); b.onClick(); });
+      wrap.appendChild(el);
+    });
+    actModal.hidden = false;
+  }
+
+  // 四类身份统一路由
+  function checkoutUrl(ws, intent){
+    if (intent.kind === 'plan') return 'recharge-add.html?ws=' + ws + '&type=plan&cycle=' + intent.cycle + '&tier=' + encodeURIComponent(intent.tier);
+    if (intent.kind === 'booster') return 'recharge-add.html?ws=' + ws + '&type=booster&code=' + encodeURIComponent(intent.code);
+    return 'index.html?ws=' + ws;
+  }
+  function routeIntent(intent){
+    var auth = getAuth();
+    if (auth === 'guest') {
+      openAuthModal(intent);
+      return;
+    }
+    if (intent.kind === 'trial') {
+      if (auth === 'personal') {
+        B.setWs('personal');
+        location.href = 'index.html?ws=personal';
+        return;
+      }
+      if (auth === 'org') {
+        openActionModal(
+          '免费版权益说明',
+          '每日登录赠豆仅<b>个人身份</b>享有；企业用户可直接前往智能体广场，免费体验各智能体提供的新用户试用次数。',
+          [
+            { text: '切换为个人身份', ghost: true, onClick: function(){ setAuth('personal'); location.href = 'index.html?ws=personal'; } },
+            { text: '前往智能体广场', onClick: function(){ location.href = 'agent-square.html'; } }
+          ]
+        );
+        return;
+      }
+      openActionModal(
+        '请切换为采购或个人身份',
+        '当前为<b>开发者身份</b>，暂不支持领取登录赠豆或发起采购试用，请先切换为企业或个人身份继续。',
+        [
+          { text: '切换为企业身份', ghost: true, onClick: function(){ setAuth('org'); location.href = 'agent-square.html'; } },
+          { text: '切换为个人身份', onClick: function(){ setAuth('personal'); location.href = 'index.html?ws=personal'; } }
+        ]
+      );
+      return;
+    }
+    // 购买套餐或加油包
+    if (auth === 'dev') {
+      openActionModal(
+        '开发者身份不支持直接购买',
+        '您当前处于<b>开发者身份</b>（' + B.esc(PROFILES.dev.name) + '），购买<b>' + B.esc(intent.label) + '</b>需先切换为企业采购身份或个人身份。',
+        [
+          { text: '切换为个人身份并继续', ghost: true, onClick: function(){ setAuth('personal'); location.href = checkoutUrl('personal', intent); } },
+          { text: '切换为企业身份并继续', onClick: function(){ setAuth('org'); location.href = checkoutUrl('org', intent); } }
+        ]
+      );
+      return;
+    }
+    B.setWs(auth);
+    location.href = checkoutUrl(auth, intent);
+  }
+
+  function ck(hi, text){
+    return '<li><span class="ck' + (hi ? ' hi' : '') + '">✓</span><span>' + text + '</span></li>';
+  }
+
+  function render(){
+    var cfg = B.loadCfg();
+    var isYear = cycle === 'year';
+    var plans = B.salePlans(cycle, cfg);
+    var boosters = B.saleBoosters(cfg);
+    var ym = B.maxRatio('year', cfg);
+    var vm = B.validityMonths(cycle, cfg);
+    var unit = B.cycleUnit(cycle);
+    var lim = isYear ? cfg.yearLimitPerNaturalYear : cfg.monthLimitPerNaturalMonth;
+
+    document.getElementById('yearSaveTag').textContent = ym ? '最高赠 ' + ym + '%' : '更划算';
+    document.getElementById('tabYear').classList.toggle('active', isYear);
+    document.getElementById('tabYear').setAttribute('aria-selected', String(isYear));
+    document.getElementById('tabMonth').classList.toggle('active', !isYear);
+    document.getElementById('tabMonth').setAttribute('aria-selected', String(!isYear));
+
+    var loginPerks = (cfg.login && cfg.login.on)
+      ? ck(true, '<b>每日登录赠 ' + cfg.login.beans + ' 彩豆</b><small>每月最多赠 ' + cfg.login.cap + ' 彩豆，当月有效</small>')
+      : ck(true, '<b>个人身份免费注册使用</b><small>随时按需选购加油包或套餐</small>');
+
+    var freeCard =
+      '<article class="plan-card">' +
+        '<h3 class="plan-name">免费版</h3>' +
+        '<p class="plan-aud">个人试用</p>' +
+        '<div class="plan-price-row"><span class="free-word">限时免费</span></div>' +
+        '<div class="plan-sub-line">登录即送彩豆</div>' +
+        '<button type="button" class="plan-cta ghost" data-trial>免费试用</button>' +
+        '<div class="plan-divider"></div>' +
+        '<ul class="plan-perks">' +
+          loginPerks +
+          ck(false, '个人身份即刻体验') +
+          ck(false, '全部智能体通用，享新用户免费体验') +
+          ck(false, '支持随时叠加彩豆加油包') +
+        '</ul>' +
+      '</article>';
+
+    var paidCards = plans.map(function(p){
+      var seen = {}, rawPerks = [];
+      var pushText = function(t){
+        var k = String(t || '').trim();
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        rawPerks.push(ck(false, B.esc(k)));
+      };
+      pushText('企业全员共用彩豆，不限子账号数');
+      (p.perks || []).forEach(pushText);
+      pushText('可与' + (isYear ? '月付套餐' : '年付套餐') + '、彩豆加油包叠加使用');
+      pushText('有效期 ' + vm + ' 个月，到期未使用清零');
+      var perks = [
+        ck(true, '<b>赠送 ' + B.fmtInt(p.gift) + ' 彩豆</b>（' + unit + '）<small>含基础 ' + B.fmtInt(p.base) + ' 彩豆，一次性到账</small>')
+      ].concat(rawPerks);
+      return '<article class="plan-card' + (p.hot ? ' hot' : '') + '">' +
+        (p.hot ? '<span class="hot-ribbon">热门推荐</span>' : '') +
+        '<h3 class="plan-name">' + B.esc(p.name) + '</h3>' +
+        '<p class="plan-aud">' + B.esc(p.audience || '适用采购业务团队') + '</p>' +
+        '<div class="plan-price-row"><span class="yen">¥</span><span class="num">' + B.fmtInt(p.price) + '</span><span class="unit">/' + unit + '</span></div>' +
+        '<div class="plan-sub-line"><span class="gift-pill">赠 ' + p.ratio + '%</span><span>' + (isYear ? '年度' : '月度') + '总计 <b>' + B.fmtInt(p.total) + '</b> 彩豆</span></div>' +
+        '<button type="button" class="plan-cta primary" data-buy-plan="' + B.esc(p.tier) + '">立即购买</button>' +
+        '<div class="plan-divider"></div>' +
+        '<ul class="plan-perks">' + perks.join('') + '</ul>' +
+      '</article>';
+    }).join('');
+
+    document.getElementById('plansGrid').innerHTML = freeCard + paidCards;
+
+    document.getElementById('planFootnote').innerHTML =
+      (isYear ? '年付' : '月付') + '套餐自购买日起 ' + vm + ' 个月有效，到期未使用部分清零；同一自然' + unit + '内限购 ' + lim + ' 次' + (isYear ? '年付' : '月付') + '套餐，可与' + (isYear ? '月付' : '年付') + '套餐、加油包叠加使用。' +
+      ' <button type="button" class="bp-link" data-bp-rules="all">查看完整规则</button>';
+
+    document.getElementById('boosters').hidden = !boosters.length;
+    document.getElementById('boostCards').innerHTML = boosters.map(function(b){
+      var tag = b.ratio ? '<span class="b-tag warm">赠 ' + b.ratio + '%</span>' : '<span class="b-tag">随用随充</span>';
+      var beanTxt = b.gift ? '到账 ' + B.fmtInt(b.total) + ' 彩豆（含赠 ' + B.fmtInt(b.gift) + '）' : '到账 ' + B.fmtInt(b.total) + ' 彩豆';
+      return '<div class="boost-card">' + tag +
+        '<span class="b-name">' + B.esc(b.name) + '</span>' +
+        '<span class="b-price"><small>¥</small>' + B.fmtInt(b.price) + '</span>' +
+        '<span class="b-beans">' + beanTxt + '</span>' +
+        '<span class="b-desc">' + B.esc(b.desc || '永久有效，按需叠加') + '</span>' +
+        '<button type="button" class="b-btn" data-buy-booster="' + B.esc(b.code) + '">立即充值</button>' +
+      '</div>';
+    }).join('');
+
+    var trialBtn = document.querySelector('[data-trial]');
+    if (trialBtn) trialBtn.addEventListener('click', function(){ routeIntent({ kind: 'trial', label: '免费版试用' }); });
+    document.querySelectorAll('[data-buy-plan]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tier = btn.getAttribute('data-buy-plan');
+        var p = B.planDef(cycle, tier, cfg);
+        if (!p) return;
+        routeIntent({ kind: 'plan', cycle: cycle, tier: tier, label: p.name + ' · ' + B.cycleLabel(cycle) + '套餐（' + B.money(p.price, 0) + '）' });
+      });
+    });
+    document.querySelectorAll('[data-buy-booster]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var code = btn.getAttribute('data-buy-booster');
+        var b = B.boosterDef(code, cfg);
+        if (!b) return;
+        routeIntent({ kind: 'booster', code: code, label: '彩豆加油包 · ' + b.name + '（' + B.money(b.price, 0) + '）' });
+      });
+    });
+  }
+
+  document.querySelectorAll('.cycle-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      cycle = btn.dataset.cycle;
+      render();
+    });
+  });
+  document.getElementById('consultBtn').addEventListener('click', function(){
+    var auth = getAuth();
+    var pre = PROFILES[auth] ? PROFILES[auth].prefill : {};
+    B.openConsult('门户定价页', pre);
+  });
+  document.getElementById('kfBtn').addEventListener('click', function(){
+    B.toast('<span><b>彩翼专属客服</b><small>服务热线：020-0000 0000（工作日 9:00-18:00）</small></span>');
+  });
+  document.querySelectorAll('[data-sec]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      B.toast('<span><b>' + B.esc(btn.dataset.sec) + '</b><small>可点击「智能体广场」浏览平台智能体服务</small></span>');
+    });
+  });
+
+  renderAuthBar();
+  render();
+})();
+</script>
+</body>
+</html>

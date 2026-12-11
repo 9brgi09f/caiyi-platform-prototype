@@ -228,10 +228,28 @@ const Navigation = {
     // 初始化导航
     init() {
         this.injectUserInvitations();
+        this.injectAdminConsultNav();
         this.highlightCurrentNav();
         this.bindMobileMenu();
         this.injectTopbarNotify();
         this.injectSidebarIcons();
+    },
+
+    // 平台运营端独立一级菜单「咨询管理」（统一承接监管/区域版及大客户定制线索）
+    injectAdminConsultNav() {
+        const sidebar = document.querySelector('.sidebar.admin');
+        if (!sidebar || sidebar.querySelector('a[href="consult-list.html"]')) return;
+        const sec = sidebar.querySelector('.sidebar-section');
+        if (!sec) return;
+        const current = location.pathname.split('/').pop().replace(/\.html$/, '');
+        const link = document.createElement('a');
+        link.href = 'consult-list.html';
+        link.className = 'sidebar-link' + (current === 'consult-list' ? ' active' : '');
+        if (current === 'consult-list') link.setAttribute('aria-current', 'page');
+        link.innerHTML = '<span class="icon"></span><span>咨询管理</span>';
+        const rulesLink = sec.querySelector('a[href="rules-list.html"]');
+        if (rulesLink) sec.insertBefore(link, rulesLink);
+        else sec.appendChild(link);
     },
 
     // 企业用户端的个人邀约入口；不向其他角色端注入。
@@ -279,6 +297,7 @@ const Navigation = {
             '通知': S + '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>' + E,
             '交易流水': S + '<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>' + E,
             '规则设置': S + '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>' + E,
+            '咨询管理': S + '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/>' + E,
             '充值记录': S + '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>' + E,
             '账户充值': S + '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>' + E,
             '余额管理': S + '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>' + E,
