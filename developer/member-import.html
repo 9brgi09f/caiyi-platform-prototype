@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>批量导入账号 - 开发者端</title>
+<link href="../styles.css" rel="stylesheet"/>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<script src="../app.js"></script>
+<script src="../user/member-import.js"></script>
+<script src="../user/member-import-ui.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  .bento-lite .sidebar.developer {
+    position: fixed; top: 68px; bottom: 0; left: 0; height: auto; overflow-y: auto; overscroll-behavior: contain; z-index: 1;
+    border-top: 0 !important; background: rgba(255,255,255,.23) !important; border-right: 1px solid rgba(255,255,255,.62) !important;
+    backdrop-filter: blur(14px) saturate(112%); -webkit-backdrop-filter: blur(14px) saturate(112%);
+  }
+  .bento-lite .top-bar.developer { border-top: 0 !important; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .page-head h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .back { display: inline-block; margin-bottom: 10px; color: var(--glass-blue-deep); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .step-item { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border: 1px solid var(--glass-line); border-radius: 16px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .step-num { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: rgba(148,170,214,.22); color: #516485; flex-shrink: 0; }
+  .step-item.is-active { background: var(--glass-surface-strong); border-color: rgba(53,108,246,.4); }
+  .step-item.is-active .step-num { background: linear-gradient(145deg,#4f7dff,#356cf6); color: #fff; box-shadow: 0 6px 14px rgba(53,108,246,.28); }
+  .step-item.is-done .step-num { background: rgba(16,185,129,.16); color: #047857; }
+  .step-title { font-size: 14px; font-weight: 750; color: var(--glass-ink); }
+  .step-sub { font-size: 12px; color: #7b8aa6; margin-top: 2px; }
+  .card-panel { padding: 24px 26px; margin-bottom: 18px; }
+  .card-panel h3 { margin: 0 0 14px; font-size: 16px; font-weight: 800; color: var(--glass-ink); }
+  .template-grid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 18px; margin-bottom: 20px; }
+  .sub-box { padding: 18px 20px; border: 1px solid rgba(148,170,214,.24); border-radius: 14px; background: rgba(248,251,255,.8); }
+  .sub-box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .sub-box h4 { margin: 0; font-size: 14px; font-weight: 750; color: var(--glass-ink); }
+  .rule-list { margin: 0; padding-left: 18px; color: #475672; font-size: 13px; line-height: 1.85; }
+  .role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .role-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(53,108,246,.09); color: #2456d4; font-size: 12px; font-weight: 600; }
+  .dropzone { border: 2px dashed rgba(79,125,255,.36); border-radius: 18px; background: rgba(246,250,255,.72); padding: 40px 24px; text-align: center; transition: border-color .2s, background .2s; }
+  .dropzone.is-dragover { border-color: #356cf6; background: rgba(235,243,255,.9); }
+  .dropzone-icon { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 15px; display: grid; place-items: center; background: rgba(53,108,246,.1); color: #2456d4; }
+  .dropzone h4 { margin: 0 0 6px; font-size: 16px; color: var(--glass-ink); }
+  .dropzone p { margin: 0 0 18px; font-size: 13px; color: #7b8aa6; }
+  .dropzone-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+  .sum-card { padding: 18px 20px; border: 1px solid var(--glass-line); border-radius: 16px; background: var(--glass-surface); box-shadow: var(--glass-shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .sum-label { font-size: 12px; color: var(--glass-muted); font-weight: 600; }
+  .sum-val { margin-top: 6px; font-size: 26px; font-weight: 800; color: #2456d4; font-variant-numeric: tabular-nums; }
+  .sum-val.is-ok { color: #047857; }
+  .sum-val.err { color: #dc2626; }
+  .sum-val.skip { color: #64748b; }
+  .sum-sub { margin-top: 4px; font-size: 12px; color: #7b8aa6; }
+  .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .file-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; background: rgba(53,108,246,.08); color: #2456d4; font-size: 12.5px; font-weight: 650; }
+  .filter-pills { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; border: 1px solid rgba(148,170,214,.28); background: rgba(246,250,255,.72); }
+  .filter-pill { height: 30px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #516485; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .filter-pill[aria-pressed="true"] { background: #fff; border-color: rgba(53,108,246,.25); color: #2456d4; box-shadow: 0 2px 8px rgba(54,83,150,.1); }
+  .roles { display: flex; flex-wrap: wrap; gap: 5px; }
+  .roles span { padding: 3px 8px; border-radius: 6px; background: rgba(53,108,246,.09); color: #2456d4; font-size: 12px; }
+  .badge-neutral { background: rgba(148,163,184,.16) !important; color: #475569 !important; }
+  .row-error td { background: rgba(254,242,242,.45); }
+  .empty-cell { text-align: center; padding: 32px !important; color: #7b8aa6; }
+  .commit-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(148,170,214,.2); }
+  .commit-text { font-size: 13px; color: #475672; line-height: 1.6; }
+  .result-hero { text-align: center; padding: 20px 12px 10px; }
+  .result-icon { width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: rgba(16,185,129,.15); color: #047857; font-size: 28px; font-weight: 800; }
+  .result-hero h3 { margin: 0 0 6px; font-size: 20px; }
+  .result-hero p { margin: 0; font-size: 13px; color: #7b8aa6; }
+  .result-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; max-width: 680px; margin: 22px auto; }
+  .result-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  dialog.glass-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); margin: auto; padding: 0; border: 1px solid rgba(255,255,255,.92); border-radius: 20px; background: rgba(255,255,255,.95); box-shadow: 0 22px 52px rgba(35,62,120,.22); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); overflow: hidden; }
+  dialog.glass-dialog.wide { width: min(820px, calc(100vw - 32px)); }
+  dialog.glass-dialog[open] { display: flex; flex-direction: column; }
+  dialog.glass-dialog:modal { overscroll-behavior: contain; }
+  dialog.glass-dialog::backdrop { background: rgba(18,32,62,.36); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+  .dlg-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 15px; border-bottom: 1px solid rgba(148,170,214,.2); }
+  .dlg-header h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--glass-ink); }
+  .dlg-close { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #64748b; font-size: 20px; cursor: pointer; outline: none; }
+  .dlg-close:hover { background: rgba(148,170,214,.16); color: #15213c; }
+  .dlg-close:focus-visible { box-shadow: 0 0 0 2px rgba(53,108,246,.45); }
+  .dlg-body { flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg-footer { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 15px 24px 20px; border-top: 1px solid rgba(148,170,214,.2); }
+  .confirm-list { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: rgba(246,250,255,.85); border: 1px solid rgba(148,170,214,.24); font-size: 13.5px; }
+  .confirm-line { display: flex; justify-content: space-between; color: #475672; }
+  .confirm-line strong { color: #15213c; }
+  .toast-bar { position: fixed; top: 82px; right: 28px; z-index: 1200; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.94); color: #2456d4; font-size: 13px; font-weight: 650; box-shadow: 0 14px 36px rgba(42,74,146,.18); backdrop-filter: blur(18px); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast-bar.show { opacity: 1; transform: translateY(0); }
+  .sidebar-link .icon svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 900px) {
+    .bento-lite .sidebar.developer { position: static; height: auto; overflow: visible; background: rgba(255,255,255,.62) !important; }
+    .template-grid, .stepper, .summary-grid, .result-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="bento-lite">
+<header class="top-bar developer">
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">张</div><span>示例科技有限公司 · 开发者</span></div>
+  </div>
+</header>
+
+<aside class="sidebar developer">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg></span><span>概览</span></a>
+    <a class="sidebar-link" href="agent-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><span>智能体管理</span></a>
+    <a class="sidebar-link active" href="member-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20c.6-3.4 3-5 7-5s6.4 1.6 7 5"/></svg></span><span>账号管理</span></a>
+    <a class="sidebar-link" href="role-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.9 7 10 4.1-2.1 7-5.5 7-10V6l-7-3Z"/><path d="M9 12h6m-3-3v6"/></svg></span><span>岗位管理</span></a>
+    <a class="sidebar-link" href="revenue-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-3 3 2 5-6"/></svg></span><span>收入看板</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6V3Z"/><path d="M9 10h6m-6 4h6m-6 4h4"/></svg></span><span>结算单</span></a>
+    <a class="sidebar-link" href="withdrawal-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18h14"/></svg></span><span>提现管理</span></a>
+    <a class="sidebar-link" href="bank-card.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-6 9 6v9H3v-9Z"/><path d="M6 10v9m4-9v9m4-9v9m4-9v9M2 19h20"/></svg></span><span>收款账户</span></a>
+    <a class="sidebar-link" href="dev-invoice-list.html"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 9h6m-6 4h6"/></svg></span><span>发票管理</span></a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <section class="page-head">
+    <div>
+      <a class="back" href="member-list.html">← 返回账号管理</a>
+      <h2>批量导入开发者子账号</h2>
+    </div>
+    <button class="btn btn-outline" type="button" id="openHistoryBtn">导入记录</button>
+  </section>
+
+  <ol class="stepper" aria-label="导入进度" style="list-style:none;padding:0;">
+    <li class="step-item is-active" id="stepInd1"><span class="step-num">1</span><div><div class="step-title">下载模板并上传</div><div class="step-sub">按本机构岗位填写名单</div></div></li>
+    <li class="step-item" id="stepInd2"><span class="step-num">2</span><div><div class="step-title">预校验与预览</div><div class="step-sub">核对新建、关联与失败项</div></div></li>
+    <li class="step-item" id="stepInd3"><span class="step-num">3</span><div><div class="step-title">导入完成</div><div class="step-sub">查看结果与失败明细</div></div></li>
+  </ol>
+
+  <section class="content-card card-panel" id="stepPanel1">
+    <div class="template-grid">
+      <div class="sub-box">
+        <div class="sub-box-head">
+          <h4>1. 下载标准导入模板</h4>
+          <button class="btn btn-sm btn-primary" type="button" id="downloadTplBtn">下载模板（CSV）</button>
+        </div>
+        <ul class="rule-list">
+          <li>支持 <code>.xlsx</code>、<code>.xls</code>、<code>.csv</code>，单文件不超过 5MB，单次最多 <strong>200</strong> 条。</li>
+          <li>必填字段：<strong>姓名、手机号、岗位名称</strong>；多岗位用顿号（、）或逗号（,）分隔。</li>
+          <li>已注册手机号直接关联加入；未注册手机号自动创建账号并短信下发一次性临时密码。</li>
+          <li>已停用成员不会自动恢复，须在账号列表中手动启用。</li>
+        </ul>
+      </div>
+      <div class="sub-box">
+        <div class="sub-box-head">
+          <h4>本机构当前启用岗位</h4>
+          <a href="role-list.html" style="font-size:12px;color:var(--glass-blue-deep);text-decoration:none;font-weight:600;">管理岗位 →</a>
+        </div>
+        <p style="margin:0;font-size:12.5px;color:#7b8aa6;line-height:1.6;">模板内「岗位名称」须与下列启用岗位一致，已停用或不存在的岗位将在预校验时拦截：</p>
+        <div class="role-chips" id="activeRoleChips"></div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="uploadDropzone">
+      <div class="dropzone-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h4>拖拽表格文件到此处，或点击选择文件</h4>
+      <p>上传后仅做格式与业务规则预校验，确认无误后再写入成员列表</p>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden/>
+      <div class="dropzone-actions">
+        <button class="btn btn-primary" type="button" id="pickFileBtn">选择本地文件</button>
+        <button class="btn btn-outline" type="button" id="loadSampleBtn">载入样例名单预览</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="stepPanel2" hidden>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-label">解析总行数</div><div class="sum-val" id="sumTotal">0</div><div class="sum-sub">单次上限 200 行</div></div>
+      <div class="sum-card"><div class="sum-label">校验通过 · 可导入</div><div class="sum-val is-ok" id="sumValid">0</div><div class="sum-sub" id="sumValidSub">新建 0 · 关联 0</div></div>
+      <div class="sum-card"><div class="sum-label">校验失败</div><div class="sum-val err" id="sumError">0</div><div class="sum-sub">已拦截，可导出修正</div></div>
+      <div class="sum-card"><div class="sum-label">重复跳过</div><div class="sum-val skip" id="sumSkipped">0</div><div class="sum-sub">已是本机构成员</div></div>
+    </div>
+
+    <section class="content-card card-panel">
+      <div class="toolbar-row">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="file-chip"><span id="fileBadgeName"></span> · <span id="fileBadgeCount"></span></span>
+          <div class="filter-pills" role="group" aria-label="校验状态筛选">
+            <button class="filter-pill" type="button" data-preview-filter="all" aria-pressed="true">全部</button>
+            <button class="filter-pill" type="button" data-preview-filter="valid" aria-pressed="false">可导入</button>
+            <button class="filter-pill" type="button" data-preview-filter="error" aria-pressed="false">校验失败</button>
+            <button class="filter-pill" type="button" data-preview-filter="skipped" aria-pressed="false">重复跳过</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" type="button" id="downloadBadBtn">下载未通过明细</button>
+          <button class="btn btn-sm btn-outline" type="button" id="reuploadBtn">重新上传</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="预校验明细列表">
+        <table class="table">
+          <thead>
+            <tr><th>行号</th><th>姓名</th><th>手机号</th><th>岗位名称</th><th>校验结果</th><th>处理说明</th></tr>
+          </thead>
+          <tbody id="previewTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="commit-bar">
+        <div class="commit-text" id="commitSummaryText"></div>
+        <button class="btn btn-primary" type="button" id="commitBtn">确认导入</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="content-card card-panel" id="stepPanel3" hidden>
+    <div class="result-hero">
+      <div class="result-icon">✓</div>
+      <h3>批量导入已完成</h3>
+      <p>批次号：<strong id="resBatchId" style="color:#15213c;"></strong> · 已同步写入开发者账号列表与操作记录</p>
+    </div>
+    <div class="result-metrics">
+      <div class="sum-card"><div class="sum-label">新建账号并发送临时密码</div><div class="sum-val" id="resCreated">0</div><div class="sum-sub">状态：待首次登录</div></div>
+      <div class="sum-card"><div class="sum-label">关联已有平台账号</div><div class="sum-val is-ok" id="resLinked">0</div><div class="sum-sub">状态：已激活</div></div>
+      <div class="sum-card"><div class="sum-label">未导入（失败 / 跳过）</div><div class="sum-val skip" id="resIgnored">0</div><div class="sum-sub">可导出明细后补导</div></div>
+    </div>
+    <div class="result-actions">
+      <a class="btn btn-primary" id="goListBtn" href="member-list.html">返回账号管理</a>
+      <button class="btn btn-outline" type="button" id="resDownloadBadBtn">下载未导入明细</button>
+      <button class="btn btn-outline" type="button" id="continueImportBtn">继续批量导入</button>
+    </div>
+  </section>
+</main>
+
+<dialog class="glass-dialog" id="confirmImportDialog" closedby="any" aria-labelledby="confirmImportTitle">
+  <div class="dlg-header">
+    <h1 id="confirmImportTitle">确认批量导入子账号</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="confirmImportDialog">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="confirm-list">
+      <div class="confirm-line"><span>新建平台账号并短信发送临时密码</span><strong id="confirmCreateNum">0 人</strong></div>
+      <div class="confirm-line"><span>直接关联已有平台账号</span><strong id="confirmLinkNum">0 人</strong></div>
+      <div class="confirm-line"><span>跳过 / 校验未通过（不导入）</span><strong id="confirmIgnoreNum">0 条</strong></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:12.5px;color:#7b8aa6;line-height:1.65;">确认后系统立即写入成员关系并触发通知，新建账号首次登录后需修改一次性临时密码。</p>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn btn-outline" type="button" data-close-dialog="confirmImportDialog" autofocus>取消</button>
+    <button class="btn btn-primary" type="button" id="confirmImportOkBtn">确认执行</button>
+  </div>
+</dialog>
+
+<dialog class="glass-dialog wide" id="historyDialog" closedby="any" aria-labelledby="historyTitle">
+  <div class="dlg-header">
+    <h1 id="historyTitle">批量导入记录</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="historyDialog">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="historyTitle">
+      <table class="table">
+        <thead><tr><th>批次号</th><th>文件与操作信息</th><th>总条数</th><th>成功</th><th>未导入</th><th>操作</th></tr></thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn btn-outline" type="button" data-close-dialog="historyDialog">关闭</button>
+  </div>
+</dialog>
+
+<div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
+<script>
+  initMemberImportPage({ scope: 'developer', listHref: 'member-list.html' });
+</script>
+</body>
+</html>

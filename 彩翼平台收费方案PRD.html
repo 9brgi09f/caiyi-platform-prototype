@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台收费方案 PRD（V2.0） - 彩翼平台</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台收费方案 PRD（V2.1） - 彩翼平台</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
-</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/pricing.html?auth=guest" target="_blank">门户定价页</a><a href="user/recharge-list.html?ws=org&amp;bpreset=1" target="_blank">企业身份原型</a><a href="user/index.html?ws=personal&amp;bpreset=1" target="_blank">个人身份原型</a><a href="admin/rules-bean-edit.html" target="_blank">运营配置</a><a href="admin/consult-list.html" target="_blank">咨询管理</a><a href="docs/彩翼平台收费方案PRD.md">Markdown 源文档</a><a href="docs/年包与免费彩豆原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 已确认范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 彩豆类型与账户模型</a><a href="#section-7">6. 订阅套餐</a><a href="#section-11">7. 彩豆加油包</a><a href="#section-12">8. 免费彩豆</a><a href="#section-13">9. 监管 / 区域版与咨询管理</a><a href="#section-16">10. 门户定价页</a><a href="#section-20">11. 购买确认</a><a href="#section-24">12. 扣减规则</a><a href="#section-25">13. 开票规则</a><a href="#section-26">14. 本金分摊、开发者分账与财务对账</a><a href="#section-30">15. 页面与交互</a><a href="#section-35">16. 数据与异常</a><a href="#section-36">17. 埋点与运营指标</a><a href="#section-37">18. 验收清单</a><a href="#section-38">19. 待确认事项</a><a href="#section-39">20. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台收费方案 PRD（V2.0）</h1>
-<p>版本：V2.0 · 日期：2026-12-11 · 范围：门户（定价页）、企业用户端（含个人身份）、平台运营端；财务端、开发者端为配套改造说明。</p>
+</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/pricing.html?auth=guest" target="_blank">门户定价页</a><a href="user/recharge-list.html?ws=org&amp;bpreset=1" target="_blank">企业身份原型</a><a href="user/index.html?ws=personal&amp;bpreset=1" target="_blank">个人身份原型</a><a href="admin/rules-bean-edit.html" target="_blank">运营配置</a><a href="admin/consult-list.html" target="_blank">咨询管理</a><a href="docs/彩翼平台收费方案PRD.md">Markdown 源文档</a><a href="docs/年包与免费彩豆原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 已确认范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 彩豆类型与账户模型</a><a href="#section-7">6. 订阅套餐</a><a href="#section-11">7. 彩豆加油包</a><a href="#section-12">8. 免费彩豆</a><a href="#section-13">9. 监管 / 区域版与咨询管理</a><a href="#section-17">10. 门户定价页</a><a href="#section-21">11. 购买确认</a><a href="#section-25">12. 扣减规则</a><a href="#section-26">13. 开票规则</a><a href="#section-27">14. 本金分摊、开发者分账与财务对账</a><a href="#section-31">15. 页面与交互</a><a href="#section-36">16. 数据与异常</a><a href="#section-38">17. 埋点与运营指标</a><a href="#section-39">18. 验收清单</a><a href="#section-40">19. 已确认事项</a><a href="#section-41">20. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台收费方案 PRD（V2.1）</h1>
+<p>版本：V2.1 · 日期：2026-12-11 · 范围：门户（定价页）、企业用户端（含个人身份）、平台运营端；财务端、开发者端为配套改造说明。</p>
 <p>本 PRD 取代《年包与免费彩豆一期 PRD》（V1.0，2026-11-18）中的套餐、单次充值、充值赠送和月度赠豆规则；批次账本、本金分摊、开票与身份隔离等底层规则沿用并在本文重述，以本文为准。</p>
 <h2 id="section-2">1. 背景与目标</h2>
 <p>一期（已发布测试环境）提供年包、单次充值、限时充值赠送和个人月度 / 登录赠豆。新的收费方案对标 SaaS 定价：按<strong>月付 / 年付订阅套餐</strong>分档售卖，用<strong>彩豆加油包</strong>替代单次充值，在门户新增公开<strong>定价页</strong>承接访客转化，并为监管单位、区域平台提供<strong>定制咨询</strong>入口。</p>
@@ -124,7 +124,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>一期历史订单的迁移口径见第 19 节 Q4。</p>
+<p>一期历史订单的迁移规则见第 16.1 节。</p>
 <h2 id="section-4">3. 用户与场景</h2>
 <ol>
 <li>访客从门户顶栏点「定价」，对比四档方案；点「立即购买」先登录，登录后直接回到该套餐的确认支付页。</li>
@@ -172,6 +172,10 @@
 <td>「咨询管理」查看与跟进线索；可单独授权，不含价格配置权限</td>
 </tr>
 <tr>
+<td>平台运营（合同入账）</td>
+<td>「定制合同入账」分提交与复核两个权限，同一笔不能由同一人提交和复核</td>
+</tr>
+<tr>
 <td>财务</td>
 <td>通过充值记录、对账查看订单与批次；本期无新增操作权限</td>
 </tr>
@@ -200,7 +204,7 @@
 </tr>
 <tr>
 <td>套餐彩豆</td>
-<td>年付 / 月付套餐（基础 + 赠送）</td>
+<td>年付 / 月付套餐（基础 + 赠送）；定制合同入账</td>
 <td>年付 12 个月、月付 1 个月，每份单独计期</td>
 <td>购买按实付开票；消费按本金分摊开票</td>
 <td>按本金分摊金额</td>
@@ -416,7 +420,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>提交成功展示咨询单号，提示“专属顾问将在 1 个工作日内联系”。建议同一手机号 10 分钟内重复提交只保留一条，防止刷单。</p>
+<p>提交成功展示咨询单号，提示“专属顾问将在 1 个工作日内联系”。同一手机号 10 分钟内重复提交只保留一条（服务端去重，第二次提交直接返回已有单号），防止刷单。</p>
 <h3 id="section-15">9.2 运营端「咨询管理」</h3>
 <p>独立一级菜单，位于「机构管理」与「规则设置」之间；可单独授权给商务 / 客服。</p>
 <ul>
@@ -425,10 +429,21 @@
 <li>列表：提交时间与来源、单位与覆盖规模、联系人与电话、需求说明、状态、操作。</li>
 <li>跟进处理：修改状态、指派顾问、填写跟进备注；保存后更新时间并留痕。</li>
 <li>运营端概览「待处理事项」显示待跟进条数与最新一条，点「去跟进」进入已筛选为待跟进的列表。</li>
-<li>签约在线下完成，本期不做线上开通与支付（见 Q5）。</li>
+<li>签约在线下完成，本期不做线上开通与支付；签约后的开通见第 9.3 节。</li>
 </ul>
-<h2 id="section-16">10. 门户定价页</h2>
-<h3 id="section-17">10.1 入口与打开方式</h3>
+<h3 id="section-16">9.3 签约后开通（定制合同入账）</h3>
+<p>本期由运营在后台手工入账，不做线上合同与支付。</p>
+<ol>
+<li>入口：运营端「机构管理 → 机构详情」新增「定制合同入账」，仅对单位账户开放。</li>
+<li>填写：关联咨询单号（选填）、合同编号（必填、全局唯一）、合同金额（元）、入账彩豆、有效期至、备注。</li>
+<li>复核：提交后状态为“待复核”，由另一名有复核权限的运营确认后才入账；提交人与复核人不能是同一人；驳回需填写原因。</li>
+<li>入账：生成一个“定制合同”类型的套餐批次，实付 = 合同金额，按套餐彩豆规则参与扣减（按到期日先后）、本金分摊和到期清零；不计入年付 / 月付限购。</li>
+<li>开票：合同金额按合同线下开票，不进入用户端充值开票列表；消费开票与分账仍按本金分摊金额计算。</li>
+<li>专属权益（监管看板、查询类智能体不限次、专属部署）按合同由实施团队配置，本期不做产品化。</li>
+<li>入账、复核、驳回全程留痕；关联咨询单号的线索自动更新为“已转化”。</li>
+</ol>
+<h2 id="section-17">10. 门户定价页</h2>
+<h3 id="section-18">10.1 入口与打开方式</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -470,7 +485,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-18">10.2 页面结构</h3>
+<h3 id="section-19">10.2 页面结构</h3>
 <ol>
 <li>顶栏与门户一致（Logo、平台名、专区标识、6 板块胶囊均未选中）。</li>
 <li>标题区与月付 / 年付切换（默认年付）。</li>
@@ -480,7 +495,7 @@
 <li>常见问题：成员如何共用彩豆、能否叠加、登录赠豆与免费体验次数的关系、如何开票及是否退款。</li>
 </ol>
 <p>价格、比例、档位实时读取运营配置；停售档位不展示。</p>
-<h3 id="section-19">10.3 身份分流</h3>
+<h3 id="section-20">10.3 身份分流</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -517,24 +532,24 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-20">11. 购买确认</h2>
-<h3 id="section-21">11.1 不退款声明（必勾）</h3>
+<h2 id="section-21">11. 购买确认</h2>
+<h3 id="section-22">11.1 不退款声明（必勾）</h3>
 <p>确认支付页按钮上方显示勾选框，未勾选点击支付时提示“请先阅读并同意规则及不退款声明”并定位到勾选框。</p>
 <ul>
 <li>套餐：我已阅读并同意《彩豆与套餐规则》，知悉套餐彩豆<strong>一次性到账、到期未使用部分自动清零，一经支付生效不支持退款、提现或转入其他账户</strong>。</li>
 <li>加油包：我已阅读并同意《彩豆与套餐规则》，知悉加油包彩豆<strong>永久有效，一经支付到账不支持退款、提现或转入其他账户</strong>。</li>
 </ul>
 <p>服务端记录同意时间、规则版本号与订单号。</p>
-<h3 id="section-22">11.2 个人身份购买套餐提醒</h3>
+<h3 id="section-23">11.2 个人身份购买套餐提醒</h3>
 <p>仅个人身份购买套餐（年付或月付）点「确认支付」时弹出；企业身份、个人购买加油包不弹。</p>
 <ul>
 <li>标题：确认以个人身份购买套餐？</li>
 <li>正文：您当前使用的是个人身份，购买后套餐彩豆仅归个人账户使用，无法与企业成员共享，且不支持退款或转入企业账户。如需全员共用，请先切换为企业身份后再购买。</li>
 <li>按钮：「切换为企业身份」——已关联企业身份时切换并回到同一套餐的确认支付页（重新按企业账户校验限购与权限）；未关联时引导至企业认证。「仍以个人身份支付」——继续支付。</li>
 </ul>
-<h3 id="section-23">11.3 确认支付页其他内容</h3>
+<h3 id="section-24">11.3 确认支付页其他内容</h3>
 <p>商品名称与周期、实付金额、基础彩豆 + 赠送彩豆、到期日（加油包显示“永久有效”）、支付后余额预测、支付方式（个人身份不显示对公账户）。直接访问升级参数的链接提示无效，不能支付。</p>
-<h2 id="section-24">12. 扣减规则</h2>
+<h2 id="section-25">12. 扣减规则</h2>
 <ol>
 <li>调用前先判断新用户免费体验次数：命中则不扣彩豆。</li>
 <li>扣减顺序：个人 免费彩豆 → 套餐彩豆 → 加油包彩豆；企业 套餐彩豆 → 加油包彩豆。套餐内按到期日先后（不区分年付 / 月付），加油包内按入账先后。</li>
@@ -544,7 +559,7 @@
 <li>扣减在事务内按批次条件更新，批次余额不为负；以请求 ID 幂等。</li>
 <li>已过期批次不参与扣减；到期清零与扣减并发时以服务端时间为准。</li>
 </ol>
-<h2 id="section-25">13. 开票规则</h2>
+<h2 id="section-26">13. 开票规则</h2>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -557,12 +572,12 @@
 <tr>
 <td>套餐订单</td>
 <td>实付金额</td>
-<td>赠送彩豆不开票；发票类型沿用预付卡发票（Q1）</td>
+<td>赠送彩豆不开票；开具预付卡发票</td>
 </tr>
 <tr>
 <td>加油包订单</td>
 <td>实付金额</td>
-<td>赠送彩豆不开票</td>
+<td>赠送彩豆不开票；开具预付卡发票</td>
 </tr>
 <tr>
 <td>消费（套餐彩豆部分）</td>
@@ -588,15 +603,15 @@
 <li>个人开票默认个人抬头、税号选填，可添加企业抬头（须填税号）；常用抬头按账户独立保存。</li>
 <li>提交即占用开票资格，订单或消费单变为“开票中”，不可重复申请；驳回后释放。占用在服务端加锁。</li>
 </ul>
-<h2 id="section-26">14. 本金分摊、开发者分账与财务对账</h2>
-<h3 id="section-27">14.1 本金分摊算法</h3>
+<h2 id="section-27">14. 本金分摊、开发者分账与财务对账</h2>
+<h3 id="section-28">14.1 本金分摊算法</h3>
 <p>消费开票金额与开发者分账基数共用同一个“本金分摊金额”，逐笔计算，保证批次用完时合计正好等于实付。</p>
 <ol>
 <li>每个批次记录“未分摊实付”（单位分，初始 = 实付）和“未使用彩豆”（初始 = 到账彩豆，含赠送）。</li>
 <li>从某批次扣 x 彩豆时：分摊金额 = x × 未分摊实付 ÷ 未使用彩豆，四舍五入到分；随后两个余额分别扣减。</li>
 <li>扣完后批次彩豆用尽时，分摊金额直接取全部剩余未分摊实付，吸收此前尾差。</li>
 <li>跨批次消费按扣减顺序分别计算后相加，结果写入消费扣减明细；开票与分账读取该值，不重复计算。</li>
-<li>套餐到期清零时，剩余未分摊实付记为该批次的“清零金额”，不再开消费发票、不分账（Q2）。</li>
+<li>套餐到期清零时，剩余未分摊实付记为该批次的“清零金额”，不再开消费发票、不分账；系统保留清零明细与清零金额，会计处理口径由财务确定。</li>
 <li>不存储四舍五入后的系数。</li>
 </ol>
 <div class="table-scroll"><table>
@@ -630,18 +645,18 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-28">14.2 开发者分账</h3>
-<p>基数 = 消费单的本金分摊金额：免费彩豆为 0；套餐与加油包取分摊金额，与消费开票金额一致。开发者结算详情补充说明“免费与赠送彩豆部分不参与分账”。赠送与免费彩豆对应的算力成本承担方见 Q3。</p>
-<h3 id="section-29">14.3 财务对账</h3>
+<h3 id="section-29">14.2 开发者分账</h3>
+<p>基数 = 消费单的本金分摊金额：免费彩豆为 0；套餐与加油包取分摊金额，与消费开票金额一致。开发者结算详情补充说明“免费与赠送彩豆部分不参与分账”。赠送与免费彩豆消费对应的算力成本由平台承担，与新用户免费体验一致。</p>
+<h3 id="section-30">14.3 财务对账</h3>
 <ol>
-<li>总余额恒等式：期末总彩豆 = 期初总彩豆 + 套餐到账 + 加油包到账 + 登录赠豆 − 消费 − 到期清零。</li>
+<li>总余额恒等式：期末总彩豆 = 期初总彩豆 + 套餐到账（含定制合同入账） + 加油包到账 + 登录赠豆 − 消费 − 到期清零。</li>
 <li>分类恒等式：三类各自对平；套餐按份对平。</li>
 <li>批次恒等式：实付 = 已分摊金额合计 + 未分摊实付 + 清零金额。</li>
 <li>订单保留实付、基础彩豆、赠送彩豆、有效期、配置快照；赠送与免费彩豆单独记账，科目由财务确认。</li>
 <li>渠道佣金按实付金额计算，赠送彩豆不计入。</li>
 </ol>
-<h2 id="section-30">15. 页面与交互</h2>
-<h3 id="section-31">15.1 门户</h3>
+<h2 id="section-31">15. 页面与交互</h2>
+<h3 id="section-32">15.1 门户</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -660,7 +675,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-32">15.2 企业用户端（含个人身份）</h3>
+<h3 id="section-33">15.2 企业用户端（含个人身份）</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -707,7 +722,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-33">15.3 平台运营端</h3>
+<h3 id="section-34">15.3 平台运营端</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -734,7 +749,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="section-34">15.4 原型未覆盖、生产需补齐</h3>
+<h3 id="section-35">15.4 原型未覆盖、生产需补齐</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -753,7 +768,7 @@
 </tr>
 <tr>
 <td>运营端 机构详情 / 个人账号详情</td>
-<td>余额分类、生效套餐、登录赠豆发放与清零记录</td>
+<td>余额分类、生效套餐、登录赠豆发放与清零记录；单位账户的「定制合同入账」（第 9.3 节）</td>
 </tr>
 <tr>
 <td>发票审核</td>
@@ -769,11 +784,11 @@
 </tr>
 <tr>
 <td>通知中心</td>
-<td>套餐到期前提醒（建议年付提前 30 天与 7 天、月付提前 3 天）；个人免费彩豆月底到期提醒（建议）</td>
+<td>套餐到期前提醒（年付提前 30 天与 7 天、月付提前 3 天）；个人免费彩豆月底前 3 天到期提醒</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-35">16. 数据与异常</h2>
+<h2 id="section-36">16. 数据与异常</h2>
 <p><strong>主要数据</strong>：订单（订单号、账户、类型〔年付 / 月付 / 加油包〕、档位与配置快照、实付、基础、赠送、到期日、支付状态、开票状态、规则同意记录）；彩豆批次（批次 ID、账户、类型、来源订单、到账量、剩余、到期日、未分摊实付〔分〕、清零金额）；账本流水（业务唯一键、批次、变动类型、变动前后值）；消费扣减明细（消费单、批次、数量、本金分摊金额）；咨询线索（单号、类型、单位、联系人、电话、规模、需求、来源、状态、顾问、备注、更新时间与操作人）；运营配置版本（前后值、操作人、时间）。</p>
 <p><strong>精度</strong>：金额以分存储；彩豆保留两位小数并以整数存储；赠送彩豆为整数；禁止浮点累计。</p>
 <p><strong>异常策略</strong></p>
@@ -787,10 +802,20 @@
 <li>保存或提交失败：保留表单并提示重试，不误报成功。</li>
 <li>留资提交：服务端校验必填与手机号格式，限频防刷。</li>
 </ol>
-<h2 id="section-36">17. 埋点与运营指标</h2>
+<h3 id="section-37">16.1 一期数据迁移</h3>
+<p>上线新方案时一次性迁移，迁移前后每个账户的总余额、各批次未分摊实付必须一致，迁移结果出对账报告。</p>
+<ol>
+<li><strong>已购年包</strong>：按原条件转为年付套餐批次，保留原名称、价格、赠送、到期日与分摊进度；计入购买当年的年付限购（2026 年已买年包的账户本年不可再买年付）。</li>
+<li><strong>单次充值与含赠充值</strong>：剩余彩豆并入加油包彩豆，永久有效；按原批次保留未分摊实付与未使用彩豆，分摊进度不变。</li>
+<li><strong>限时充值赠送活动</strong>：切换时结束；已到账的赠送不回收。</li>
+<li><strong>个人月度赠豆</strong>：切换当月已发放的保留到月底按原规则清零，次月起不再发放。</li>
+<li><strong>订单与开票</strong>：历史订单类型映射为“年付套餐（原年包）”“加油包（原单次充值）”，开票状态与已开票金额保持不变。</li>
+<li><strong>运营配置</strong>：一期的年包、单次充值、充值赠送、月度赠豆配置下线并归档，修改记录保留只读。</li>
+</ol>
+<h2 id="section-38">17. 埋点与运营指标</h2>
 <p>事件：pricing_view（来源、登录状态、身份）、pricing_cycle_switch、pricing_cta_click（商品、身份、分流结果）、plan_purchase_submit / success / fail、plan_limit_blocked、booster_purchase_success、personal_plan_confirm（切换企业 / 仍以个人支付）、refund_terms_unchecked、bean_login_grant、bean_expire、consult_submit、consult_status_change、bean_config_change。</p>
 <p>指标：定价页访问 → 登录 → 支付转化；年付 / 月付 / 加油包销量、金额与占比；热门推荐档位占比；限购拦截后转购月付或加油包的比例；套餐彩豆使用率与清零量；登录赠豆领取率与月上限触达率；咨询线索量、跟进时效与转化率。</p>
-<h2 id="section-37">18. 验收清单</h2>
+<h2 id="section-39">18. 验收清单</h2>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -955,46 +980,75 @@
 <td>退款与升级</td>
 <td>三端无退款入口；无套餐升级入口，升级链接不可支付</td>
 </tr>
+<tr>
+<td>PV32</td>
+<td>咨询去重</td>
+<td>同一手机号 10 分钟内再次提交返回已有单号，不新增线索</td>
+</tr>
+<tr>
+<td>PV33</td>
+<td>定制合同入账</td>
+<td>提交后待复核，同一人不能复核；复核通过生成定制合同批次并参与扣减，不计入限购；关联线索变为已转化</td>
+</tr>
+<tr>
+<td>PV34</td>
+<td>一期迁移</td>
+<td>迁移前后各账户总余额与批次未分摊实付一致；2026 年已买年包的账户本年年付显示已购；原单次充值余额显示为加油包彩豆</td>
+</tr>
 </tbody>
 </table></div>
-<h2 id="section-38">19. 待确认事项</h2>
+<h2 id="section-40">19. 已确认事项</h2>
+<p>2026-12-11 按建议定稿：</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
 <th>编号</th>
 <th>事项</th>
-<th>建议</th>
+<th>结论</th>
+<th>落在</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Q1</td>
-<td>套餐与加油包发票类型与税率</td>
-<td>沿用预付卡发票；请财务确认</td>
+<td>套餐与加油包发票类型</td>
+<td>开具预付卡发票</td>
+<td>第 13 节</td>
 </tr>
 <tr>
 <td>Q2</td>
-<td>套餐到期清零、赠送与免费彩豆的会计处理</td>
-<td>系统保留清零明细与清零金额，口径由财务定</td>
+<td>到期清零、赠送与免费彩豆的会计处理</td>
+<td>系统保留清零明细与清零金额，会计口径由财务确定</td>
+<td>第 14.1、14.3 节</td>
 </tr>
 <tr>
 <td>Q3</td>
-<td>赠送与免费彩豆消费对应的算力成本承担方</td>
-<td>平台承担，与免费体验一致</td>
+<td>赠送与免费彩豆消费的算力成本</td>
+<td>平台承担</td>
+<td>第 14.2 节</td>
 </tr>
 <tr>
 <td>Q4</td>
 <td>一期历史订单迁移</td>
-<td>已购年包按原条件转为年付套餐批次，原到期日不变，并计入购买当年的年付限购；单次充值与含赠充值余额并入加油包彩豆（永久有效），原分摊进度保留；进行中的限时充值赠送活动在切换时结束</td>
+<td>年包转年付套餐、计入当年限购；充值余额并入加油包</td>
+<td>第 16.1 节</td>
 </tr>
 <tr>
 <td>Q5</td>
-<td>监管 / 区域版签约后的开通方式</td>
-<td>本期线下签约，由运营通过后台手工入账或开通专属权益；下期评估线上合同与开通流程</td>
+<td>监管 / 区域版签约后的开通</td>
+<td>线下签约，运营后台定制合同入账并复核</td>
+<td>第 9.3 节</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>留资去重与到期提醒</td>
+<td>同一手机号 10 分钟去重；年付提前 30 / 7 天、月付提前 3 天提醒</td>
+<td>第 9.1、15.4 节</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-39">20. 交付与接入</h2>
+<p>税率按财务现行预付卡发票口径执行，不在本 PRD 内另行规定。</p>
+<h2 id="section-41">20. 交付与接入</h2>
 <p><strong>原型入口</strong>（同一浏览器、同一网址下状态共享；<code>bpreset=1</code> 重置演示账本、配置与咨询线索）：</p>
 <div class="table-scroll"><table>
 <thead>
@@ -1035,6 +1089,6 @@
 </tbody>
 </table></div>
 <p><strong>演示数据</strong>：业务日期固定为 2026-11-18。企业身份已购 2026 年基础版年付（2026-09-01 购买，剩余 5,326 / 7,774，到期 2027-08-31），另有 18,700 加油包彩豆，总余额 24,026；本年年付已达限购，本月月付可买；可开票消费 6 笔合计 1,095.94 元。个人身份未购套餐，进入页面领取当日登录赠豆（本月 40 / 50），总余额 335（免费 5 + 加油包 330）；待开票加油包 2 笔（¥400、¥100），可开票消费 3 笔合计 240 元。咨询管理预置 2 条线索（待跟进、跟进中各 1）。</p>
-<p><strong>原型边界</strong>：数据存于浏览器 <code>localStorage</code>（<code>caiyi.beanplan.v2</code>、<code>caiyi.beanplan.config.v2</code>、<code>caiyi.beanplan.leads.v1</code>），支付为模拟成功；定时清零、支付回调、跨期边界只按规则描述，未接入后端；第 15.4 节页面未改。规则模型由单元测试覆盖（价目计算、限购与叠加、加油包配置、登录赠豆、分摊无尾差、跨批次开票、到期日边界、咨询线索），页面交互通过浏览器走查。</p>
-<p><strong>实施顺序</strong>：口径定稿（第 19 节）→ 一期数据迁移方案 → 套餐与加油包配置、下单与限购 → 批次账本与扣减调整 → 门户定价页与身份分流 → 购买确认（声明与个人提醒）→ 咨询管理 → 开票与分账联动 → 第 15.4 节配套页面 → 边界用例验收。</p>
+<p><strong>原型边界</strong>：数据存于浏览器 <code>localStorage</code>（<code>caiyi.beanplan.v2</code>、<code>caiyi.beanplan.config.v2</code>、<code>caiyi.beanplan.leads.v1</code>），支付为模拟成功；定时清零、支付回调、跨期边界只按规则描述，未接入后端；第 9.3 节定制合同入账、第 16.1 节数据迁移和第 15.4 节页面未做原型。规则模型由单元测试覆盖（价目计算、限购与叠加、加油包配置、登录赠豆、分摊无尾差、跨批次开票、到期日边界、咨询线索），页面交互通过浏览器走查。</p>
+<p><strong>实施顺序</strong>：一期数据迁移（第 16.1 节）→ 套餐与加油包配置、下单与限购 → 批次账本与扣减调整 → 门户定价页与身份分流 → 购买确认（声明与个人提醒）→ 咨询管理与定制合同入账 → 开票与分账联动 → 第 15.4 节配套页面 → 边界用例验收。</p>
 <p>页面清单与改动说明见《彩翼平台收费方案原型说明》（<code>docs/年包与免费彩豆原型说明.md</code>）。</p></article></main></body></html>

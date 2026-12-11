@@ -6,157 +6,419 @@
 <title>机构详情 - 平台管理端</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="platform-store.js"></script>
 <style>
-.page-header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:white;padding:var(--spacing-lg) var(--spacing-xl);border-radius:var(--radius-lg);margin-bottom:var(--spacing-lg)}
-.page-header h2{color:white;margin-bottom:var(--spacing-xs)}
-.page-header h2:last-child{margin-bottom:0}
-.page-header p{opacity:.9;font-size:14px;margin:0}
-.back-link{display:inline-block;margin-bottom:var(--spacing-sm);color:rgba(255,255,255,.9);font-size:14px;text-decoration:none}.back-link:hover{color:white;text-decoration:underline}
-.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spacing-lg)}.detail-item{padding:var(--spacing-md) 0;border-bottom:1px solid var(--border-light)}.detail-item.full-width{grid-column:1 / -1}.detail-label{margin-bottom:6px;font-size:13px;color:var(--text-muted)}.detail-value{font-size:15px;font-weight:500;color:var(--text-primary);line-height:1.6}
-.card-actions{display:flex;justify-content:flex-end;gap:var(--spacing-sm);margin-top:var(--spacing-lg);padding-top:var(--spacing-lg);border-top:1px solid var(--border-light)}
-.modal-backdrop{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.42)}.modal-backdrop.active{display:flex}.member-modal{position:relative;width:min(100%,520px);max-height:calc(100vh - 40px);overflow:auto;padding:28px;border-radius:16px;background:#fff;box-shadow:0 18px 60px rgba(15,23,42,.22);color:var(--text-primary)}.modal-close{position:absolute;top:12px;right:14px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);font-size:24px;line-height:1;cursor:pointer}.modal-close:hover{background:#f1f5f9;color:var(--text-primary)}.modal-kicker{margin-bottom:6px;color:#2563eb;font-size:12px;font-weight:600;letter-spacing:.04em}.member-modal h3{margin:0 36px 8px 0;color:var(--text-primary);font-size:20px}.modal-message{margin:0;color:var(--text-secondary);font-size:14px;line-height:1.7}.modal-warning{margin-top:16px;padding:12px 14px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;color:#92400e;font-size:13px;line-height:1.7}.modal-success{margin-top:16px;padding:12px 14px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#166534;font-size:13px;line-height:1.7}.member-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:18px}.member-detail-item{padding:11px 0;border-bottom:1px solid var(--border-light)}.member-detail-label{margin-bottom:3px;color:var(--text-muted);font-size:12px}.member-detail-value{color:var(--text-primary);font-size:14px;font-weight:500}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}.modal-actions .btn{min-width:76px}@media(max-width:520px){.member-modal{padding:24px 20px}.member-detail-grid{grid-template-columns:1fr}.modal-actions{flex-direction:column-reverse}.modal-actions .btn{width:100%}}
-.member-note{margin:12px 0 16px;padding:11px 14px;border:1px solid #bfdbfe;border-radius:var(--radius-md);background:#eff6ff;color:#1d4ed8;font-size:13px;line-height:1.7}.member-name{font-weight:600;color:var(--text-primary)}.member-type{white-space:nowrap}.member-actions{display:flex;gap:6px;flex-wrap:wrap}.member-actions .btn{white-space:nowrap}
-@media(max-width:720px){.detail-grid{grid-template-columns:1fr}.detail-item.full-width{grid-column:auto}.card-actions{justify-content:stretch;flex-direction:column}.card-actions .btn{justify-content:center}}
+  [hidden] { display: none !important; }
+  .head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .head-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-panel {
+    padding: 24px 26px;
+    margin-bottom: 18px;
+  }
+  .card-head-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 170, 214, 0.2);
+  }
+  .card-head-line h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--glass-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .detail-item {
+    padding: 14px 16px;
+    border: 1px solid rgba(148, 170, 214, 0.2);
+    border-radius: 14px;
+    background: rgba(250, 252, 255, 0.65);
+  }
+  .detail-item.span-2 { grid-column: span 2; }
+  .detail-label {
+    font-size: 12px;
+    color: var(--glass-muted);
+    margin-bottom: 6px;
+  }
+  .detail-value {
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--glass-ink);
+    line-height: 1.5;
+  }
+  .inline-link {
+    margin-left: 10px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--glass-blue-deep);
+    text-decoration: none;
+  }
+  .inline-link:hover { text-decoration: underline; }
+  .badge-buyer { background: rgba(53, 108, 246, 0.12) !important; color: #2456d4 !important; }
+  .badge-supplier { background: rgba(16, 185, 129, 0.14) !important; color: #047857 !important; }
+  .badge-agency { background: rgba(124, 58, 237, 0.12) !important; color: #6d28d9 !important; }
+  .badge-developer { background: rgba(245, 158, 11, 0.16) !important; color: #b45309 !important; }
+  .badge-supervisor { background: rgba(14, 165, 233, 0.14) !important; color: #0369a1 !important; }
+  .badge-disabled { background: rgba(148, 163, 184, 0.18) !important; color: #475569 !important; }
+  .member-search {
+    width: 240px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(53, 108, 246, 0.12);
+    color: #2456d4;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .role-tags-sm { display: flex; flex-wrap: wrap; gap: 5px; }
+  .role-tags-sm span { padding: 3px 8px; border-radius: 6px; background: rgba(53, 108, 246, 0.08); color: #3b5998; font-size: 12px; }
+  .row-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+  dialog.glass-dialog {
+    width: min(500px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto; padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 22px 52px rgba(35, 62, 120, 0.22);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    overflow: hidden;
+  }
+  dialog.glass-dialog[open] { display: flex; flex-direction: column; }
+  dialog.glass-dialog:modal { overscroll-behavior: contain; }
+  dialog.glass-dialog::backdrop { background: rgba(18, 32, 62, 0.36); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+  .dlg-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 14px; border-bottom: 1px solid rgba(148, 170, 214, 0.2); }
+  .dlg-header h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--glass-ink); }
+  .dlg-close { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #64748b; font-size: 20px; cursor: pointer; outline: none; }
+  .dlg-close:hover { background: rgba(148, 170, 214, 0.16); color: #15213c; }
+  .dlg-close:focus-visible { box-shadow: 0 0 0 2px rgba(53, 108, 246, 0.45); }
+  .dlg-body { flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg-footer { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid rgba(148, 170, 214, 0.2); }
+  .soft-warn { margin-top: 12px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.34); background: rgba(255, 248, 225, 0.92); color: #92400e; font-size: 12.5px; line-height: 1.65; }
+  .soft-ok { margin-top: 12px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(236, 253, 245, 0.9); color: #065f46; font-size: 12.5px; line-height: 1.65; }
+  .toast-bar { position: fixed; top: 82px; right: 28px; z-index: 1200; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.94); color: #2456d4; font-size: 13px; font-weight: 650; box-shadow: 0 14px 36px rgba(42, 74, 146, 0.18); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .toast-bar.show { opacity: 1; }
+  @media (max-width: 820px) { .detail-grid { grid-template-columns: 1fr; } .detail-item.span-2 { grid-column: auto; } }
 </style>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
 </head>
-<body>
-<header class="top-bar admin"><div class="top-bar-left"><a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a><span class="top-bar-title">彩翼公共采购智能体协同管理平台</span></div><div class="top-bar-right"><div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div></div></header>
-<aside class="sidebar admin"><div class="sidebar-section">
-<a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a><a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a><a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a><a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a><a class="sidebar-link" href="channel-list.html"><span class="icon">📡</span><span>渠道管理</span></a><a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a><a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a><a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a><a class="sidebar-link" href="reconciliation-list.html"><span class="icon">🧮</span><span>账户对账</span></a>
-<a class="sidebar-link active" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a><a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
-</div></aside>
+<body class="bento-lite">
+<header class="top-bar admin">
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
+  </div>
+</header>
+
+<aside class="sidebar admin">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon">📡</span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/></svg></span><span>账户对账</span></a>
+    <a class="sidebar-link active" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
+</aside>
+
 <main class="main-content">
-<div class="page-header"><a class="back-link" href="org-type-list.html?tab=account">← 返回机构与成员账号</a><h2>机构详情</h2></div>
-<div class="content-card">
-<div class="content-card-header"><h3 class="content-card-title">机构信息</h3></div>
-<div class="detail-grid"><div class="detail-item"><div class="detail-label">机构名称</div><div class="detail-value">广州采购科技集团</div></div><div class="detail-item"><div class="detail-label">机构类型</div><div class="detail-value"><span class="badge badge-buyer">采购单位</span></div></div><div class="detail-item full-width"><div class="detail-label">统一社会信用代码</div><div class="detail-value">91440101MA1234XX00</div></div><div class="detail-item"><div class="detail-label">机构状态</div><div class="detail-value"><span class="badge badge-active">已激活</span></div></div><div class="detail-item"><div class="detail-label">创建时间</div><div class="detail-value">2026-07-10 10:20</div></div></div>
-<div class="content-card-header" style="margin-top:var(--spacing-xl);"><h3 class="content-card-title">主账号信息</h3></div>
-<div class="detail-grid"><div class="detail-item"><div class="detail-label">姓名</div><div class="detail-value">张敏</div></div><div class="detail-item"><div class="detail-label">手机号</div><div class="detail-value">138****1234</div></div><div class="detail-item"><div class="detail-label">账号状态</div><div class="detail-value"><span class="badge badge-active">已激活</span></div></div><div class="detail-item"><div class="detail-label">账号开通时间</div><div class="detail-value">2026-07-10 10:20</div></div></div>
-<div class="card-actions"><a class="btn btn-outline" href="org-create.html?mode=edit">编辑机构信息</a></div>
-</div>
-<div class="content-card" id="memberAccounts">
-<div class="content-card-header"><h3 class="content-card-title">机构成员账号 <span class="sidebar-badge">4</span></h3></div>
-<div class="table-wrapper"><table class="table table-wide"><thead><tr><th>成员</th><th>手机号</th><th>账号类型</th><th>岗位</th><th>账号状态</th><th>加入时间</th><th>操作</th></tr></thead><tbody>
-<tr><td><span class="member-name">张敏</span></td><td>138****1234</td><td class="member-type"><span class="badge badge-buyer">主账号</span></td><td>—</td><td><span class="badge badge-active">已激活</span></td><td>2026-07-10 10:20</td><td><div class="member-actions"><button class="btn btn-sm btn-outline" onclick="viewMember(this)">查看</button></div></td></tr>
-<tr><td><span class="member-name">刘小明</span></td><td>139****5678</td><td class="member-type"><span class="badge" style="background:#eff6ff;color:#2563eb;">子账号</span></td><td>示例岗位 A、示例岗位 B</td><td><span class="badge badge-active">已激活</span></td><td>2026-07-15 09:30</td><td><div class="member-actions"><button class="btn btn-sm btn-outline" onclick="viewMember(this)">查看</button><button class="btn btn-sm btn-outline" onclick="toggleMember(this,'停用')">停用</button></div></td></tr>
-<tr><td><span class="member-name">王丽</span></td><td>139****4321</td><td class="member-type"><span class="badge" style="background:#eff6ff;color:#2563eb;">子账号</span></td><td>示例岗位 C</td><td><span class="badge badge-active">已激活</span></td><td>2026-07-18 14:10</td><td><div class="member-actions"><button class="btn btn-sm btn-outline" onclick="viewMember(this)">查看</button><button class="btn btn-sm btn-outline" onclick="toggleMember(this,'停用')">停用</button></div></td></tr>
-<tr><td><span class="member-name">QA-TEST-陈凯</span></td><td>139****0026</td><td class="member-type"><span class="badge" style="background:#eff6ff;color:#2563eb;">子账号</span></td><td>示例岗位 D</td><td><span class="badge badge-pending">待首次登录</span></td><td>2026-08-18 16:40</td><td><div class="member-actions"><button class="btn btn-sm btn-outline" onclick="viewMember(this)">查看</button><button class="btn btn-sm btn-outline" onclick="resendPassword('QA-TEST-陈凯')">重发临时密码</button><button class="btn btn-sm btn-outline" onclick="toggleMember(this,'停用')">停用</button></div></td></tr>
-</tbody></table></div>
-</div>
+  <div class="page-header">
+    <a class="back-link" href="org-type-list.html">← 返回机构列表</a>
+    <div class="head-row">
+      <h2 id="orgTitle">机构详情</h2>
+      <div class="head-actions">
+        <a class="btn btn-outline" id="editOrgLink" href="org-create.html?mode=edit">编辑机构信息</a>
+        <button class="btn btn-outline" type="button" id="toggleOrgBtn">停用机构</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 机构基本信息 -->
+  <section class="content-card card-panel">
+    <div class="card-head-line">
+      <h3>机构信息</h3>
+      <span id="orgStatusBadge"></span>
+    </div>
+    <div class="detail-grid" id="orgInfoGrid"></div>
+  </section>
+
+  <!-- 主账号信息 -->
+  <section class="content-card card-panel">
+    <div class="card-head-line">
+      <h3>主账号信息</h3>
+      <span class="badge badge-info">主账号 / 管理员</span>
+    </div>
+    <div class="detail-grid" id="ownerInfoGrid"></div>
+  </section>
+
+  <!-- 机构成员账号 -->
+  <section class="content-card card-panel" id="memberAccounts">
+    <div class="card-head-line">
+      <h3>机构成员账号 <span class="count-pill" id="memberCountPill">0</span></h3>
+      <input class="input member-search" id="memberSearch" type="search" placeholder="搜索成员姓名或手机号" aria-label="搜索机构成员"/>
+    </div>
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="机构成员账号列表">
+      <table class="table">
+        <thead>
+          <tr><th>姓名</th><th>手机号</th><th>账号类型</th><th>岗位（只读）</th><th>状态</th><th>加入时间</th><th>操作</th></tr>
+        </thead>
+        <tbody id="memberTbody"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
-<div class="modal-backdrop" id="memberModal" aria-hidden="true" onclick="closeMemberModal(event)">
-<div class="member-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()">
-<button class="modal-close" type="button" aria-label="关闭" onclick="closeMemberModal()">×</button>
-<div class="modal-kicker" id="modalKicker">成员账号</div>
-<h3 id="modalTitle">成员账号</h3>
-<p class="modal-message" id="modalMessage"></p>
-<div id="modalContent"></div>
-<div class="modal-actions"><button class="btn btn-outline" id="modalCancel" type="button" onclick="closeMemberModal()">取消</button><button class="btn btn-primary" id="modalConfirm" type="button">确认</button></div>
-</div>
-</div>
+
+<dialog class="glass-dialog" id="actionDialog" closedby="any" aria-labelledby="dlgTitle">
+  <div class="dlg-header">
+    <h1 id="dlgTitle">确认操作</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" id="dlgCloseX">×</button>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-footer">
+    <button class="btn btn-outline" type="button" id="dlgCancelBtn" autofocus>取消</button>
+    <button class="btn btn-primary" type="button" id="dlgOkBtn">确认</button>
+  </div>
+</dialog>
+
+<div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
 <script>
-var activeMemberRow = null;
-var activeMemberButton = null;
+(function () {
+  var S = window.PlatformStore;
+  var state = S.load();
+  var orgId = new URLSearchParams(location.search).get('id') || 'org_dev_01';
+  var org = state.orgs.find(function (o) { return o.id === orgId; }) || state.orgs[0];
+  var onConfirmAction = null;
 
-function getMemberRowData(row){
-  var cells = row.querySelectorAll('td');
-  return {
-    name: cells[0].textContent.trim(),
-    phone: cells[1].textContent.trim(),
-    type: cells[2].textContent.trim(),
-    role: cells[3].textContent.trim(),
-    status: cells[4].textContent.trim(),
-    joinedAt: cells[5].textContent.trim()
-  };
-}
+  function $(id) { return document.getElementById(id); }
 
-function openMemberModal(title, message, content, confirmText, confirmClass, onConfirm, cancelText){
-  document.getElementById('modalKicker').textContent = '机构成员账号';
-  document.getElementById('modalTitle').textContent = title;
-  var messageEl = document.getElementById('modalMessage');
-  messageEl.textContent = message || '';
-  messageEl.style.display = message ? '' : 'none';
-  document.getElementById('modalContent').innerHTML = content || '';
-  var cancel = document.getElementById('modalCancel');
-  var confirm = document.getElementById('modalConfirm');
-  cancel.textContent = cancelText || '取消';
-  confirm.textContent = confirmText || '确认';
-  confirm.className = 'btn ' + (confirmClass || 'btn-primary');
-  confirm.style.display = onConfirm ? '' : 'none';
-  confirm.onclick = onConfirm || null;
-  var modal = document.getElementById('memberModal');
-  modal.classList.add('active');
-  modal.setAttribute('aria-hidden','false');
-}
+  function showToast(msg) {
+    var el = $('toastBar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
 
-function closeMemberModal(event){
-  if(event && event.target !== event.currentTarget) return;
-  var modal = document.getElementById('memberModal');
-  modal.classList.remove('active');
-  modal.setAttribute('aria-hidden','true');
-  activeMemberRow = null;
-  activeMemberButton = null;
-}
+  function closeDlg() {
+    var d = $('actionDialog');
+    if (d.open) { d.close(); d.returnValue = ''; }
+    onConfirmAction = null;
+  }
 
-function viewMember(button){
-  var data = getMemberRowData(button.closest('tr'));
-  var content = '<div class="member-detail-grid">' +
-    '<div class="member-detail-item"><div class="member-detail-label">姓名</div><div class="member-detail-value">' + data.name + '</div></div>' +
-    '<div class="member-detail-item"><div class="member-detail-label">手机号</div><div class="member-detail-value">' + data.phone + '</div></div>' +
-    '<div class="member-detail-item"><div class="member-detail-label">账号类型</div><div class="member-detail-value">' + data.type + '</div></div>' +
-    '<div class="member-detail-item"><div class="member-detail-label">岗位</div><div class="member-detail-value">' + data.role + '</div></div>' +
-    '<div class="member-detail-item"><div class="member-detail-label">账号状态</div><div class="member-detail-value">' + data.status + '</div></div>' +
-    '<div class="member-detail-item"><div class="member-detail-label">加入时间</div><div class="member-detail-value">' + data.joinedAt + '</div></div>' +
-    '</div>';
-  openMemberModal(data.name + '的账号信息', '', content, '', 'btn-primary', null, '关闭');
-}
+  function openDlg(title, bodyHtml, okText, handler) {
+    $('dlgTitle').textContent = title;
+    $('dlgBody').innerHTML = bodyHtml;
+    $('dlgOkBtn').hidden = !handler;
+    $('dlgOkBtn').textContent = okText || '确认';
+    $('dlgCancelBtn').textContent = handler ? '取消' : '关闭';
+    onConfirmAction = handler || null;
+    $('actionDialog').showModal();
+  }
 
-function showResult(title, message){
-  openMemberModal(title, message, '<div class="modal-success">操作记录已生成，当前页面状态已同步更新。</div>', '', 'btn-primary', null, '关闭');
-}
-
-function resendPassword(name){
-  openMemberModal('重发临时密码', '确认向 ' + name + ' 重发一次性临时密码？', '<div class="modal-warning">重发后，之前发送的一次性临时密码将失效。平台不会展示或保存成员的正式登录密码。</div>', '确认重发', 'btn-primary', function(){
-    closeMemberModal();
-    showResult('临时密码已重发', '已生成向 ' + name + ' 发送一次性临时密码的任务。');
+  $('dlgCloseX').addEventListener('click', closeDlg);
+  $('dlgCancelBtn').addEventListener('click', closeDlg);
+  $('dlgOkBtn').addEventListener('click', function () {
+    if (onConfirmAction) onConfirmAction();
+    closeDlg();
   });
-}
+  $('actionDialog').addEventListener('close', function () { $('actionDialog').returnValue = ''; });
+  S.installDialogLightDismissFallback();
 
-function toggleMember(btn, action){
-  activeMemberRow = btn.closest('tr');
-  activeMemberButton = btn;
-  var data = getMemberRowData(activeMemberRow);
-  var isRestore = action === '恢复';
-  var title = isRestore ? '恢复机构成员账号' : '停用机构成员账号';
-  var message = (isRestore ? '确认恢复 ' : '确认停用 ') + data.name + ' 的机构成员关系？';
-  var content = isRestore
-    ? '<div class="modal-success">恢复后，该成员将按原有岗位重新获得本机构访问权限。</div>'
-    : '<div class="modal-warning">停用后，该成员将无法进入本机构；平台个人账号及其在其他机构的身份不受影响。</div>';
-  openMemberModal(title, message, content, isRestore ? '确认恢复' : '确认停用', isRestore ? 'btn-primary' : 'btn-danger', function(){
-    var row = activeMemberRow;
-    var actionButton = activeMemberButton;
-    var status = row.querySelector('td:nth-child(5)');
-    if(isRestore){
-      status.innerHTML = '<span class="badge badge-active">已激活</span>';
-      actionButton.textContent = '停用';
-      actionButton.classList.remove('btn-primary');
-      actionButton.classList.add('btn-outline');
-      actionButton.setAttribute('onclick', "toggleMember(this,'停用')");
-    }else{
-      status.innerHTML = '<span class="badge" style="background:#f1f5f9;color:#64748b;">已停用</span>';
-      actionButton.textContent = '恢复';
-      actionButton.classList.remove('btn-outline');
-      actionButton.classList.add('btn-primary');
-      actionButton.setAttribute('onclick', "toggleMember(this,'恢复')");
+  function renderOrgDetail() {
+    var meta = S.ORG_TYPE_META[org.type] || { label: org.type, cls: 'badge-info' };
+    $('orgTitle').textContent = org.name;
+    document.title = org.name + ' · 机构详情 - 平台管理端';
+    $('editOrgLink').href = 'org-create.html?mode=edit&id=' + encodeURIComponent(org.id);
+    $('toggleOrgBtn').textContent = org.status === 'active' ? '停用机构' : '启用机构';
+    $('orgStatusBadge').innerHTML = org.status === 'active'
+      ? '<span class="badge badge-success">已启用</span>'
+      : '<span class="badge badge-disabled">已停用</span>';
+
+    var siblings = state.orgs.filter(function (o) { return o.creditCode === org.creditCode && o.id !== org.id; });
+    var sibHtml = siblings.length
+      ? siblings.map(function (s) {
+          var sm = S.ORG_TYPE_META[s.type] || { label: s.type };
+          return '<a class="inline-link" style="margin-left:0;margin-right:8px;" href="org-view.html?id=' + encodeURIComponent(s.id) + '">' + sm.label + ' →</a>';
+        }).join('')
+      : '无';
+
+    var items = [
+      '<div class="detail-item span-2"><div class="detail-label">机构名称</div><div class="detail-value">' + S.esc(org.name) + '</div></div>',
+      '<div class="detail-item"><div class="detail-label">机构类型</div><div class="detail-value"><span class="badge ' + meta.cls + '">' + meta.label + '</span></div></div>',
+      '<div class="detail-item"><div class="detail-label">统一社会信用代码</div><div class="detail-value" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">' + S.esc(org.creditCode) + '</div></div>',
+      '<div class="detail-item"><div class="detail-label">入驻来源</div><div class="detail-value">' + S.esc(org.source) + '</div></div>',
+      '<div class="detail-item"><div class="detail-label">开通时间</div><div class="detail-value">' + S.esc(org.createdAt) + '</div></div>',
+      '<div class="detail-item"><div class="detail-label">同信用代码其他机构身份</div><div class="detail-value">' + sibHtml + '</div></div>'
+    ];
+
+    if (org.type === 'developer') {
+      var rule = S.getDeveloperEffectiveRule(state, org.id);
+      var sourceTag = rule.source === 'custom'
+        ? '<span class="badge badge-success" style="margin-left:6px;">单独配置</span>'
+        : '<span class="badge badge-info" style="margin-left:6px;">平台默认</span>';
+      var pendingNote = rule.pendingAction === 'revert'
+        ? ' · 次月起恢复默认'
+        : (rule.pendingDevRatio !== null && rule.pendingDevRatio !== undefined ? ' · 次月生效 ' + S.formatRatio(rule.pendingDevRatio) + '% / ' + S.formatRatio(100 - rule.pendingDevRatio) + '%' : '');
+      items.push(
+        '<div class="detail-item span-2"><div class="detail-label">开发者分佣比例</div><div class="detail-value">开发者 ' +
+        S.formatRatio(rule.devRatio) + '% / 平台 ' + S.formatRatio(rule.platformRatio) + '%' + sourceTag +
+        '<span style="font-size:12px;color:#7b8aa6;font-weight:500;">' + pendingNote + '</span>' +
+        '<a class="inline-link" href="rules-commission-edit.html?dev=' + encodeURIComponent(org.id) + '">配置分佣 →</a></div></div>'
+      );
     }
-    closeMemberModal();
-    showResult(isRestore ? '成员账号已恢复' : '成员账号已停用', isRestore ? data.name + ' 已恢复本机构访问权限。' : data.name + ' 已停用本机构访问权限。');
-  });
-}
 
-document.addEventListener('keydown', function(event){
-  if(event.key === 'Escape') closeMemberModal();
-});
+    $('orgInfoGrid').innerHTML = items.join('');
+
+    $('ownerInfoGrid').innerHTML =
+      '<div class="detail-item"><div class="detail-label">认证姓名</div><div class="detail-value">' + S.esc(org.ownerName) + '</div></div>' +
+      '<div class="detail-item"><div class="detail-label">手机号 / 登录账号</div><div class="detail-value">' + S.esc(org.ownerPhone) + '</div></div>' +
+      '<div class="detail-item"><div class="detail-label">账号状态</div><div class="detail-value">' + (org.status === 'active' ? '<span class="badge badge-success">已激活</span>' : '<span class="badge badge-disabled">已停用</span>') + '</div></div>';
+  }
+
+  function renderMembers() {
+    var kw = ($('memberSearch').value || '').trim().toLowerCase();
+    $('memberCountPill').textContent = org.members.length;
+    var list = org.members.filter(function (m) {
+      if (!kw) return true;
+      return m.name.toLowerCase().includes(kw) || m.phone.includes(kw);
+    });
+    $('memberTbody').innerHTML = list.length ? list.map(function (m) {
+      var typeBadge = m.isOwner ? '<span class="badge badge-info">主账号</span>' : '<span class="badge badge-buyer">子账号</span>';
+      var roleHtml = m.isOwner ? '—' : '<div class="role-tags-sm">' + m.roles.map(function (r) { return '<span>' + S.esc(r) + '</span>'; }).join('') + '</div>';
+      var stBadge = m.status === 'pending'
+        ? '<span class="badge badge-warning">待首次登录</span>'
+        : m.status === 'disabled'
+          ? '<span class="badge badge-disabled">已停用</span>'
+          : '<span class="badge badge-success">已激活</span>';
+      var ops = ['<button class="btn btn-sm btn-outline" type="button" data-view-m="' + m.id + '">查看</button>'];
+      if (!m.isOwner) {
+        if (m.status === 'pending') {
+          ops.push('<button class="btn btn-sm btn-outline" type="button" data-resend-m="' + m.id + '">重发临时密码</button>');
+        }
+        ops.push('<button class="btn btn-sm btn-outline" type="button" data-toggle-m="' + m.id + '">' + (m.status === 'disabled' ? '恢复' : '停用') + '</button>');
+      }
+      return '<tr>' +
+        '<td><strong style="color:#15213c;">' + S.esc(m.name) + '</strong></td>' +
+        '<td>' + S.esc(m.phone) + '</td>' +
+        '<td>' + typeBadge + '</td>' +
+        '<td>' + roleHtml + '</td>' +
+        '<td>' + stBadge + '</td>' +
+        '<td>' + S.esc(m.joinedAt) + '</td>' +
+        '<td><div class="row-ops">' + ops.join('') + '</div></td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:#7b8aa6;">未找到匹配的成员账号</td></tr>';
+  }
+
+  $('toggleOrgBtn').addEventListener('click', function () {
+    var isDisable = org.status === 'active';
+    openDlg(
+      isDisable ? '停用机构' : '启用机构',
+      '<p style="margin:0;font-size:14px;color:#3d4c68;line-height:1.7;">确认' + (isDisable ? '停用' : '重新启用') + '「' + S.esc(org.name) + '」？</p>' +
+        (isDisable
+          ? '<div class="soft-warn">停用后该机构下所有成员无法进入本机构工作台；平台个人账号及在其他机构的身份不受影响。</div>'
+          : '<div class="soft-ok">启用后恢复该机构工作台访问权限。</div>'),
+      isDisable ? '确认停用' : '确认启用',
+      function () {
+        org.status = isDisable ? 'disabled' : 'active';
+        S.save(state);
+        renderOrgDetail();
+        showToast('机构状态已更新为「' + (org.status === 'active' ? '已启用' : '已停用') + '」');
+      }
+    );
+  });
+
+  $('memberTbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var mId = btn.dataset.viewM || btn.dataset.resendM || btn.dataset.toggleM;
+    var m = org.members.find(function (item) { return item.id === mId; });
+    if (!m) return;
+
+    if (btn.dataset.viewM) {
+      openDlg(
+        m.name + ' · 成员信息',
+        '<div class="detail-grid" style="grid-template-columns:1fr 1fr;">' +
+          '<div class="detail-item"><div class="detail-label">姓名</div><div class="detail-value">' + S.esc(m.name) + '</div></div>' +
+          '<div class="detail-item"><div class="detail-label">手机号</div><div class="detail-value">' + S.esc(m.phone) + '</div></div>' +
+          '<div class="detail-item"><div class="detail-label">账号类型</div><div class="detail-value">' + (m.isOwner ? '主账号' : '子账号') + '</div></div>' +
+          '<div class="detail-item"><div class="detail-label">加入时间</div><div class="detail-value">' + S.esc(m.joinedAt) + '</div></div>' +
+          '<div class="detail-item span-2"><div class="detail-label">机构岗位</div><div class="detail-value">' + (m.isOwner ? '机构主账号（全权限）' : S.esc(m.roles.join('、'))) + '</div></div>' +
+        '</div>',
+        '',
+        null
+      );
+    } else if (btn.dataset.resendM) {
+      openDlg(
+        '重发临时密码',
+        '<p style="margin:0;font-size:14px;color:#3d4c68;">确认向 <strong>' + S.esc(m.name) + '（' + S.esc(m.phone) + '）</strong> 重发一次性临时密码？</p><div class="soft-warn">重发后原有临时密码即刻失效。</div>',
+        '确认重发',
+        function () { showToast('已向 ' + m.name + ' 发送一次性临时密码短信'); }
+      );
+    } else if (btn.dataset.toggleM) {
+      var isRestore = m.status === 'disabled';
+      openDlg(
+        isRestore ? '恢复成员关系' : '停用成员关系',
+        '<p style="margin:0;font-size:14px;color:#3d4c68;">确认' + (isRestore ? '恢复' : '停用') + ' <strong>' + S.esc(m.name) + '</strong> 在本机构的成员访问权限？</p>' +
+          (isRestore
+            ? '<div class="soft-ok">恢复后将按原有岗位重新获得本机构访问权限。</div>'
+            : '<div class="soft-warn">停用后该成员无法进入本机构，平台个人账号及其他机构身份不受影响。</div>'),
+        isRestore ? '确认恢复' : '确认停用',
+        function () {
+          m.status = isRestore ? 'active' : 'disabled';
+          S.save(state);
+          renderMembers();
+          showToast(m.name + (isRestore ? ' 已恢复' : ' 已停用'));
+        }
+      );
+    }
+  });
+
+  $('memberSearch').addEventListener('input', renderMembers);
+  renderOrgDetail();
+  renderMembers();
+})();
 </script>
 </body>
 </html>

@@ -6,355 +6,963 @@
 <title>机构管理 - 平台管理端</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="platform-store.js"></script>
 <style>
-.page-header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:white;padding:var(--spacing-lg) var(--spacing-xl);border-radius:var(--radius-lg);margin-bottom:var(--spacing-lg);}
-.page-header h2{color:white;margin-bottom:var(--spacing-xs);}
-.page-header h2:last-child{margin-bottom:0;}
-.page-header p{opacity:.9;font-size:14px;}
-.tab-nav-lg{display:flex;gap:0;margin-bottom:var(--spacing-lg);border-bottom:2px solid var(--border-light);}
-.tab-nav-lg .tab-btn{font-size:15px;padding:var(--spacing-md) var(--spacing-xl);}
-.info-box{background:var(--klein-light);border:1px solid #bfdbfe;border-radius:var(--radius-md);padding:var(--spacing-md);font-size:13px;color:#1d4ed8;margin-bottom:var(--spacing-lg);}
-.toggle-on{display:inline-flex;align-items:center;gap:4px;background:#d1fae5;color:#059669;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:500;}
-.toggle-off{display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;color:#94a3b8;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:500;}
-.badge-yes{background:#d1fae5;color:#059669;}
-.badge-no{background:#f1f5f9;color:#94a3b8;}
-.badge-buyer{background:#dbeafe;color:#2563eb;}
-.badge-supplier{background:#d1fae5;color:#059669;}
-.badge-agency{background:#ede9fe;color:#7c3aed;}
-.badge-developer{background:#fef3c7;color:#d97706;}
-.badge-supervisor{background:#f0fdf4;color:#166534;}
-.badge-active{background:#d1fae5;color:#059669;}
-.badge-pending{background:#fef3c7;color:#d97706;}
-.badge-rejected{background:#fee2e2;color:#dc2626;}
-.badge-admin{background:#dbeafe;color:#2563eb;}
-.badge-operator{background:#ede9fe;color:#7c3aed;}
-.badge-readonly{background:#f1f5f9;color:#64748b;}
-.search-bar{display:flex;gap:var(--spacing-sm);margin-bottom:var(--spacing-md);}
-.search-bar input{flex:1;padding:var(--spacing-sm) var(--spacing-md);border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:14px;}
-.tab-panel{display:none;}
-.tab-panel.active{display:block;}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--spacing-md);margin-bottom:var(--spacing-lg);}
-.stat-card{background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:var(--spacing-lg);text-align:center;}
-.stat-value{font-size:24px;font-weight:700;}
-.stat-label{font-size:13px;color:var(--text-muted);margin-top:var(--spacing-xs);}
-.audit-tip{font-size:13px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-md);padding:var(--spacing-md);margin-bottom:var(--spacing-lg);}
-.badge-approved{background:#d1fae5;color:#059669;}
-@media(max-width:720px){.stats-grid{grid-template-columns:1fr;}}
+  [hidden] { display: none !important; }
+  /* 一级紧凑胶囊页签（对齐线上与紧凑标签规范） */
+  .module-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 8px 22px rgba(54, 83, 150, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .module-tab {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #516485;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .module-tab:hover {
+    background: rgba(238, 244, 255, 0.78);
+    color: var(--glass-blue-deep, #2456d4);
+  }
+  .module-tab[aria-selected="true"] {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: linear-gradient(145deg, #4f7dff, #356cf6);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(53, 108, 246, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  @media (forced-colors: active) {
+    .module-tab[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  .tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(53, 108, 246, 0.12);
+    color: #2456d4;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .module-tab[aria-selected="true"] .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+
+  /* 机构类型快筛概览条 */
+  .org-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-chip {
+    text-align: left;
+    padding: 15px 17px;
+    border: 1px solid var(--glass-line);
+    border-radius: 16px;
+    background: var(--glass-surface);
+    box-shadow: 8px 10px 22px rgba(84, 110, 168, 0.1), -6px -6px 16px rgba(255, 255, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .kpi-chip:hover {
+    transform: translateY(-2px);
+    border-color: rgba(78, 127, 255, 0.45);
+  }
+  .kpi-chip[aria-pressed="true"] {
+    background: var(--glass-surface-strong);
+    border-color: rgba(53, 108, 246, 0.55);
+    box-shadow: 0 10px 24px rgba(53, 108, 246, 0.16), inset 0 1px 0 #fff;
+  }
+  .kpi-chip-label {
+    font-size: 12px;
+    color: var(--glass-muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .kpi-chip-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #79b9f7;
+  }
+  .kpi-chip[aria-pressed="true"] .kpi-chip-label::before {
+    background: #356cf6;
+  }
+  .kpi-chip-val {
+    margin-top: 6px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #2456d4;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi-chip-val small {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7b8aa6;
+    margin-left: 3px;
+  }
+
+  /* 内容卡片与筛选区 */
+  .panel-card {
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .panel-head h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--glass-ink);
+  }
+  .head-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(148, 170, 214, 0.22);
+    border-radius: 14px;
+    background: rgba(247, 250, 255, 0.72);
+  }
+  .filter-row .kw-input {
+    width: auto !important;
+    flex: 1 1 240px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px !important;
+    font-size: 13px;
+  }
+  .filter-row .sel-input {
+    width: auto !important;
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 36px 0 14px !important;
+    border-radius: 10px !important;
+    font-size: 13px;
+    min-width: 136px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23516485' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 13px center !important;
+    background-size: 14px 14px !important;
+    cursor: pointer;
+  }
+  .filter-total {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: #7b8aa6;
+    white-space: nowrap;
+  }
+  .org-link {
+    font-weight: 700;
+    color: var(--glass-ink);
+    text-decoration: none;
+    line-height: 1.45;
+  }
+  .org-link:hover {
+    color: var(--glass-blue-deep);
+    text-decoration: underline;
+  }
+  .multi-type-tag {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(53, 108, 246, 0.1);
+    color: #2456d4;
+    font-size: 10.5px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .code-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: #7b8aa6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .comm-mini {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .comm-mini.def {
+    color: #516485;
+    background: rgba(148, 170, 214, 0.16);
+  }
+  .member-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #2456d4;
+    font-weight: 650;
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(53, 108, 246, 0.08);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .member-link:hover {
+    background: rgba(53, 108, 246, 0.16);
+  }
+  .badge-buyer { background: rgba(53, 108, 246, 0.12) !important; color: #2456d4 !important; }
+  .badge-supplier { background: rgba(16, 185, 129, 0.14) !important; color: #047857 !important; }
+  .badge-agency { background: rgba(124, 58, 237, 0.12) !important; color: #6d28d9 !important; }
+  .badge-developer { background: rgba(245, 158, 11, 0.16) !important; color: #b45309 !important; }
+  .badge-supervisor { background: rgba(14, 165, 233, 0.14) !important; color: #0369a1 !important; }
+  .badge-channel { background: rgba(100, 116, 139, 0.14) !important; color: #475569 !important; }
+  .badge-disabled { background: rgba(148, 163, 184, 0.18) !important; color: #475569 !important; }
+  .row-ops {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .row-ops .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  /* 子页签（账号管理内与注册审核内） */
+  .sub-seg {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 170, 214, 0.28);
+    background: rgba(246, 250, 255, 0.78);
+  }
+  .sub-seg button {
+    height: 31px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #516485;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sub-seg button[aria-pressed="true"] {
+    background: #fff;
+    border-color: rgba(53, 108, 246, 0.24);
+    color: #2456d4;
+    box-shadow: 0 2px 7px rgba(54, 83, 150, 0.1);
+  }
+  .audit-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .empty-cell {
+    text-align: center;
+    padding: 34px !important;
+    color: #7b8aa6;
+  }
+
+  /* 原生 dialog */
+  dialog.glass-dialog {
+    width: min(500px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 22px 52px rgba(35, 62, 120, 0.22);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    overflow: hidden;
+  }
+  dialog.glass-dialog[open] { display: flex; flex-direction: column; }
+  dialog.glass-dialog:modal { overscroll-behavior: contain; }
+  dialog.glass-dialog::backdrop {
+    background: rgba(18, 32, 62, 0.36);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dlg-header {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px 14px; border-bottom: 1px solid rgba(148, 170, 214, 0.2);
+  }
+  .dlg-header h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--glass-ink); }
+  .dlg-close { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #64748b; font-size: 20px; cursor: pointer; outline: none; }
+  .dlg-close:hover { background: rgba(148, 170, 214, 0.16); color: #15213c; }
+  .dlg-close:focus-visible { box-shadow: 0 0 0 2px rgba(53, 108, 246, 0.45); }
+  .dlg-body { flex: 1 1 auto; min-height: 0; padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg-footer { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid rgba(148, 170, 214, 0.2); }
+  .soft-warn { margin-top: 12px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.34); background: rgba(255, 248, 225, 0.92); color: #92400e; font-size: 12.5px; line-height: 1.65; }
+  .soft-ok { margin-top: 12px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(236, 253, 245, 0.9); color: #065f46; font-size: 12.5px; line-height: 1.65; }
+  .toast-bar {
+    position: fixed; top: 82px; right: 28px; z-index: 1200;
+    padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.94); color: #2456d4; font-size: 13px; font-weight: 650;
+    box-shadow: 0 14px 36px rgba(42, 74, 146, 0.18); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast-bar.show { opacity: 1; }
+  @media (max-width: 1180px) { .org-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .org-kpi-strip, .audit-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
+<style>
+  .bento-lite .filter-row select.sel-input {
+    width: auto !important;
+    min-width: 136px;
+    padding: 0 36px 0 14px !important;
+    border-radius: 10px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: rgba(255, 255, 255, 0.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23516485' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 13px center / 14px 14px !important;
+    cursor: pointer;
+  }
 </style>
 </head>
-<body>
+<body class="bento-lite">
 <header class="top-bar admin">
-<div class="top-bar-left">
-<a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
-<span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
-</div>
-<div class="top-bar-right">
-<div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
-</div>
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
+  </div>
 </header>
+
 <aside class="sidebar admin">
-<div class="sidebar-section">
-<a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
-<a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
-<a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
-<a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
-<a class="sidebar-link" href="channel-list.html"><span class="icon">📡</span><span>渠道管理</span></a>
-<a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
-<a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
-<a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
-<a class="sidebar-link" href="reconciliation-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/></svg></span><span>账户对账</span></a>
-
-<a class="sidebar-link active" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
-<a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
-</div>
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon">📡</span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/></svg></span><span>账户对账</span></a>
+    <a class="sidebar-link active" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
 </aside>
+
 <main class="main-content">
-<div class="page-header">
-<h2>机构管理</h2>
-</div>
-<div class="tab-nav-lg">
-<button class="tab-btn active" onclick="switchTab(this,'tab1')">机构类型</button>
-<button class="tab-btn" onclick="switchTab(this,'tab2')">注册审核 <span class="sidebar-badge">4</span></button>
-<button class="tab-btn" onclick="switchTab(this,'tab3')">账号管理</button>
-</div>
-<div id="tab1" class="tab-panel active">
-<div class="content-card">
-<div class="content-card-header">
-<h3 class="content-card-title">机构类型列表</h3>
-<a class="btn btn-primary" href="org-type-edit.html">+ 新增机构类型</a>
-</div>
-<div class="table-wrapper">
-<table class="table table-wide">
-<thead>
-<tr><th>类型名称</th><th>注册渠道</th><th>审核方式</th><th>注册账号数</th><th>操作</th></tr>
-</thead>
-<tbody>
-<tr>
-<td>采购单位</td>
-<td><span class="badge badge-yes">公开注册</span></td>
-<td><span class="badge badge-yes">需审核</span></td>
-<td>23个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-<tr>
-<td>供应商</td>
-<td><span class="badge badge-yes">公开注册</span></td>
-<td><span class="badge badge-yes">需审核</span></td>
-<td>11个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-<tr>
-<td>代理机构</td>
-<td><span class="badge badge-yes">公开注册</span></td>
-<td><span class="badge badge-yes">需审核</span></td>
-<td>5个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-<tr>
-<td>开发者</td>
-<td><span class="badge badge-yes">公开注册</span></td>
-<td><span class="badge badge-yes">需审核</span></td>
-<td>8个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-<tr>
-<td>个人用户</td>
-<td><span class="badge badge-yes">公开注册</span></td>
-<td><span class="badge badge-yes">需审核</span></td>
-<td>0个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-<tr>
-<td>采购监管</td>
-<td><span class="badge badge-no">后台新增</span></td>
-<td><span class="badge badge-no">—</span></td>
-<td>3个</td>
-<td><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html" style="margin-left:6px;">编辑</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div id="tab2" class="tab-panel">
-<div class="stats-grid">
-<div class="stat-card"><div class="stat-value" style="color:#d97706;">4</div><div class="stat-label">待审核</div></div>
-<div class="stat-card"><div class="stat-value" style="color:#059669;">6</div><div class="stat-label">今日通过</div></div>
-<div class="stat-card"><div class="stat-value" style="color:#dc2626;">1</div><div class="stat-label">今日驳回</div></div>
-<div class="stat-card"><div class="stat-value">48</div><div class="stat-label">本月注册总数</div></div>
-</div>
-<div class="audit-tip">
-💡 个人用户与企业/机构用户共用注册审核队列。个人用户仅提交实名资料，无需营业执照；审核通过后激活账号并发放免费体验权益。
-</div>
-<div class="tab-nav">
-<button class="tab-btn active" onclick="filterAuditTab(this,'all')">全部 (48)</button>
-<button class="tab-btn" onclick="filterAuditTab(this,'pending')">待审核 (4)</button>
-<button class="tab-btn" onclick="filterAuditTab(this,'approved')">已通过 (40)</button>
-<button class="tab-btn" onclick="filterAuditTab(this,'rejected')">已驳回 (4)</button>
-</div>
-<div class="content-card">
-<div class="content-card-header">
-<h3 class="content-card-title">申请列表</h3>
-</div>
-<div class="table-wrapper">
-<table class="table table-wide">
-<thead>
-<tr>
-<th>申请时间</th><th>组织名称</th><th>统一社会信用代码</th><th>机构类型</th><th>经办人</th><th>手机号</th><th>申请状态</th><th>操作</th>
-</tr>
-</thead>
-<tbody id="auditTableBody">
-<tr data-audit-status="pending">
-<td>2026-08-11 11:30</td><td>个人实名申请</td><td>—</td>
-<td><span class="badge" style="background:#DBEAFE;color:#2563EB;">个人用户</span></td><td>张三</td><td>138****8888</td>
-<td><span class="badge badge-pending">待审核</span></td>
-<td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=personal-1">审核</a></td>
-</tr>
-<tr data-audit-status="pending">
-<td>2026-08-07 09:12</td><td>广州采购科技集团</td><td>91440101MA1234XX00</td>
-<td><span class="badge badge-buyer">采购单位</span></td><td>李明</td><td>138****1234</td>
-<td><span class="badge badge-pending">待审核</span></td>
-<td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=1">审核</a></td>
-</tr>
-<tr data-audit-status="pending">
-<td>2026-08-07 08:45</td><td>深圳智算供应有限公司</td><td>91440300MA5678XX00</td>
-<td><span class="badge badge-supplier">供应商</span></td><td>王芳</td><td>139****5678</td>
-<td><span class="badge badge-pending">待审核</span></td>
-<td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=2">审核</a></td>
-</tr>
-<tr data-audit-status="pending">
-<td>2026-08-07 07:30</td><td>广州中介代理机构</td><td>91440101MA9012XX00</td>
-<td><span class="badge badge-agency">代理机构</span></td><td>张伟</td><td>137****9012</td>
-<td><span class="badge badge-pending">待审核</span></td>
-<td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=3">审核</a></td>
-</tr>
-<tr data-audit-status="approved">
-<td>2026-08-06 16:20</td><td>彩翼科技有限公司</td><td>91440101MA3456XX00</td>
-<td><span class="badge badge-developer">开发者</span></td><td>陈晓</td><td>136****3456</td>
-<td><span class="badge badge-approved">已通过</span></td>
-<td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td>
-</tr>
-<tr data-audit-status="approved">
-<td>2026-08-06 14:10</td><td>省采购中心</td><td>91440000MA7890XX00</td>
-<td><span class="badge badge-buyer">采购单位</span></td><td>刘洋</td><td>135****7890</td>
-<td><span class="badge badge-approved">已通过</span></td>
-<td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td>
-</tr>
-<tr data-audit-status="rejected">
-<td>2026-08-05 11:00</td><td>广州测试供应公司</td><td>91440101MA1122XX00</td>
-<td><span class="badge badge-supplier">供应商</span></td><td>赵雪</td><td>134****1122</td>
-<td><span class="badge badge-rejected">已驳回</span></td>
-<td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div id="tab3" class="tab-panel">
-<div class="tab-nav">
-<button class="tab-btn active" onclick="filterAccountType(this,'org')">机构与成员账号</button>
-<button class="tab-btn" onclick="filterAccountType(this,'personal')">个人账号</button>
-</div>
-<div class="content-card" id="orgAccountCard">
-<div class="content-card-header">
-<h3 class="content-card-title">机构与成员账号</h3>
-<a class="btn btn-primary" href="org-create.html">+ 新增机构</a>
-</div>
-<div class="table-wrapper">
-<table class="table table-wide">
-<thead>
-<tr><th>机构名称</th><th>统一社会信用代码</th><th>机构类型</th><th>主账号</th><th>成员数量</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
-</thead>
-<tbody id="orgAccountTable">
-<tr>
-<td>广州采购科技集团</td><td>91440101MA1234XX00</td>
-<td><span class="badge badge-buyer">采购单位</span></td>
-<td>张敏<br><span class="tip-text">138****1234</span></td>
-<td>4 名成员</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>2026-07-10</td>
-<td><a class="btn btn-sm btn-outline" href="org-view.html">查看</a></td>
-</tr>
-<tr>
-<td>彩翼科技有限公司</td><td>91440101MA3456XX00</td>
-<td><span class="badge badge-developer">开发者</span></td>
-<td>陈晓<br><span class="tip-text">136****3456</span></td>
-<td>3 名成员</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>2026-07-05</td>
-<td><a class="btn btn-sm btn-outline" href="org-view.html">查看</a></td>
-</tr>
-<tr>
-<td>省采购中心</td><td>91440000MA7890XX00</td>
-<td><span class="badge badge-buyer">采购单位</span></td>
-<td>刘洋<br><span class="tip-text">135****7890</span></td>
-<td>2 名成员</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>2026-06-20</td>
-<td><a class="btn btn-sm btn-outline" href="org-view.html">查看</a></td>
-</tr>
-<tr>
-<td>广州测试供应公司</td><td>91440101MA1122XX00</td>
-<td><span class="badge badge-supplier">供应商</span></td>
-<td>赵雪<br><span class="tip-text">134****1122</span></td>
-<td>1 名成员</td>
-<td><span class="badge badge-rejected">已驳回</span></td>
-<td>2026-08-05</td>
-<td><a class="btn btn-sm btn-outline" href="org-view.html">查看</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="content-card" id="personalAccountCard" style="display:none;">
-<div class="content-card-header">
-<h3 class="content-card-title">个人账号列表</h3>
-<a class="btn btn-primary" href="personal-account-create.html">+ 创建个人账号</a>
-</div>
-<div class="table-wrapper">
-<table class="table table-wide">
-<thead>
-<tr><th>姓名</th><th>身份证号</th><th>手机号</th><th>关联机构身份</th><th>账号状态</th><th>账号来源</th><th>注册时间</th><th>操作</th></tr>
-</thead>
-<tbody id="personalAccountTable">
-<tr>
-<td>张三</td>
-<td>3301****1990****12</td>
-<td>138****5678</td>
-<td>广州采购科技集团 · 主账号</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>公开注册</td>
-<td>2026-08-08</td>
-<td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=1">查看</a></td>
-</tr>
-<tr>
-<td>李四</td>
-<td>4401****1988****25</td>
-<td>139****8765</td>
-<td>—</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>公开注册</td>
-<td>2026-08-07</td>
-<td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=2">查看</a></td>
-</tr>
-<tr>
-<td>王五</td>
-<td>3101****1992****08</td>
-<td>137****4321</td>
-<td>彩翼科技有限公司 · 子账号</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td>公开注册</td>
-<td>2026-08-05</td>
-<td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=3">查看</a></td>
-</tr>
-<tr>
-<td>赵敏</td>
-<td>4401****1995****36</td>
-<td>136****2088</td>
-<td>—</td>
-<td><span class="badge badge-active">已激活</span></td>
-<td><span class="badge" style="background:#DBEAFE;color:#2563EB;">平台创建</span></td>
-<td>2026-08-11</td>
-<td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=4">查看</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
+  <div class="page-header">
+    <h2>机构管理</h2>
+  </div>
 
+  <!-- 一级页签：机构列表 / 注册审核 / 账号管理 / 机构类型 -->
+  <div class="module-bar" role="tablist" aria-label="机构管理模块">
+    <button class="module-tab" id="tabBtn-list" role="tab" type="button" aria-selected="true" data-tab="list">机构列表 <span class="tab-count" id="tabOrgCount">0</span></button>
+    <button class="module-tab" id="tabBtn-audit" role="tab" type="button" aria-selected="false" data-tab="audit">注册审核 <span class="tab-count">4</span></button>
+    <button class="module-tab" id="tabBtn-account" role="tab" type="button" aria-selected="false" data-tab="account">账号管理</button>
+    <button class="module-tab" id="tabBtn-type" role="tab" type="button" aria-selected="false" data-tab="type">机构类型</button>
+  </div>
+
+  <!-- Tab 1：机构列表（新增主视图） -->
+  <div id="panel-list" role="tabpanel" aria-labelledby="tabBtn-list">
+    <div class="org-kpi-strip" id="orgKpiStrip" aria-label="按机构类型快速筛选"></div>
+
+    <section class="content-card panel-card">
+      <div class="panel-head">
+        <h3>平台机构列表</h3>
+        <div class="head-btns">
+          <button class="btn btn-outline" type="button" id="exportOrgBtn">导出机构列表</button>
+          <a class="btn btn-primary" href="org-create.html">+ 新增机构</a>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <input class="input kw-input" id="orgKw" type="search" placeholder="搜索机构名称、统一社会信用代码、主账号姓名或手机号" aria-label="搜索机构"/>
+        <select class="input sel-input" id="orgTypeSel" aria-label="机构类型">
+          <option value="all">全部机构类型</option>
+          <option value="buyer">采购单位</option>
+          <option value="supplier">供应商</option>
+          <option value="agency">代理机构</option>
+          <option value="developer">开发者</option>
+          <option value="supervisor">采购监管</option>
+          <option value="channel">渠道机构</option>
+        </select>
+        <select class="input sel-input" id="orgStatusSel" aria-label="机构状态">
+          <option value="all">全部状态</option>
+          <option value="active">已启用</option>
+          <option value="disabled">已停用</option>
+        </select>
+        <select class="input sel-input" id="orgSourceSel" aria-label="入驻来源">
+          <option value="all">全部来源</option>
+          <option value="公开注册">公开注册</option>
+          <option value="运营代录">运营代录</option>
+          <option value="身份申请">身份申请</option>
+        </select>
+        <button class="btn btn-sm btn-outline" type="button" id="orgResetBtn">重置</button>
+        <span class="filter-total" id="orgFilterTotal">共 0 家机构</span>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="平台机构列表">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>机构信息</th>
+              <th>机构类型</th>
+              <th>主账号</th>
+              <th>成员数</th>
+              <th>入驻来源</th>
+              <th>状态</th>
+              <th>开通时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="orgListTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="records-footer">
+        <span id="orgPagerInfo">共 0 条记录</span>
+        <div class="pager" id="orgPager"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab 2：注册审核 -->
+  <div id="panel-audit" role="tabpanel" aria-labelledby="tabBtn-audit" hidden>
+    <div class="audit-stats">
+      <div class="stat-card"><div class="stat-label">待审核</div><div class="stat-value" style="color:#d97706 !important;-webkit-text-fill-color:#d97706;">4</div></div>
+      <div class="stat-card"><div class="stat-label">今日通过</div><div class="stat-value" style="color:#059669 !important;">6</div></div>
+      <div class="stat-card"><div class="stat-label">今日驳回</div><div class="stat-value" style="color:#dc2626 !important;">1</div></div>
+      <div class="stat-card"><div class="stat-label">本月注册总数</div><div class="stat-value">48</div></div>
+    </div>
+
+    <section class="content-card panel-card">
+      <div class="panel-head">
+        <h3>注册申请列表</h3>
+        <div class="sub-seg" style="margin-bottom:0;" role="group" aria-label="审核状态筛选">
+          <button type="button" data-audit-filter="all" aria-pressed="true">全部 (7)</button>
+          <button type="button" data-audit-filter="pending" aria-pressed="false">待审核 (4)</button>
+          <button type="button" data-audit-filter="approved" aria-pressed="false">已通过 (2)</button>
+          <button type="button" data-audit-filter="rejected" aria-pressed="false">已驳回 (1)</button>
+        </div>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="注册申请列表">
+        <table class="table">
+          <thead>
+            <tr><th>申请时间</th><th>组织名称</th><th>统一社会信用代码</th><th>机构类型</th><th>经办人</th><th>手机号</th><th>申请状态</th><th>操作</th></tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr data-audit-status="pending"><td>2026-11-28 11:30</td><td>个人实名申请</td><td>—</td><td><span class="badge badge-info">个人用户</span></td><td>张三</td><td>138****8888</td><td><span class="badge badge-warning">待审核</span></td><td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=personal-1">审核</a></td></tr>
+            <tr data-audit-status="pending"><td>2026-11-27 09:12</td><td>广州智采装备有限公司</td><td>91440101MA7788XX00</td><td><span class="badge badge-buyer">采购单位</span></td><td>李明</td><td>138****1234</td><td><span class="badge badge-warning">待审核</span></td><td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=1">审核</a></td></tr>
+            <tr data-audit-status="pending"><td>2026-11-27 08:45</td><td>佛山云算信息科技有限公司</td><td>91440600MA5678XX00</td><td><span class="badge badge-developer">开发者</span></td><td>王芳</td><td>139****5678</td><td><span class="badge badge-warning">待审核</span></td><td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=2">审核</a></td></tr>
+            <tr data-audit-status="pending"><td>2026-11-26 17:30</td><td>广州中恒招标代理有限公司</td><td>91440101MA9012XX00</td><td><span class="badge badge-agency">代理机构</span></td><td>张伟</td><td>137****9012</td><td><span class="badge badge-warning">待审核</span></td><td><a class="btn btn-sm btn-primary" href="register-audit-detail.html?id=3">审核</a></td></tr>
+            <tr data-audit-status="approved"><td>2026-11-26 15:38</td><td>中启智采（广州）数字科技有限公司</td><td>914401065983167461</td><td><span class="badge badge-developer">开发者</span></td><td>蔡少鹏</td><td>137****6700</td><td><span class="badge badge-success">已通过</span></td><td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td></tr>
+            <tr data-audit-status="approved"><td>2026-11-23 15:31</td><td>广东谨华工程管理有限公司</td><td>91441402MACLJX1C6F</td><td><span class="badge badge-agency">代理机构</span></td><td>陈钢林</td><td>158****9996</td><td><span class="badge badge-success">已通过</span></td><td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td></tr>
+            <tr data-audit-status="rejected"><td>2026-11-20 11:00</td><td>广州测试供应公司</td><td>91440101MA1122XX00</td><td><span class="badge badge-supplier">供应商</span></td><td>赵雪</td><td>134****1122</td><td><span class="badge badge-danger">已驳回</span></td><td><a class="btn btn-sm btn-outline" href="register-audit-detail.html?view=1">查看</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab 3：账号管理（优化所属机构前置展示，职责聚焦账号级运维） -->
+  <div id="panel-account" role="tabpanel" aria-labelledby="tabBtn-account" hidden>
+    <section class="content-card panel-card">
+      <div class="panel-head">
+        <div class="sub-seg" style="margin-bottom:0;" role="group" aria-label="账号类型">
+          <button type="button" data-acc-sub="org" aria-pressed="true">机构账号</button>
+          <button type="button" data-acc-sub="personal" aria-pressed="false">个人账号</button>
+        </div>
+        <div class="head-btns">
+          <a class="btn btn-primary" id="createAccBtn" href="org-create.html">+ 创建机构账号</a>
+        </div>
+      </div>
+
+      <!-- 机构账号列表 -->
+      <div id="orgAccountPane">
+        <div class="filter-row">
+          <input class="input kw-input" id="accOrgKw" type="search" placeholder="搜索认证姓名、手机号或所属机构名称" aria-label="搜索机构账号"/>
+          <select class="input sel-input" id="accOrgStatus" aria-label="账号状态">
+            <option value="all">全部状态</option>
+            <option value="active">已激活</option>
+            <option value="disabled">已停用</option>
+          </select>
+          <span class="filter-total" id="accOrgCount">共 0 条账号</span>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="机构账号列表">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>账号信息</th>
+                <th>所属机构与类型</th>
+                <th>成员数量</th>
+                <th>账号来源</th>
+                <th>账号状态</th>
+                <th>开通时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="accOrgTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 个人账号列表 -->
+      <div id="personalAccountPane" hidden>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="个人账号列表">
+          <table class="table">
+            <thead>
+              <tr><th>姓名</th><th>身份证号</th><th>手机号</th><th>关联机构身份</th><th>账号状态</th><th>账号来源</th><th>开通时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>杨利江</strong></td><td style="font-family:monospace;">4401**********2038</td><td>137****3298</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 20:05</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=1">查看</a></td></tr>
+              <tr><td><strong>蔡少鹏</strong></td><td style="font-family:monospace;">4451**********7011</td><td>137****6700</td><td>中启智采（广州）数字科技有限公司 · 主账号</td><td><span class="badge badge-success">已激活</span></td><td>身份申请</td><td>2026-11-26 16:29</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=2">查看</a></td></tr>
+              <tr><td><strong>林晓群</strong></td><td style="font-family:monospace;">4415**********115X</td><td>138****1890</td><td>广州采购科技集团 · 子账号</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 16:02</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=3">查看</a></td></tr>
+              <tr><td><strong>赵敏</strong></td><td style="font-family:monospace;">4401**********3612</td><td>136****2088</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td><span class="badge badge-info">运营代录</span></td><td>2026-11-24 10:12</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=4">查看</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab 4：机构类型 -->
+  <div id="panel-type" role="tabpanel" aria-labelledby="tabBtn-type" hidden>
+    <section class="content-card panel-card">
+      <div class="panel-head">
+        <h3>机构类型列表</h3>
+        <a class="btn btn-primary" href="org-type-edit.html">+ 新增机构类型</a>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="机构类型列表">
+        <table class="table">
+          <thead>
+            <tr><th>类型名称</th><th>注册渠道</th><th>审核方式</th><th>平台机构 / 账号数</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="orgTypeTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </main>
+
+<!-- 二次确认弹窗：停用 / 启用机构 -->
+<dialog class="glass-dialog" id="orgToggleDialog" closedby="any" aria-labelledby="orgToggleTitle">
+  <div class="dlg-header">
+    <h1 id="orgToggleTitle">确认操作</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="orgToggleDialog">×</button>
+  </div>
+  <div class="dlg-body">
+    <p id="orgToggleDesc" style="margin:0;font-size:14px;line-height:1.75;color:#3d4c68;"></p>
+    <div id="orgToggleNote"></div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn btn-outline" type="button" data-close-dialog="orgToggleDialog" autofocus>取消</button>
+    <button class="btn btn-primary" type="button" id="orgToggleOkBtn">确认</button>
+  </div>
+</dialog>
+
+<div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
 <script>
-function switchTab(btn,tabId){
-  document.querySelectorAll('.tab-nav-lg .tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
-}
+(function () {
+  var S = window.PlatformStore;
+  var state = S.load();
+  var pageSize = 8;
+  var currentPage = 1;
+  var toggleTargetOrgId = null;
 
-function filterAuditTab(btn,status){
-  document.querySelectorAll('#tab2 .tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('#auditTableBody tr').forEach(row=>{
-    row.style.display = status === 'all' || row.dataset.auditStatus === status ? '' : 'none';
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var el = $('toastBar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2500);
+  }
+
+  function closeDialog(id) {
+    var dlg = $(id);
+    if (dlg && dlg.open) { dlg.close(); dlg.returnValue = ''; }
+  }
+
+  document.querySelectorAll('[data-close-dialog]').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeDialog(btn.dataset.closeDialog); });
   });
-}
+  document.querySelectorAll('dialog.glass-dialog').forEach(function (dlg) {
+    dlg.addEventListener('close', function () { dlg.returnValue = ''; });
+  });
+  S.installDialogLightDismissFallback();
 
-function filterAccountType(btn,type){
-  document.querySelectorAll('#tab3 .tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('orgAccountCard').style.display = type === 'org' ? 'block' : 'none';
-  document.getElementById('personalAccountCard').style.display = type === 'personal' ? 'block' : 'none';
-}
+  // 一级 Tab 切换
+  var tabs = Array.from(document.querySelectorAll('[role="tab"][data-tab]'));
+  function activateTab(tabKey) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === tabKey;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      var panel = $('panel-' + t.dataset.tab);
+      if (panel) panel.hidden = !on;
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activateTab(t.dataset.tab); });
+  });
 
-const initialTab = new URLSearchParams(window.location.search).get('tab');
-if(initialTab === 'audit'){
-  switchTab(document.querySelector('.tab-nav-lg .tab-btn:nth-child(2)'), 'tab2');
-}
-if(initialTab === 'account'){
-  switchTab(document.querySelector('.tab-nav-lg .tab-btn:nth-child(3)'), 'tab3');
-}
+  // 统计同一信用代码出现的次数（标识多类型机构）
+  function buildCreditCountMap() {
+    var map = {};
+    state.orgs.forEach(function (o) {
+      map[o.creditCode] = (map[o.creditCode] || 0) + 1;
+    });
+    return map;
+  }
+
+  function getFilteredOrgs() {
+    var kw = ($('orgKw').value || '').trim().toLowerCase();
+    var typeVal = $('orgTypeSel').value;
+    var statusVal = $('orgStatusSel').value;
+    var sourceVal = $('orgSourceSel').value;
+    return state.orgs.filter(function (o) {
+      if (typeVal !== 'all' && o.type !== typeVal) return false;
+      if (statusVal !== 'all' && o.status !== statusVal) return false;
+      if (sourceVal !== 'all' && o.source !== sourceVal) return false;
+      if (kw) {
+        var hit = o.name.toLowerCase().includes(kw) ||
+          o.creditCode.toLowerCase().includes(kw) ||
+          o.ownerName.toLowerCase().includes(kw) ||
+          o.ownerPhone.includes(kw);
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderKpiStrip() {
+    var counts = { all: state.orgs.length, buyer: 0, supplier: 0, agency: 0, developer: 0, supervisor: 0 };
+    state.orgs.forEach(function (o) {
+      if (counts[o.type] !== undefined) counts[o.type]++;
+    });
+    $('tabOrgCount').textContent = counts.all;
+    var curType = $('orgTypeSel').value;
+    var items = [
+      { key: 'all', label: '全部机构', val: counts.all },
+      { key: 'buyer', label: '采购单位', val: counts.buyer },
+      { key: 'supplier', label: '供应商', val: counts.supplier },
+      { key: 'agency', label: '代理机构', val: counts.agency },
+      { key: 'developer', label: '开发者', val: counts.developer },
+      { key: 'supervisor', label: '采购监管', val: counts.supervisor }
+    ];
+    $('orgKpiStrip').innerHTML = items.map(function (it) {
+      var pressed = curType === it.key ? 'true' : 'false';
+      return '<button class="kpi-chip" type="button" data-kpi-type="' + it.key + '" aria-pressed="' + pressed + '">' +
+        '<div class="kpi-chip-label">' + it.label + '</div>' +
+        '<div class="kpi-chip-val">' + it.val + '<small>家</small></div>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderOrgList() {
+    renderKpiStrip();
+    var filtered = getFilteredOrgs();
+    var total = filtered.length;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    var start = (currentPage - 1) * pageSize;
+    var pageRows = filtered.slice(start, start + pageSize);
+    var creditMap = buildCreditCountMap();
+
+    $('orgFilterTotal').textContent = '共 ' + total + ' 家机构';
+    $('orgPagerInfo').textContent = '共 ' + total + ' 条记录，第 ' + currentPage + ' / ' + totalPages + ' 页';
+
+    var tbody = $('orgListTbody');
+    if (!pageRows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">未找到符合条件的机构</td></tr>';
+    } else {
+      tbody.innerHTML = pageRows.map(function (o) {
+        var meta = S.ORG_TYPE_META[o.type] || { label: o.type, cls: 'badge-info' };
+        var multiTag = creditMap[o.creditCode] > 1 ? '<span class="multi-type-tag" title="同一信用代码注册了多个机构类型">多类型</span>' : '';
+        var devExtra = '';
+        if (o.type === 'developer') {
+          var rule = S.getDeveloperEffectiveRule(state, o.id);
+          devExtra = '<div><span class="comm-mini ' + (rule.source === 'custom' ? '' : 'def') + '">分佣 ' +
+            S.formatRatio(rule.devRatio) + '% / ' + S.formatRatio(rule.platformRatio) + '%' +
+            (rule.source === 'custom' ? ' · 单独' : ' · 默认') + '</span></div>';
+        }
+        var statusBadge = o.status === 'active'
+          ? '<span class="badge badge-success">已启用</span>'
+          : '<span class="badge badge-disabled">已停用</span>';
+        var ops = [
+          '<a class="btn btn-sm btn-outline" href="org-view.html?id=' + encodeURIComponent(o.id) + '">查看</a>',
+          '<a class="btn btn-sm btn-outline" href="org-create.html?mode=edit&id=' + encodeURIComponent(o.id) + '">编辑</a>'
+        ];
+        if (o.type === 'developer') {
+          ops.push('<a class="btn btn-sm btn-outline" href="rules-commission-edit.html?dev=' + encodeURIComponent(o.id) + '">分佣配置</a>');
+        }
+        ops.push('<button class="btn btn-sm btn-outline" type="button" data-toggle-org="' + o.id + '">' + (o.status === 'active' ? '停用' : '启用') + '</button>');
+
+        return '<tr>' +
+          '<td><a class="org-link" href="org-view.html?id=' + encodeURIComponent(o.id) + '">' + S.esc(o.name) + '</a>' + multiTag + '<div class="code-sub">' + S.esc(o.creditCode) + '</div>' + devExtra + '</td>' +
+          '<td><span class="badge ' + meta.cls + '">' + meta.label + '</span></td>' +
+          '<td><strong style="color:#15213c;">' + S.esc(o.ownerName) + '</strong><div class="code-sub">' + S.esc(o.ownerPhone) + '</div></td>' +
+          '<td><a class="member-link" href="org-view.html?id=' + encodeURIComponent(o.id) + '#memberAccounts">' + o.members.length + ' 人</a></td>' +
+          '<td style="white-space:nowrap;">' + S.esc(o.source) + '</td>' +
+          '<td style="white-space:nowrap;">' + statusBadge + '</td>' +
+          '<td style="white-space:nowrap;">' + S.esc(o.createdAt) + '</td>' +
+          '<td><div class="row-ops">' + ops.join('') + '</div></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    // 分页按钮
+    var pagerHtml = '<button type="button" data-pg="' + (currentPage - 1) + '"' + (currentPage <= 1 ? ' disabled' : '') + ' aria-label="上一页">‹</button>';
+    for (var p = 1; p <= totalPages; p++) {
+      if (p === currentPage) {
+        pagerHtml += '<span class="page-current">' + p + '</span>';
+      } else {
+        pagerHtml += '<button type="button" data-pg="' + p + '">' + p + '</button>';
+      }
+    }
+    pagerHtml += '<button type="button" data-pg="' + (currentPage + 1) + '"' + (currentPage >= totalPages ? ' disabled' : '') + ' aria-label="下一页">›</button>';
+    $('orgPager').innerHTML = pagerHtml;
+  }
+
+  function renderAccountTab() {
+    var kw = ($('accOrgKw').value || '').trim().toLowerCase();
+    var st = $('accOrgStatus').value;
+    var list = state.orgs.filter(function (o) {
+      if (st !== 'all' && o.status !== st) return false;
+      if (kw && !(o.ownerName.toLowerCase().includes(kw) || o.ownerPhone.includes(kw) || o.name.toLowerCase().includes(kw))) return false;
+      return true;
+    });
+    $('accOrgCount').textContent = '共 ' + list.length + ' 条账号';
+    $('accOrgTbody').innerHTML = list.length ? list.map(function (o) {
+      var meta = S.ORG_TYPE_META[o.type] || { label: o.type, cls: 'badge-info' };
+      var stBadge = o.status === 'active'
+        ? '<span class="badge badge-success">已激活</span>'
+        : '<span class="badge badge-disabled">已停用</span>';
+      return '<tr>' +
+        '<td><strong style="color:#15213c;">' + S.esc(o.ownerName) + '</strong><div class="code-sub">' + S.esc(o.ownerPhone) + '</div></td>' +
+        '<td><div style="font-weight:650;color:#15213c;">' + S.esc(o.name) + '</div><span class="badge ' + meta.cls + '" style="margin-top:4px;">' + meta.label + '</span></td>' +
+        '<td>' + o.members.length + ' 名成员</td>' +
+        '<td>' + S.esc(o.source) + '</td>' +
+        '<td>' + stBadge + '</td>' +
+        '<td style="white-space:nowrap;">' + S.esc(o.createdAt) + '</td>' +
+        '<td><div class="row-ops">' +
+          '<a class="btn btn-sm btn-outline" href="org-view.html?id=' + encodeURIComponent(o.id) + '">查看</a>' +
+          '<button class="btn btn-sm btn-outline" type="button" data-reset-pwd="' + S.esc(o.ownerName) + '">重置密码</button>' +
+        '</div></td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="7" class="empty-cell">暂无匹配的机构账号</td></tr>';
+  }
+
+  function renderTypeTab() {
+    var counts = { buyer: 0, supplier: 0, agency: 0, developer: 0, supervisor: 0, channel: 0 };
+    state.orgs.forEach(function (o) { if (counts[o.type] !== undefined) counts[o.type]++; });
+    var defs = [
+      { name: '个人用户', openReg: true, count: '847 个账号', updated: '2026-09-10 11:20' },
+      { name: '采购单位', openReg: true, count: counts.buyer + ' 家机构', updated: '2026-09-10 11:20' },
+      { name: '供应商', openReg: true, count: counts.supplier + ' 家机构', updated: '2026-09-10 11:20' },
+      { name: '代理机构', openReg: true, count: counts.agency + ' 家机构', updated: '2026-09-10 11:20' },
+      { name: '开发者', openReg: true, count: counts.developer + ' 家机构', updated: '2026-09-10 11:20' },
+      { name: '采购监管', openReg: false, count: counts.supervisor + ' 家机构', updated: '2026-09-10 11:20' },
+      { name: '渠道机构', openReg: false, count: counts.channel + ' 家机构', updated: '2026-11-13 18:13' }
+    ];
+    $('orgTypeTbody').innerHTML = defs.map(function (d) {
+      var ch = (d.openReg ? '<span class="badge badge-success">公开注册</span> ' : '<span class="badge badge-disabled">公开关闭</span> ') +
+        '<span class="badge badge-info">运营代录</span>';
+      return '<tr>' +
+        '<td><strong style="color:#15213c;">' + d.name + '</strong></td>' +
+        '<td>' + ch + '</td>' +
+        '<td><span class="badge badge-success">公开申请需审核</span></td>' +
+        '<td>' + d.count + '</td>' +
+        '<td><span class="badge badge-success">启用</span></td>' +
+        '<td>' + d.updated + '</td>' +
+        '<td><div class="row-ops"><a class="btn btn-sm btn-outline" href="org-type-view.html">查看</a><a class="btn btn-sm btn-outline" href="org-type-edit.html">编辑</a></div></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // 事件绑定
+  $('orgKpiStrip').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-kpi-type]');
+    if (!btn) return;
+    $('orgTypeSel').value = btn.dataset.kpiType;
+    currentPage = 1;
+    renderOrgList();
+  });
+
+  ['orgKw', 'orgTypeSel', 'orgStatusSel', 'orgSourceSel'].forEach(function (id) {
+    $(id).addEventListener(id === 'orgKw' ? 'input' : 'change', function () {
+      currentPage = 1;
+      renderOrgList();
+    });
+  });
+
+  $('orgResetBtn').addEventListener('click', function () {
+    $('orgKw').value = '';
+    $('orgTypeSel').value = 'all';
+    $('orgStatusSel').value = 'all';
+    $('orgSourceSel').value = 'all';
+    currentPage = 1;
+    renderOrgList();
+  });
+
+  $('orgPager').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-pg]');
+    if (!btn || btn.disabled) return;
+    currentPage = Number(btn.dataset.pg);
+    renderOrgList();
+  });
+
+  // 停用 / 启用机构
+  $('orgListTbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-toggle-org]');
+    if (!btn) return;
+    var org = state.orgs.find(function (o) { return o.id === btn.dataset.toggleOrg; });
+    if (!org) return;
+    toggleTargetOrgId = org.id;
+    var isDisable = org.status === 'active';
+    $('orgToggleTitle').textContent = isDisable ? '停用机构' : '启用机构';
+    $('orgToggleDesc').textContent = (isDisable ? '确认停用「' : '确认重新启用「') + org.name + '」（' + (S.ORG_TYPE_META[org.type] ? S.ORG_TYPE_META[org.type].label : org.type) + '）？';
+    $('orgToggleNote').innerHTML = isDisable
+      ? '<div class="soft-warn">停用后，该机构下全部 ' + org.members.length + ' 名成员将无法进入本机构工作台；各成员的平台个人账号及在其他机构的身份不受影响，历史账务与结算数据保留可查。</div>'
+      : '<div class="soft-ok">重新启用后，该机构主账号与正常状态子账号将恢复本机构工作台访问权限（此前单独停用的子账号仍保持停用）。</div>';
+    $('orgToggleOkBtn').textContent = isDisable ? '确认停用' : '确认启用';
+    $('orgToggleDialog').showModal();
+  });
+
+  $('orgToggleOkBtn').addEventListener('click', function () {
+    var org = state.orgs.find(function (o) { return o.id === toggleTargetOrgId; });
+    if (org) {
+      org.status = org.status === 'active' ? 'disabled' : 'active';
+      S.save(state);
+      renderOrgList();
+      renderAccountTab();
+      showToast('「' + org.name + '」已' + (org.status === 'active' ? '启用' : '停用'));
+    }
+    closeDialog('orgToggleDialog');
+  });
+
+  // 导出机构列表 CSV
+  $('exportOrgBtn').addEventListener('click', function () {
+    var rows = [['机构名称', '统一社会信用代码', '机构类型', '主账号', '主账号手机号', '成员数量', '入驻来源', '状态', '开通时间']];
+    getFilteredOrgs().forEach(function (o) {
+      var meta = S.ORG_TYPE_META[o.type] || { label: o.type };
+      rows.push([o.name, o.creditCode, meta.label, o.ownerName, o.ownerPhone, o.members.length, o.source, o.status === 'active' ? '已启用' : '已停用', o.createdAt]);
+    });
+    var csv = '\uFEFF' + rows.map(function (r) {
+      return r.map(function (c) {
+        var s = String(c == null ? '' : c);
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '彩翼平台机构列表_' + S.TODAY + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    showToast('已导出 ' + (rows.length - 1) + ' 家机构清单（CSV）');
+  });
+
+  // 注册审核子筛选
+  document.querySelectorAll('[data-audit-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var st = btn.dataset.auditFilter;
+      document.querySelectorAll('[data-audit-filter]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      document.querySelectorAll('#auditTableBody tr').forEach(function (tr) {
+        tr.style.display = st === 'all' || tr.dataset.auditStatus === st ? '' : 'none';
+      });
+    });
+  });
+
+  // 账号管理子切换与搜索
+  document.querySelectorAll('[data-acc-sub]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var sub = btn.dataset.accSub;
+      document.querySelectorAll('[data-acc-sub]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      $('orgAccountPane').hidden = sub !== 'org';
+      $('personalAccountPane').hidden = sub !== 'personal';
+      $('createAccBtn').href = sub === 'org' ? 'org-create.html' : 'personal-account-create.html';
+      $('createAccBtn').textContent = sub === 'org' ? '+ 创建机构账号' : '+ 创建个人账号';
+    });
+  });
+  $('accOrgKw').addEventListener('input', renderAccountTab);
+  $('accOrgStatus').addEventListener('change', renderAccountTab);
+  $('accOrgTbody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-reset-pwd]');
+    if (btn) showToast('已向 ' + btn.dataset.resetPwd + ' 发送重置密码短信');
+  });
+
+  renderOrgList();
+  renderAccountTab();
+  renderTypeTab();
+
+  // 路由参数兼容：?tab=list|audit|account|type
+  var initialTab = new URLSearchParams(location.search).get('tab');
+  if (['list', 'audit', 'account', 'type'].indexOf(initialTab) > -1) {
+    activateTab(initialTab);
+  }
+})();
 </script>
 </body>
 </html>

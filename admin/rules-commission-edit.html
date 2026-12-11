@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
@@ -7,188 +6,1517 @@
 <title>分佣规则 - 平台管理端</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="platform-store.js"></script>
 <style>
-        .page-header {
-            background: linear-gradient(135deg, #2563EB, #1D4ED8);
-            color: white; padding: var(--spacing-lg) var(--spacing-xl);
-            border-radius: var(--radius-lg); margin-bottom: var(--spacing-lg);
-        }
-        .page-header h2 { color: white; margin-bottom: var(--spacing-xs); }
-        .page-header p { opacity: 0.9; font-size: 14px; }
-        .form-section {
-            background: var(--card-bg); border: 1px solid var(--border-light);
-            border-radius: var(--radius-lg); padding: var(--spacing-xl);
-            margin-bottom: var(--spacing-lg);
-        }
-        .form-section-title {
-            font-size: 16px; font-weight: 600; margin-bottom: var(--spacing-lg);
-            padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--border-light);
-        }
-        .form-hint { font-size: 12px; color: var(--text-muted); }
-        .default-rule { display: flex; align-items: center; gap: var(--spacing-xl); flex-wrap: wrap; }
-        .ratio-preview { display: flex; gap: var(--spacing-md); align-items: center; }
-        .ratio-bar {
-            width: 260px; height: 14px; border-radius: 7px; overflow: hidden;
-            display: flex; background: var(--bg-light);
-        }
-        .ratio-bar .dev { background: var(--success-color); height: 100%; }
-        .ratio-bar .plat { background: var(--admin-color); height: 100%; }
-        /* 弹窗 */
-        .modal-mask {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-            align-items: center; justify-content: center; z-index: 100;
-        }
-        .modal-mask.show { display: flex; }
-        .modal {
-            background: var(--card-bg); border-radius: var(--radius-lg);
-            width: 480px; max-width: 92vw; max-height: 85vh; overflow: auto;
-            padding: var(--spacing-xl); box-shadow: var(--shadow-lg);
-        }
-        .modal h3 { margin-bottom: var(--spacing-lg); }
-        .modal .form-item { margin-bottom: var(--spacing-lg); display: flex; flex-direction: column; gap: var(--spacing-xs); }
-        .modal .form-label { font-size: 14px; font-weight: 500; }
-        .modal-footer { display: flex; gap: var(--spacing-md); justify-content: flex-end; margin-top: var(--spacing-lg); }
-    </style>
+  [hidden] { display: none !important; }
+  .rule-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .ratio-block {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .ratio-label-sm {
+    font-size: 12px;
+    color: var(--glass-muted, #475672);
+    margin-bottom: 4px;
+  }
+  .ratio-figure {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--glass-ink, #15213c);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ratio-bar {
+    width: 240px;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(148, 170, 214, 0.2);
+    box-shadow: inset 0 1px 2px rgba(54, 83, 150, 0.12);
+  }
+  .ratio-bar .dev {
+    background: linear-gradient(90deg, #34d399, #10b981);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+  .ratio-bar .plat {
+    background: linear-gradient(90deg, #4f7dff, #356cf6);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+  .ratio-bar-sm {
+    width: 112px;
+    height: 6px;
+    margin-top: 6px;
+  }
+  .pending-strip {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 170, 214, 0.26);
+    background: rgba(246, 250, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #3d4c68;
+  }
+  .pending-strip.has-pending {
+    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(255, 250, 235, 0.9);
+    color: #92400e;
+  }
+  .pending-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pending-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(53, 108, 246, 0.1);
+    color: #2456d4;
+  }
+  .pending-strip.has-pending .pending-chip {
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+  }
+  .section-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 170, 214, 0.2);
+  }
+  .section-head-bar h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--glass-ink, #15213c);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(53, 108, 246, 0.12);
+    color: #2456d4;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .filter-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filter-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 170, 214, 0.28);
+    background: rgba(246, 250, 255, 0.72);
+  }
+  .filter-pill {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #516485;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-pill:hover {
+    color: #2456d4;
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .filter-pill[aria-pressed="true"] {
+    background: #fff;
+    border-color: rgba(53, 108, 246, 0.25);
+    color: #2456d4;
+    box-shadow: 0 2px 8px rgba(54, 83, 150, 0.1);
+  }
+  .search-input {
+    width: 260px;
+    max-width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .org-cell-name {
+    font-weight: 650;
+    color: var(--glass-ink, #15213c);
+    line-height: 1.45;
+  }
+  .org-cell-code {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #7b8aa6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .ratio-text-main {
+    font-weight: 700;
+    color: var(--glass-ink, #15213c);
+    font-variant-numeric: tabular-nums;
+  }
+  .ratio-text-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #7b8aa6;
+  }
+  .pending-text {
+    font-weight: 650;
+    color: #b45309;
+    font-variant-numeric: tabular-nums;
+  }
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .row-highlight {
+    background: rgba(53, 108, 246, 0.08) !important;
+  }
+  .badge-developer {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #b45309 !important;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: #7b8aa6;
+    font-size: 13px;
+  }
+  /* 规则说明折叠条（默认收起，次要规则不抢视觉重心） */
+  .rule-explain {
+    margin-top: 14px;
+    border: 1px solid rgba(148, 170, 214, 0.22);
+    border-radius: 12px;
+    background: rgba(248, 251, 255, 0.72);
+    overflow: hidden;
+  }
+  .rule-explain summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 15px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    color: var(--glass-muted, #475672);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .rule-explain summary::-webkit-details-marker { display: none; }
+  .rule-explain summary:hover {
+    background: rgba(53, 108, 246, 0.05);
+    color: var(--glass-blue-deep, #2456d4);
+  }
+  .rule-explain-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rule-explain-head strong {
+    color: var(--glass-ink, #15213c);
+    font-weight: 650;
+  }
+  .rule-explain-brief {
+    color: #7b8aa6;
+    font-size: 12.5px;
+  }
+  .rule-explain-chevron {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--glass-blue-deep, #2456d4);
+    white-space: nowrap;
+  }
+  .rule-explain-chevron svg {
+    transition: transform 0.2s ease;
+  }
+  .rule-explain-chevron .txt-close { display: none; }
+  .rule-explain[open] .rule-explain-chevron .txt-open { display: none; }
+  .rule-explain[open] .rule-explain-chevron .txt-close { display: inline; }
+  .rule-explain[open] .rule-explain-chevron svg {
+    transform: rotate(180deg);
+  }
+  .rule-explain-body {
+    padding: 0 16px 14px;
+    border-top: 1px solid rgba(148, 170, 214, 0.16);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .rule-explain-list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    color: #475672;
+    line-height: 1.65;
+  }
+  .rule-explain-list li {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .rule-explain-list b {
+    color: var(--glass-ink, #15213c);
+    font-weight: 650;
+  }
+  /* 原生 dialog 模态框样式与滚链隔离 */
+  dialog.glass-dialog {
+    width: min(540px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 22px 52px rgba(35, 62, 120, 0.22);
+    backdrop-filter: blur(22px) saturate(125%);
+    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    color: var(--glass-ink, #15213c);
+    overflow: hidden;
+  }
+  dialog.glass-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog.glass-dialog > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  dialog.glass-dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog.glass-dialog::backdrop {
+    background: rgba(18, 32, 62, 0.36);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dlg-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid rgba(148, 170, 214, 0.2);
+  }
+  .dlg-header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--glass-ink, #15213c);
+  }
+  .dlg-close {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #64748b;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    outline: none;
+  }
+  .dlg-close:hover {
+    background: rgba(148, 170, 214, 0.16);
+    color: #15213c;
+  }
+  .dlg-close:focus-visible {
+    box-shadow: 0 0 0 2px rgba(53, 108, 246, 0.45);
+  }
+  .dlg-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 18px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .dlg-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px 18px;
+    border-top: 1px solid rgba(148, 170, 214, 0.2);
+    background: rgba(255, 255, 255, 0.88);
+  }
+  dialog.glass-dialog select.input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px !important;
+    padding-left: 14px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23516485' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    background-size: 14px 14px !important;
+    cursor: pointer;
+  }
+  .dlg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dlg-field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--glass-muted, #475672);
+  }
+  .dlg-field .req {
+    color: #dc2626;
+    margin-left: 2px;
+  }
+  .dlg-hint {
+    font-size: 12px;
+    color: #7b8aa6;
+    line-height: 1.55;
+  }
+  .dlg-error {
+    display: none;
+    font-size: 12px;
+    color: #dc2626;
+    line-height: 1.5;
+  }
+  .dlg-field :is(:user-invalid, .user-invalid-fallback) {
+    border-color: #dc2626 !important;
+    background: rgba(254, 242, 242, 0.9) !important;
+  }
+  .dlg-field :is(:user-invalid, .user-invalid-fallback) ~ .dlg-error,
+  .dlg-error.show {
+    display: block;
+  }
+  .ratio-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ratio-preview-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 170, 214, 0.24);
+    background: rgba(246, 250, 255, 0.85);
+    display: grid;
+    gap: 8px;
+  }
+  .ratio-preview-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #15213c;
+  }
+  .soft-alert {
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .soft-alert.info {
+    background: rgba(53, 108, 246, 0.08);
+    border: 1px solid rgba(53, 108, 246, 0.22);
+    color: #1e40af;
+  }
+  .soft-alert.warn {
+    background: rgba(255, 248, 225, 0.92);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    color: #92400e;
+  }
+  .radio-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .radio-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #3d4c68;
+    cursor: pointer;
+  }
+  .toast-bar {
+    position: fixed;
+    top: 82px;
+    right: 28px;
+    z-index: 1200;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.94);
+    color: #2456d4;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: 0 14px 36px rgba(42, 74, 146, 0.18);
+    backdrop-filter: blur(18px);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast-bar.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ratio-bar .dev, .ratio-bar .plat, .toast-bar { transition: none; }
+  }
+</style>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
 </head>
-<body>
+<body class="bento-lite">
 <header class="top-bar admin">
-<div class="top-bar-left">
-<a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
-<span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
-</div>
-<div class="top-bar-right">
-<div class="top-bar-user">
-<div class="top-bar-avatar">管</div>
-<span>管理员</span>
-</div>
-</div>
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user">
+      <div class="top-bar-avatar">管</div>
+      <span>管理员</span>
+    </div>
+  </div>
 </header>
-<aside class="sidebar admin">
-<div class="sidebar-section">
-<a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
-<a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
-<a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
-<a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
-<a class="sidebar-link" href="channel-list.html"><span class="icon"></span><span>渠道管理</span></a>
-<a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
-<a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
 
-<a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a><a class="sidebar-link" href="reconciliation-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/></svg></span><span>账户对账</span></a>
-<a class="sidebar-link" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
-<a class="sidebar-link active" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
-<!-- 数据统计菜单暂隐藏 <a class="sidebar-link" href="statistics.html"><span class="icon">📉</span><span>数据统计</span></a> -->
-</div>
+<aside class="sidebar admin">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon"></span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/></svg></span><span>账户对账</span></a>
+    <a class="sidebar-link" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link active" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
 </aside>
+
 <main class="main-content">
-<div class="page-header">
-<a class="back-link" href="rules-list.html" style="color: white; margin-bottom: var(--spacing-sm);">← 返回列表</a>
-<h2>分佣规则（全平台统一）</h2>
-<p>全平台统一分佣比例，对所有开发者和智能体一致；分佣金额 = 分佣基数 × 分佣比例 − 算力成本（先按 80/20 分成、再扣全额算力成本）；调整于次月1日生效</p>
-</div>
-<!-- 当前分佣比例 -->
-<div class="form-section">
-<h3 class="form-section-title">当前分佣比例</h3>
-<div class="default-rule">
-<div class="ratio-preview">
-<span style="font-size: 24px; font-weight: 700;">开发者 80% / 平台 20%</span>
-<div class="ratio-bar"><div class="dev" style="width: 80%;"></div><div class="plat" style="width: 20%;"></div></div>
-</div>
-<button class="btn btn-primary" onclick="openModal('editModal')">调整比例</button>
-</div>
-<span class="form-hint" style="display: block; margin-top: var(--spacing-md);">全平台统一分佣比例，新上架智能体自动适用；分佣金额 = 分佣基数 × 分佣比例 − 算力成本；用户消耗彩豆先按 开发者 80% / 平台 20% 分成，再从开发者分成中扣除全额算力成本（单价见算力计费规则），即开发者最终收入 =用户消耗彩豆 × 80% − 算力成本彩豆；调整后次月1日生效，保证月度结算单比例唯一。</span>
-</div>
-<!-- 修改记录 -->
-<div class="form-section">
-<h3 class="form-section-title">修改记录</h3>
-<div class="table-wrapper">
-<table class="table">
-<thead>
-<tr>
-<th>操作时间</th>
-<th>操作人</th>
-<th>变更内容</th>
-<th>生效时间</th>
-<th>备注</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2026-07-21 15:00</td>
-<td>管理员</td>
-<td>分佣公式改为 分佣金额 = 分佣基数 × 分佣比例 − 算力成本（算力成本全额、分成后扣除）</td>
-<td>2026-08-01</td>
-<td>算力成本由开发者全额承担、先分成后扣</td>
-</tr>
-<tr>
-<td>2026-07-21 10:00</td>
-<td>管理员</td>
-<td>分成基数调整为净额口径：（用户消耗彩豆 − 算力成本彩豆）× 开发者80%/平台20%</td>
-<td>2026-08-01</td>
-<td>配合开发者自主定价，先扣算力成本再分成</td>
-</tr>
-<tr>
-<td>2026-07-20 10:00</td>
-<td>管理员</td>
-<td>开发者 80% / 平台 20%（算力成本改由结算时单独扣除）</td>
-<td>2026-08-01</td>
-<td>分佣回归 80/20，算力成本单列结算</td>
-</tr>
-<tr>
-<td>2026-05-01 09:00</td>
-<td>管理员</td>
-<td>开发者 30% / 平台 70%（算力计费口径）</td>
-<td>2026-05-01</td>
-<td>平台统一分佣比例配置</td>
-</tr>
-<tr>
-<td>2026-01-01 00:00</td>
-<td>系统</td>
-<td>初始设置 开发者 80% / 平台 20%</td>
-<td>2026-01-01</td>
-<td>系统初始配置</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
+  <div class="page-header">
+    <a class="back-link" href="rules-list.html">← 返回规则设置</a>
+    <h2>分佣规则</h2>
+    <p>支持平台默认比例与按开发者单独配置，按月度结算单唯一执行</p>
+  </div>
+
+  <!-- 模块一：平台默认分佣比例 -->
+  <section class="form-section" aria-labelledby="defaultSectionTitle">
+    <h3 class="form-section-title" id="defaultSectionTitle">平台默认分佣比例</h3>
+    <div class="rule-summary-row">
+      <div class="ratio-block">
+        <div>
+          <div class="ratio-label-sm">当前生效配置 · 适用于未单独配置的 <strong id="defaultCoveredCount">0</strong> 家开发者</div>
+          <div class="ratio-figure" id="defaultRatioText">开发者 70% / 平台 30%</div>
+        </div>
+        <div class="ratio-bar" aria-hidden="true">
+          <div class="dev" id="defaultDevBar" style="width: 70%;"></div>
+          <div class="plat" id="defaultPlatBar" style="width: 30%;"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="button" id="openDefaultModalBtn">调整默认比例</button>
+    </div>
+
+    <div class="pending-strip" id="defaultPendingStrip">
+      <div class="pending-strip-left">
+        <span class="pending-chip" id="defaultPendingChip">下月生效配置</span>
+        <span id="defaultPendingDesc">当前没有待生效配置，调整后将于次月 1 日（2026-12-01）生效</span>
+      </div>
+      <div id="defaultPendingActions" hidden>
+        <button class="btn btn-sm btn-outline" type="button" id="cancelDefaultPendingBtn">撤销待生效</button>
+      </div>
+    </div>
+
+    <details class="rule-explain">
+      <summary>
+        <span class="rule-explain-head">
+          <strong>分佣口径与生效说明</strong>
+          <span class="rule-explain-brief">按实付本金分成 · 先分成后扣平台算力成本 · 免费与赠豆不分账</span>
+        </span>
+        <span class="rule-explain-chevron">
+          <span class="txt-open">展开细则</span>
+          <span class="txt-close">收起细则</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </summary>
+      <div class="rule-explain-body">
+        <ul class="rule-explain-list">
+          <li><b>适用优先级</b><span>已单独配置的开发者按单独比例执行，其余开发者统一执行平台默认比例。</span></li>
+          <li><b>结算口径</b><span>用户实付消耗彩豆先按对应比例分成，使用平台算力时再从开发者分成中扣除全额算力成本；免费彩豆与赠送彩豆消费不参与分账。</span></li>
+          <li><b>生效时间</b><span>新签约且当月尚无计费消费的开发者首次单独配置支持当月 1 日起生效，其余所有调整均于次月 1 日生效，保证月度结算单比例唯一。</span></li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- 模块二：开发者单独分佣配置 -->
+  <section class="form-section" aria-labelledby="overrideSectionTitle">
+    <div class="section-head-bar">
+      <h3 id="overrideSectionTitle">开发者单独分佣配置 <span class="count-pill" id="overrideCountBadge">0</span></h3>
+      <button class="btn btn-primary" type="button" id="openAddOverrideBtn">+ 新增开发者配置</button>
+    </div>
+
+    <div class="filter-toolbar">
+      <div class="filter-pills" role="group" aria-label="配置状态筛选">
+        <button class="filter-pill" type="button" data-ov-filter="all" aria-pressed="true">全部</button>
+        <button class="filter-pill" type="button" data-ov-filter="active" aria-pressed="false">生效中</button>
+        <button class="filter-pill" type="button" data-ov-filter="pending" aria-pressed="false">待生效</button>
+        <button class="filter-pill" type="button" data-ov-filter="revert" aria-pressed="false">待恢复默认</button>
+      </div>
+      <input class="input search-input" id="overrideSearch" type="search" placeholder="搜索开发者名称或信用代码" aria-label="搜索开发者名称或信用代码"/>
+    </div>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="overrideSectionTitle">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>开发者机构</th>
+            <th>当前生效比例</th>
+            <th>下月待生效</th>
+            <th>有效期</th>
+            <th>状态</th>
+            <th>备注 / 协议依据</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="overrideTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 模块三：修改记录 -->
+  <section class="form-section" aria-labelledby="logSectionTitle">
+    <div class="section-head-bar">
+      <h3 id="logSectionTitle">修改记录</h3>
+      <div class="filter-pills" role="group" aria-label="修改记录筛选">
+        <button class="filter-pill" type="button" data-log-filter="all" aria-pressed="true">全部</button>
+        <button class="filter-pill" type="button" data-log-filter="default" aria-pressed="false">平台默认</button>
+        <button class="filter-pill" type="button" data-log-filter="custom" aria-pressed="false">开发者单独配置</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="logSectionTitle">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>操作时间</th>
+            <th>操作人</th>
+            <th>适用对象</th>
+            <th>变更内容</th>
+            <th>生效时间</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
-<!-- 调整弹窗 -->
-<div class="modal-mask" id="editModal">
-<div class="modal">
-<h3>调整分佣比例（全平台统一）</h3>
-<div class="form-item">
-<label class="form-label">开发者分成比例</label>
-<div style="display: flex; align-items: center; gap: var(--spacing-sm);">
-<input class="input" id="devRatio" max="100" min="0" oninput="updateModalPreview()" style="width: 100px;" type="number" value="80"/>
-<span>%</span>
-<span id="modalPreview" style="font-size: 13px; color: var(--text-muted);">开发者 80% / 平台 20%</span>
-</div>
-</div>
-<div class="form-item">
-<label class="form-label">生效时间</label>
-<input class="input" readonly="" type="text" value="次月1日（2026-08-01）"/>
-<span class="form-hint">统一次月1日生效，全平台一致，保证月度结算单比例唯一</span>
-</div>
-<div class="form-item">
-<label class="form-label">备注</label>
-<textarea class="input" placeholder="本次调整原因..." rows="2"></textarea>
-</div>
-<div class="modal-footer">
-<button class="btn btn-outline" onclick="closeModal('editModal')" type="button">取消</button>
-<button class="btn btn-primary" onclick="closeModal('editModal')" type="button">保存</button>
-</div>
-</div>
-</div>
+
+<!-- 弹窗 1：调整平台默认比例 -->
+<dialog class="glass-dialog" id="defaultModal" closedby="any" aria-labelledby="defaultModalTitle">
+  <div class="dlg-header">
+    <h1 id="defaultModalTitle">调整平台默认分佣比例</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="defaultModal">×</button>
+  </div>
+  <form id="defaultForm" novalidate>
+    <div class="dlg-body">
+      <div class="soft-alert info" id="defaultImpactHint">
+        仅影响未单独配置的开发者，已单独配置的开发者不受本次调整影响。
+      </div>
+      <div class="dlg-field">
+        <label for="defDevRatio">开发者分成比例 <span class="req">*</span></label>
+        <span class="dlg-hint" id="defRatioHint">输入 0–100 之间的数值（最多两位小数），平台比例自动计算</span>
+        <div class="ratio-input-row">
+          <input class="input" id="defDevRatio" type="number" min="0" max="100" step="0.01" required aria-describedby="defRatioHint" data-error="defRatioErr" style="width: 130px;" autofocus/>
+          <span>%</span>
+          <span style="color: var(--glass-muted); font-size: 13px;">平台自动占 <strong id="defPlatLabel">30%</strong></span>
+        </div>
+        <div class="dlg-error" id="defRatioErr">请输入 0 至 100 之间的有效比例（最多两位小数）。</div>
+      </div>
+      <div class="ratio-preview-box">
+        <div class="ratio-preview-text">
+          <span>开发者 <span id="defPrevDev">70</span>%</span>
+          <span>平台 <span id="defPrevPlat">30</span>%</span>
+        </div>
+        <div class="ratio-bar" style="width: 100%;">
+          <div class="dev" id="defPrevDevBar" style="width: 70%;"></div>
+          <div class="plat" id="defPrevPlatBar" style="width: 30%;"></div>
+        </div>
+      </div>
+      <div class="soft-alert warn" id="defHighWarn" hidden>
+        开发者分成比例超过 80%，请确认平台运营成本与协议审批依据。
+      </div>
+      <div class="dlg-field">
+        <label for="defEffectiveDate">生效时间</label>
+        <input class="input" id="defEffectiveDate" type="text" readonly value="次月 1 日（2026-12-01）"/>
+        <span class="dlg-hint">统一次月 1 日生效，保证月度结算单比例唯一</span>
+      </div>
+      <div class="dlg-field">
+        <label for="defRemark">备注 / 调整原因 <span class="req">*</span></label>
+        <textarea class="input" id="defRemark" rows="2" required maxlength="200" placeholder="请填写本次调整原因或审批依据" data-error="defRemarkErr"></textarea>
+        <div class="dlg-error" id="defRemarkErr">请填写本次调整原因或审批依据。</div>
+      </div>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn btn-outline" type="button" data-close-dialog="defaultModal">取消</button>
+      <button class="btn btn-primary" type="submit">保存下月生效配置</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 弹窗 2：新增 / 编辑开发者单独分佣配置 -->
+<dialog class="glass-dialog" id="overrideModal" closedby="any" aria-labelledby="overrideModalTitle">
+  <div class="dlg-header">
+    <h1 id="overrideModalTitle">新增开发者单独分佣配置</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="overrideModal">×</button>
+  </div>
+  <form id="overrideForm" novalidate>
+    <div class="dlg-body">
+      <div class="dlg-field" id="ovOrgSelectWrap">
+        <label for="ovOrgSelect">选择开发者机构 <span class="req">*</span></label>
+        <span class="dlg-hint" id="ovOrgHint">仅展示尚未配置单独规则的已启用开发者机构</span>
+        <select class="input" id="ovOrgSelect" required aria-describedby="ovOrgHint" data-error="ovOrgErr"></select>
+        <div class="dlg-error" id="ovOrgErr">请选择开发者机构。</div>
+      </div>
+
+      <div class="dlg-field" id="ovOrgReadonlyWrap" hidden>
+        <label>开发者机构</label>
+        <div class="ratio-preview-box" style="gap: 4px;">
+          <div class="org-cell-name" id="ovOrgReadonlyName"></div>
+          <div class="org-cell-code" id="ovOrgReadonlyCode"></div>
+          <div class="dlg-hint" id="ovOrgCurrentInfo"></div>
+        </div>
+      </div>
+
+      <div class="dlg-field">
+        <label for="ovDevRatio">开发者分成比例 <span class="req">*</span></label>
+        <span class="dlg-hint" id="ovRatioHint">该开发者名下所有智能体均按此比例结算，平台分成自动补足 100%</span>
+        <div class="ratio-input-row">
+          <input class="input" id="ovDevRatio" type="number" min="0" max="100" step="0.01" required aria-describedby="ovRatioHint" data-error="ovRatioErr" style="width: 130px;"/>
+          <span>%</span>
+          <span style="color: var(--glass-muted); font-size: 13px;">平台自动占 <strong id="ovPlatLabel">20%</strong></span>
+        </div>
+        <div class="dlg-error" id="ovRatioErr">请输入 0 至 100 之间的有效比例（最多两位小数）。</div>
+      </div>
+
+      <div class="ratio-preview-box">
+        <div class="ratio-preview-text">
+          <span>开发者 <span id="ovPrevDev">80</span>%</span>
+          <span>平台 <span id="ovPrevPlat">20</span>%</span>
+        </div>
+        <div class="ratio-bar" style="width: 100%;">
+          <div class="dev" id="ovPrevDevBar" style="width: 80%;"></div>
+          <div class="plat" id="ovPrevPlatBar" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <div class="soft-alert info" id="ovSameDefaultTip" hidden>
+        当前输入与平台默认比例一致；保存后将作为独立锁定比例，后续平台默认调整不会波及该开发者。
+      </div>
+      <div class="soft-alert warn" id="ovHighWarn" hidden>
+        开发者分成比例超过 80%，请确认已签署书面合作协议并填写协议编号。
+      </div>
+
+      <div class="dlg-field">
+        <label>有效期</label>
+        <div class="radio-row">
+          <label class="radio-opt"><input type="radio" name="ovExpireMode" value="forever" checked/> 长期有效（至手动恢复默认）</label>
+          <label class="radio-opt"><input type="radio" name="ovExpireMode" value="month"/> 指定截止月份</label>
+        </div>
+        <div id="ovExpireMonthWrap" hidden style="margin-top: 6px;">
+          <input class="input" id="ovExpireMonth" type="month" min="2026-12" style="width: 190px;"/>
+          <span class="dlg-hint" style="display: block; margin-top: 4px;">截止月份结束后，次月 1 日自动恢复跟随平台默认比例</span>
+        </div>
+      </div>
+
+      <div class="dlg-field" id="ovEffectiveSelectWrap">
+        <label>生效时间 <span class="req">*</span></label>
+        <div class="radio-row">
+          <label class="radio-opt" id="ovEffCurrentLabel"><input type="radio" name="ovEffMode" id="ovEffCurrent" value="current"/> 当月生效（2026-11-01 起）</label>
+          <label class="radio-opt"><input type="radio" name="ovEffMode" id="ovEffNext" value="next" checked/> 次月 1 日生效（2026-12-01）</label>
+        </div>
+        <div class="soft-alert info" id="ovEffectiveHint">选择开发者后，系统自动校验该开发者本月是否已有计费消费。</div>
+      </div>
+
+      <div class="dlg-field" id="ovEffectiveReadonlyWrap" hidden>
+        <label for="ovEffectiveDate">生效时间</label>
+        <input class="input" id="ovEffectiveDate" type="text" readonly value="次月 1 日（2026-12-01）"/>
+        <span class="dlg-hint">调整已有单独配置统一次月 1 日生效，保证月度结算单比例唯一</span>
+      </div>
+
+      <div class="dlg-field">
+        <label for="ovRemark">备注 / 协议依据 <span class="req">*</span></label>
+        <textarea class="input" id="ovRemark" rows="2" required maxlength="200" placeholder="请填写协议编号或商务审批依据" data-error="ovRemarkErr"></textarea>
+        <div class="dlg-error" id="ovRemarkErr">请填写协议依据或调整备注。</div>
+      </div>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn btn-outline" type="button" data-close-dialog="overrideModal">取消</button>
+      <button class="btn btn-primary" type="submit" id="ovSubmitBtn">保存配置</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 弹窗 3：确认恢复默认 / 撤销待生效 -->
+<dialog class="glass-dialog" id="confirmModal" closedby="any" aria-labelledby="confirmTitle">
+  <div class="dlg-header">
+    <h1 id="confirmTitle">确认操作</h1>
+    <button class="dlg-close" type="button" aria-label="关闭" data-close-dialog="confirmModal">×</button>
+  </div>
+  <div class="dlg-body">
+    <p id="confirmDesc" style="margin: 0; font-size: 14px; line-height: 1.75; color: #3d4c68;"></p>
+    <div class="soft-alert warn" id="confirmWarn" hidden></div>
+    <div class="dlg-field" id="confirmRemarkWrap" hidden>
+      <label for="confirmRemark">操作备注 <span class="req">*</span></label>
+      <textarea class="input" id="confirmRemark" rows="2" maxlength="200" placeholder="请填写原因（如合作协议到期恢复默认）"></textarea>
+      <div class="dlg-error" id="confirmRemarkErr">请填写操作备注。</div>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn btn-outline" type="button" data-close-dialog="confirmModal" autofocus>取消</button>
+    <button class="btn btn-primary" type="button" id="confirmOkBtn">确认</button>
+  </div>
+</dialog>
+
+<div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+<div class="visually-hidden" id="ariaAnnouncer" aria-live="polite"></div>
+
 <script>
-function openModal(id){ document.getElementById(id).classList.add('show'); }
-function closeModal(id){ document.getElementById(id).classList.remove('show'); }
-function updateModalPreview(){
-  var v = Math.min(100, Math.max(0, Number(document.getElementById('devRatio').value) || 0));
-  document.getElementById('modalPreview').textContent = '开发者 ' + v + '% / 平台 ' + (100 - v) + '%';
-}
-document.querySelectorAll('.modal-mask').forEach(function(m){
-  m.addEventListener('click', function(e){ if(e.target === m) m.classList.remove('show'); });
-});
+(function () {
+  var S = window.PlatformStore;
+  var state = S.load();
+  var ovFilter = 'all';
+  var logFilter = 'all';
+  var editingOverrideId = null;
+  var highlightOrgId = new URLSearchParams(location.search).get('dev') || '';
+  var confirmHandler = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var el = $('toastBar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function closeDialog(id) {
+    var dlg = $(id);
+    if (dlg && dlg.open) {
+      dlg.close();
+      dlg.returnValue = '';
+    }
+  }
+
+  // 通用关闭事件与 returnValue 重置
+  document.querySelectorAll('[data-close-dialog]').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeDialog(btn.dataset.closeDialog); });
+  });
+  document.querySelectorAll('dialog.glass-dialog').forEach(function (dlg) {
+    dlg.addEventListener('close', function () { dlg.returnValue = ''; });
+  });
+  S.installDialogLightDismissFallback();
+
+  // 延迟交互校验 ARIA 同步
+  var linkError = function (el, shown) {
+    var errorId = el.dataset.error;
+    if (!errorId) return;
+    var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) { return id && id !== errorId; });
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+  function syncFieldAria(el) {
+    if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+    var invalid = false;
+    try { invalid = el.matches(':user-invalid'); } catch (e) { invalid = el.classList.contains('user-invalid-fallback'); }
+    el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    linkError(el, invalid);
+  }
+  document.querySelectorAll('dialog input, dialog select, dialog textarea').forEach(function (el) {
+    el.setAttribute('aria-invalid', 'false');
+    el.addEventListener('blur', function () {
+      if (!CSS.supports('selector(:user-invalid)')) el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      syncFieldAria(el);
+    });
+    el.addEventListener('input', function () {
+      if (el.classList.contains('user-invalid-fallback')) el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      syncFieldAria(el);
+    });
+  });
+
+  function getDeveloperOrgs() {
+    return state.orgs.filter(function (o) { return o.type === 'developer' && o.status === 'active'; });
+  }
+
+  function getOverrideStatus(ov) {
+    if (ov.pendingAction === 'revert') return { key: 'revert', label: '待恢复默认', cls: 'badge-warning' };
+    if (ov.currentDevRatio === null || ov.currentDevRatio === undefined) return { key: 'pending', label: '待生效', cls: 'badge-warning' };
+    if (ov.pendingDevRatio !== null && ov.pendingDevRatio !== undefined) return { key: 'active', label: '生效中 · 有变更', cls: 'badge-info' };
+    return { key: 'active', label: '生效中', cls: 'badge-success' };
+  }
+
+  function renderDefaultSection() {
+    var def = state.commission.defaultRule;
+    var devR = S.roundRatio(def.currentDevRatio);
+    var platR = S.roundRatio(100 - devR);
+    var activeDevs = getDeveloperOrgs();
+    var activeCustomIds = new Set(state.commission.overrides.filter(function (o) {
+      return o.currentDevRatio !== null && o.currentDevRatio !== undefined;
+    }).map(function (o) { return o.orgId; }));
+    var coveredCount = activeDevs.filter(function (d) { return !activeCustomIds.has(d.id); }).length;
+
+    $('defaultCoveredCount').textContent = coveredCount;
+    $('defaultRatioText').textContent = '开发者 ' + S.formatRatio(devR) + '% / 平台 ' + S.formatRatio(platR) + '%';
+    $('defaultDevBar').style.width = devR + '%';
+    $('defaultPlatBar').style.width = platR + '%';
+
+    var strip = $('defaultPendingStrip');
+    var hasPending = def.pendingDevRatio !== null && def.pendingDevRatio !== undefined;
+    strip.classList.toggle('has-pending', hasPending);
+    $('defaultPendingActions').hidden = !hasPending;
+    if (hasPending) {
+      var pDev = S.roundRatio(def.pendingDevRatio);
+      var pPlat = S.roundRatio(100 - pDev);
+      $('defaultPendingChip').textContent = '下月待生效 · ' + def.pendingEffectiveDate;
+      $('defaultPendingDesc').textContent = '开发者 ' + S.formatRatio(pDev) + '% / 平台 ' + S.formatRatio(pPlat) + '%（' + (def.pendingRemark || '已保存待生效') + '）';
+      $('openDefaultModalBtn').textContent = '编辑下月比例';
+    } else {
+      $('defaultPendingChip').textContent = '下月生效配置';
+      $('defaultPendingDesc').textContent = '当前没有待生效配置，调整后将于次月 1 日（' + S.NEXT_MONTH + '）生效';
+      $('openDefaultModalBtn').textContent = '调整默认比例';
+    }
+  }
+
+  function renderOverridesTable() {
+    var kw = ($('overrideSearch').value || '').trim().toLowerCase();
+    var all = state.commission.overrides;
+    $('overrideCountBadge').textContent = all.length;
+
+    var list = all.filter(function (ov) {
+      var st = getOverrideStatus(ov);
+      if (ovFilter !== 'all') {
+        if (ovFilter === 'active' && st.key !== 'active') return false;
+        if (ovFilter === 'pending' && st.key !== 'pending') return false;
+        if (ovFilter === 'revert' && st.key !== 'revert') return false;
+      }
+      if (kw) {
+        var hit = (ov.orgName || '').toLowerCase().includes(kw) || (ov.creditCode || '').toLowerCase().includes(kw);
+        if (!hit) return false;
+      }
+      return true;
+    });
+
+    var tbody = $('overrideTableBody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' + (all.length ? '没有匹配筛选条件的开发者配置' : '暂无单独配置的开发者，全部开发者当前执行平台默认分佣比例') + '</td></tr>';
+      return;
+    }
+
+    var def = state.commission.defaultRule;
+    tbody.innerHTML = list.map(function (ov) {
+      var st = getOverrideStatus(ov);
+      var curHtml;
+      if (ov.currentDevRatio !== null && ov.currentDevRatio !== undefined) {
+        var cDev = S.roundRatio(ov.currentDevRatio);
+        var cPlat = S.roundRatio(100 - cDev);
+        curHtml = '<div class="ratio-text-main">' + S.formatRatio(cDev) + '% / ' + S.formatRatio(cPlat) + '%</div>' +
+          '<div class="ratio-bar ratio-bar-sm" aria-hidden="true"><div class="dev" style="width:' + cDev + '%"></div><div class="plat" style="width:' + cPlat + '%"></div></div>';
+      } else {
+        curHtml = '<span style="color:#7b8aa6;">跟随默认（' + S.formatRatio(def.currentDevRatio) + '% / ' + S.formatRatio(100 - def.currentDevRatio) + '%）</span>';
+      }
+
+      var pendingHtml = '<span style="color:#94a3b8;">—</span>';
+      if (ov.pendingAction === 'revert') {
+        pendingHtml = '<span class="pending-text">恢复平台默认</span><span class="ratio-text-sub">' + S.NEXT_MONTH + ' 生效</span>';
+      } else if (ov.pendingDevRatio !== null && ov.pendingDevRatio !== undefined) {
+        var pDev = S.roundRatio(ov.pendingDevRatio);
+        pendingHtml = '<span class="pending-text">' + S.formatRatio(pDev) + '% / ' + S.formatRatio(100 - pDev) + '%</span><span class="ratio-text-sub">' + S.NEXT_MONTH + ' 生效</span>';
+      }
+
+      var expireText = ov.expireMonth ? '至 ' + ov.expireMonth + ' 月末' : '长期有效';
+      var actions = [];
+      if (ov.pendingAction === 'revert') {
+        actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-undo="' + ov.id + '">撤销恢复</button>');
+      } else if (ov.currentDevRatio === null) {
+        actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-edit="' + ov.id + '">编辑</button>');
+        actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-cancel="' + ov.id + '">取消配置</button>');
+      } else {
+        actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-edit="' + ov.id + '">调整比例</button>');
+        if (ov.pendingDevRatio !== null && ov.pendingDevRatio !== undefined) {
+          actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-undo="' + ov.id + '">撤销待生效</button>');
+        }
+        actions.push('<button class="btn btn-sm btn-outline" type="button" data-ov-revert="' + ov.id + '">恢复默认</button>');
+      }
+
+      var hl = highlightOrgId && ov.orgId === highlightOrgId ? ' class="row-highlight"' : '';
+      return '<tr' + hl + '>' +
+        '<td><div class="org-cell-name">' + S.esc(ov.orgName) + '</div><div class="org-cell-code">' + S.esc(ov.creditCode) + '</div></td>' +
+        '<td>' + curHtml + '</td>' +
+        '<td>' + pendingHtml + '</td>' +
+        '<td>' + S.esc(expireText) + '</td>' +
+        '<td><span class="badge ' + st.cls + '">' + st.label + '</span></td>' +
+        '<td style="max-width:220px;line-height:1.55;">' + S.esc(ov.remark || '—') + '</td>' +
+        '<td><div class="row-actions">' + actions.join('') + '</div></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderLogs() {
+    var list = state.commission.logs.filter(function (item) {
+      if (logFilter === 'all') return true;
+      return item.scope === logFilter;
+    });
+    var tbody = $('logTableBody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">暂无修改记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function (log) {
+      var badge = log.scope === 'default'
+        ? '<span class="badge badge-info">全平台默认</span>'
+        : '<span class="badge badge-developer">' + S.esc(log.targetName) + '</span>';
+      return '<tr>' +
+        '<td style="white-space:nowrap;">' + S.esc(log.time) + '</td>' +
+        '<td>' + S.esc(log.operator) + '</td>' +
+        '<td>' + badge + '</td>' +
+        '<td style="max-width:300px;line-height:1.55;">' + S.esc(log.change) + '</td>' +
+        '<td style="white-space:nowrap;">' + S.esc(log.effectiveDate) + '</td>' +
+        '<td style="max-width:200px;line-height:1.55;">' + S.esc(log.remark || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderDefaultSection();
+    renderOverridesTable();
+    renderLogs();
+  }
+
+  // ===== 弹窗 1：平台默认分佣 =====
+  function updateDefaultPreview() {
+    var raw = Number($('defDevRatio').value);
+    var v = isNaN(raw) ? 0 : Math.min(100, Math.max(0, S.roundRatio(raw)));
+    var p = S.roundRatio(100 - v);
+    $('defPlatLabel').textContent = S.formatRatio(p) + '%';
+    $('defPrevDev').textContent = S.formatRatio(v);
+    $('defPrevPlat').textContent = S.formatRatio(p);
+    $('defPrevDevBar').style.width = v + '%';
+    $('defPrevPlatBar').style.width = p + '%';
+    $('defHighWarn').hidden = !(v > 80);
+  }
+
+  $('defDevRatio').addEventListener('input', updateDefaultPreview);
+  $('openDefaultModalBtn').addEventListener('click', function () {
+    $('defaultForm').reset();
+    var def = state.commission.defaultRule;
+    var activeDevs = getDeveloperOrgs();
+    var customCount = state.commission.overrides.length;
+    var affectedCount = Math.max(0, activeDevs.length - state.commission.overrides.filter(function (o) { return o.currentDevRatio !== null || o.pendingDevRatio !== null; }).length);
+    $('defaultImpactHint').textContent = '本次调整仅影响未单独配置的 ' + affectedCount + ' 家开发者；已单独配置的 ' + customCount + ' 家开发者保持各自配置不受影响。';
+    $('defDevRatio').value = def.pendingDevRatio !== null ? def.pendingDevRatio : def.currentDevRatio;
+    $('defRemark').value = def.pendingRemark || '';
+    $('defRatioErr').classList.remove('show');
+    $('defRemarkErr').classList.remove('show');
+    updateDefaultPreview();
+    $('defaultModal').showModal();
+  });
+
+  $('defaultForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var val = Number($('defDevRatio').value);
+    var remark = $('defRemark').value.trim();
+    var badRatio = $('defDevRatio').value === '' || isNaN(val) || val < 0 || val > 100;
+    $('defRatioErr').classList.toggle('show', badRatio);
+    $('defRemarkErr').classList.toggle('show', !remark);
+    if (badRatio) { $('defDevRatio').focus(); return; }
+    if (!remark) { $('defRemark').focus(); return; }
+
+    var r = S.roundRatio(val);
+    var def = state.commission.defaultRule;
+    var beforeText = S.formatRatio(def.currentDevRatio) + '% / ' + S.formatRatio(100 - def.currentDevRatio) + '%';
+    var afterText = S.formatRatio(r) + '% / ' + S.formatRatio(100 - r) + '%';
+    def.pendingDevRatio = r;
+    def.pendingEffectiveDate = S.NEXT_MONTH;
+    def.pendingRemark = remark;
+    state.commission.logs.unshift({
+      id: 'log_' + Date.now(),
+      time: S.nowStamp(),
+      operator: '管理员',
+      scope: 'default',
+      targetName: '全平台默认',
+      change: '调整平台默认比例：' + beforeText + ' → ' + afterText,
+      effectiveDate: S.NEXT_MONTH,
+      remark: remark
+    });
+    S.save(state);
+    closeDialog('defaultModal');
+    renderAll();
+    showToast('已保存平台默认下月生效比例（' + afterText + '）');
+  });
+
+  $('cancelDefaultPendingBtn').addEventListener('click', function () {
+    openConfirm(
+      '撤销平台默认待生效配置',
+      '确认撤销次月 1 日生效的默认分佣调整？撤销后下月将继续沿用当前默认比例（开发者 ' + S.formatRatio(state.commission.defaultRule.currentDevRatio) + '% / 平台 ' + S.formatRatio(100 - state.commission.defaultRule.currentDevRatio) + '%）。',
+      '',
+      false,
+      function () {
+        var oldP = state.commission.defaultRule.pendingDevRatio;
+        state.commission.defaultRule.pendingDevRatio = null;
+        state.commission.defaultRule.pendingRemark = '';
+        state.commission.logs.unshift({
+          id: 'log_' + Date.now(),
+          time: S.nowStamp(),
+          operator: '管理员',
+          scope: 'default',
+          targetName: '全平台默认',
+          change: '撤销下月待生效默认比例（' + S.formatRatio(oldP) + '% / ' + S.formatRatio(100 - oldP) + '%）',
+          effectiveDate: '立即撤销',
+          remark: '运营手动撤销待生效调整'
+        });
+        S.save(state);
+        renderAll();
+        showToast('已撤销平台默认待生效配置');
+      }
+    );
+  });
+
+  // ===== 弹窗 2：新增 / 编辑开发者单独配置 =====
+  function updateOverridePreview() {
+    var raw = Number($('ovDevRatio').value);
+    var v = isNaN(raw) ? 0 : Math.min(100, Math.max(0, S.roundRatio(raw)));
+    var p = S.roundRatio(100 - v);
+    $('ovPlatLabel').textContent = S.formatRatio(p) + '%';
+    $('ovPrevDev').textContent = S.formatRatio(v);
+    $('ovPrevPlat').textContent = S.formatRatio(p);
+    $('ovPrevDevBar').style.width = v + '%';
+    $('ovPrevPlatBar').style.width = p + '%';
+    var defBase = state.commission.defaultRule.pendingDevRatio !== null
+      ? state.commission.defaultRule.pendingDevRatio
+      : state.commission.defaultRule.currentDevRatio;
+    $('ovSameDefaultTip').hidden = !($('ovDevRatio').value !== '' && S.roundRatio(v) === S.roundRatio(defBase));
+    $('ovHighWarn').hidden = !(v > 80);
+  }
+
+  $('ovDevRatio').addEventListener('input', updateOverridePreview);
+  document.querySelectorAll('input[name="ovExpireMode"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      $('ovExpireMonthWrap').hidden = radio.value !== 'month' || !radio.checked;
+    });
+  });
+
+  function syncEffectiveOptionsByOrg() {
+    if (editingOverrideId) return;
+    var orgId = $('ovOrgSelect').value;
+    var org = state.orgs.find(function (o) { return o.id === orgId; });
+    var curRadio = $('ovEffCurrent');
+    var nextRadio = $('ovEffNext');
+    var curLabel = $('ovEffCurrentLabel');
+    var hint = $('ovEffectiveHint');
+
+    if (!org) {
+      curRadio.disabled = true;
+      curLabel.style.opacity = '0.5';
+      nextRadio.checked = true;
+      hint.className = 'soft-alert info';
+      hint.textContent = '选择开发者后，系统自动校验该开发者本月是否已有计费消费。';
+      return;
+    }
+
+    if (org.hasMonthlyConsumption === false) {
+      curRadio.disabled = false;
+      curLabel.style.opacity = '';
+      curRadio.checked = true;
+      hint.className = 'soft-alert info';
+      hint.textContent = '系统校验该开发者本月暂无计费消费，默认支持当月生效（' + S.CURRENT_MONTH_START + ' 起），本月全部计费消费将按新比例结算。';
+    } else {
+      curRadio.disabled = true;
+      curLabel.style.opacity = '0.5';
+      nextRadio.checked = true;
+      hint.className = 'soft-alert warn';
+      hint.textContent = '该开发者本月已有 ' + (org.monthlyConsumptionCount || 1) + ' 笔计费消费，为保证月度结算比例唯一，本次配置将于次月 1 日（' + S.NEXT_MONTH + '）生效。';
+    }
+  }
+  $('ovOrgSelect').addEventListener('change', syncEffectiveOptionsByOrg);
+
+  function openOverrideModal(overrideId, presetOrgId) {
+    $('overrideForm').reset();
+    editingOverrideId = overrideId || null;
+    $('ovOrgErr').classList.remove('show');
+    $('ovRatioErr').classList.remove('show');
+    $('ovRemarkErr').classList.remove('show');
+
+    if (editingOverrideId) {
+      var ov = state.commission.overrides.find(function (item) { return item.id === editingOverrideId; });
+      if (!ov) return;
+      $('overrideModalTitle').textContent = '调整开发者分佣比例';
+      $('ovOrgSelectWrap').hidden = true;
+      $('ovOrgSelect').required = false;
+      $('ovOrgReadonlyWrap').hidden = false;
+      $('ovEffectiveSelectWrap').hidden = true;
+      $('ovEffectiveReadonlyWrap').hidden = false;
+      $('ovOrgReadonlyName').textContent = ov.orgName;
+      $('ovOrgReadonlyCode').textContent = ov.creditCode;
+      $('ovOrgCurrentInfo').textContent = ov.currentDevRatio !== null
+        ? '当前生效：开发者 ' + S.formatRatio(ov.currentDevRatio) + '% / 平台 ' + S.formatRatio(100 - ov.currentDevRatio) + '%'
+        : '当前跟随平台默认，原待生效：开发者 ' + S.formatRatio(ov.pendingDevRatio) + '% / 平台 ' + S.formatRatio(100 - ov.pendingDevRatio) + '%';
+      $('ovDevRatio').value = ov.pendingDevRatio !== null ? ov.pendingDevRatio : ov.currentDevRatio;
+      $('ovRemark').value = ov.remark || '';
+      if (ov.expireMonth) {
+        document.querySelector('input[name="ovExpireMode"][value="month"]').checked = true;
+        $('ovExpireMonthWrap').hidden = false;
+        $('ovExpireMonth').value = ov.expireMonth;
+      } else {
+        document.querySelector('input[name="ovExpireMode"][value="forever"]').checked = true;
+        $('ovExpireMonthWrap').hidden = true;
+        $('ovExpireMonth').value = '';
+      }
+      $('ovSubmitBtn').textContent = '保存下月生效配置';
+    } else {
+      $('overrideModalTitle').textContent = '新增开发者单独分佣配置';
+      $('ovOrgSelectWrap').hidden = false;
+      $('ovOrgSelect').required = true;
+      $('ovOrgReadonlyWrap').hidden = true;
+      $('ovEffectiveSelectWrap').hidden = false;
+      $('ovEffectiveReadonlyWrap').hidden = true;
+
+      var configuredIds = new Set(state.commission.overrides.map(function (o) { return o.orgId; }));
+      var devs = getDeveloperOrgs();
+      var options = ['<option value="">请选择开发者机构</option>'];
+      devs.forEach(function (d) {
+        var used = configuredIds.has(d.id);
+        var suffix = used ? '（已单独配置）' : (d.hasMonthlyConsumption === false ? '（本月无消费 · 可当月生效）' : '（本月已有消费 · 次月生效）');
+        options.push('<option value="' + d.id + '"' + (used ? ' disabled' : '') + '>' + S.esc(d.name) + suffix + '</option>');
+      });
+      $('ovOrgSelect').innerHTML = options.join('');
+      if (presetOrgId && !configuredIds.has(presetOrgId)) {
+        $('ovOrgSelect').value = presetOrgId;
+      }
+      $('ovDevRatio').value = 80;
+      $('ovRemark').value = '';
+      document.querySelector('input[name="ovExpireMode"][value="forever"]').checked = true;
+      $('ovExpireMonthWrap').hidden = true;
+      $('ovExpireMonth').value = '';
+      $('ovSubmitBtn').textContent = '保存配置';
+      syncEffectiveOptionsByOrg();
+    }
+    updateOverridePreview();
+    $('overrideModal').showModal();
+    if (editingOverrideId) $('ovDevRatio').focus();
+    else $('ovOrgSelect').focus();
+  }
+
+  $('openAddOverrideBtn').addEventListener('click', function () {
+    openOverrideModal(null, '');
+  });
+
+  $('overrideForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var val = Number($('ovDevRatio').value);
+    var remark = $('ovRemark').value.trim();
+    var expireMode = document.querySelector('input[name="ovExpireMode"]:checked').value;
+    var expireMonth = expireMode === 'month' ? $('ovExpireMonth').value : '';
+    var badRatio = $('ovDevRatio').value === '' || isNaN(val) || val < 0 || val > 100;
+
+    if (!editingOverrideId && !$('ovOrgSelect').value) {
+      $('ovOrgErr').classList.add('show');
+      $('ovOrgSelect').focus();
+      return;
+    }
+    $('ovOrgErr').classList.remove('show');
+    $('ovRatioErr').classList.toggle('show', badRatio);
+    $('ovRemarkErr').classList.toggle('show', !remark);
+    if (badRatio) { $('ovDevRatio').focus(); return; }
+    if (!remark) { $('ovRemark').focus(); return; }
+
+    var r = S.roundRatio(val);
+    var ratioDesc = '开发者 ' + S.formatRatio(r) + '% / 平台 ' + S.formatRatio(100 - r) + '%';
+    var expireDesc = expireMonth ? '（有效期至 ' + expireMonth + '）' : '（长期有效）';
+
+    if (editingOverrideId) {
+      var ov = state.commission.overrides.find(function (item) { return item.id === editingOverrideId; });
+      if (!ov) return;
+      var beforeBase = ov.currentDevRatio !== null ? ov.currentDevRatio : state.commission.defaultRule.currentDevRatio;
+      ov.pendingDevRatio = r;
+      ov.pendingAction = ov.currentDevRatio === null ? 'create' : 'update';
+      ov.expireMonth = expireMonth;
+      ov.remark = remark;
+      ov.updatedAt = S.nowStamp();
+      state.commission.logs.unshift({
+        id: 'log_' + Date.now(),
+        time: S.nowStamp(),
+        operator: '管理员',
+        scope: 'custom',
+        targetName: ov.orgName,
+        change: '调整单独配置：' + S.formatRatio(beforeBase) + '% / ' + S.formatRatio(100 - beforeBase) + '% → ' + ratioDesc + expireDesc,
+        effectiveDate: S.NEXT_MONTH,
+        remark: remark
+      });
+      highlightOrgId = ov.orgId;
+      showToast('已保存「' + ov.orgName + '」下月分佣比例（' + S.formatRatio(r) + '% / ' + S.formatRatio(100 - r) + '%）');
+    } else {
+      var orgId = $('ovOrgSelect').value;
+      var org = state.orgs.find(function (o) { return o.id === orgId; });
+      if (!org) return;
+      var effMode = document.querySelector('input[name="ovEffMode"]:checked').value;
+      var isCurrentEffective = effMode === 'current' && org.hasMonthlyConsumption === false;
+      var effDate = isCurrentEffective ? S.CURRENT_MONTH_START : S.NEXT_MONTH;
+
+      state.commission.overrides.unshift({
+        id: 'ov_' + Date.now(),
+        orgId: org.id,
+        orgName: org.name,
+        creditCode: org.creditCode,
+        currentDevRatio: isCurrentEffective ? r : null,
+        pendingDevRatio: isCurrentEffective ? null : r,
+        pendingAction: isCurrentEffective ? null : 'create',
+        effectiveDate: effDate,
+        expireMonth: expireMonth,
+        remark: remark,
+        updatedAt: S.nowStamp(),
+        operator: '管理员'
+      });
+      var defR = state.commission.defaultRule.currentDevRatio;
+      state.commission.logs.unshift({
+        id: 'log_' + Date.now(),
+        time: S.nowStamp(),
+        operator: '管理员',
+        scope: 'custom',
+        targetName: org.name,
+        change: '新增单独配置' + (isCurrentEffective ? '（当月生效）' : '') + '：平台默认（' + S.formatRatio(defR) + '% / ' + S.formatRatio(100 - defR) + '%）→ ' + ratioDesc + expireDesc,
+        effectiveDate: effDate,
+        remark: remark
+      });
+      highlightOrgId = org.id;
+      showToast(isCurrentEffective
+        ? '已新增「' + org.name + '」单独分佣配置，当月（' + S.CURRENT_MONTH_START + ' 起）已立即生效'
+        : '已新增「' + org.name + '」单独分佣配置，将于 ' + S.NEXT_MONTH + ' 生效');
+    }
+
+    S.save(state);
+    closeDialog('overrideModal');
+    renderAll();
+  });
+
+  // ===== 弹窗 3：确认动作 =====
+  function openConfirm(title, desc, warnText, needRemark, onOk) {
+    $('confirmTitle').textContent = title;
+    $('confirmDesc').textContent = desc;
+    $('confirmWarn').hidden = !warnText;
+    $('confirmWarn').textContent = warnText || '';
+    $('confirmRemarkWrap').hidden = !needRemark;
+    $('confirmRemark').value = '';
+    $('confirmRemarkErr').classList.remove('show');
+    confirmHandler = function () {
+      var remark = $('confirmRemark').value.trim();
+      if (needRemark && !remark) {
+        $('confirmRemarkErr').classList.add('show');
+        $('confirmRemark').focus();
+        return;
+      }
+      closeDialog('confirmModal');
+      onOk(remark);
+    };
+    $('confirmModal').showModal();
+  }
+
+  $('confirmOkBtn').addEventListener('click', function () {
+    if (confirmHandler) confirmHandler();
+  });
+
+  // 表格行内动作代理
+  $('overrideTableBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.ovEdit) {
+      openOverrideModal(btn.dataset.ovEdit);
+      return;
+    }
+    if (btn.dataset.ovCancel) {
+      var ovCancel = state.commission.overrides.find(function (o) { return o.id === btn.dataset.ovCancel; });
+      if (!ovCancel) return;
+      openConfirm(
+        '取消待生效单独配置',
+        '确认取消「' + ovCancel.orgName + '」尚未生效的单独分佣配置？取消后该开发者继续跟随平台默认比例。',
+        '',
+        false,
+        function () {
+          state.commission.overrides = state.commission.overrides.filter(function (o) { return o.id !== ovCancel.id; });
+          state.commission.logs.unshift({
+            id: 'log_' + Date.now(),
+            time: S.nowStamp(),
+            operator: '管理员',
+            scope: 'custom',
+            targetName: ovCancel.orgName,
+            change: '取消待生效单独配置（原计划 ' + S.formatRatio(ovCancel.pendingDevRatio) + '% / ' + S.formatRatio(100 - ovCancel.pendingDevRatio) + '%）',
+            effectiveDate: '立即生效',
+            remark: '生效前取消单独配置'
+          });
+          S.save(state);
+          renderAll();
+          showToast('已取消「' + ovCancel.orgName + '」的待生效配置');
+        }
+      );
+      return;
+    }
+    if (btn.dataset.ovUndo) {
+      var ovUndo = state.commission.overrides.find(function (o) { return o.id === btn.dataset.ovUndo; });
+      if (!ovUndo) return;
+      var undoTitle = ovUndo.pendingAction === 'revert' ? '撤销恢复默认' : '撤销下月待生效调整';
+      var undoDesc = ovUndo.pendingAction === 'revert'
+        ? '确认撤销「' + ovUndo.orgName + '」的恢复默认操作？撤销后将继续保持当前单独比例（' + S.formatRatio(ovUndo.currentDevRatio) + '% / ' + S.formatRatio(100 - ovUndo.currentDevRatio) + '%）。'
+        : '确认撤销「' + ovUndo.orgName + '」的下月分佣调整？撤销后将继续按当前比例执行。';
+      openConfirm(undoTitle, undoDesc, '', false, function () {
+        ovUndo.pendingDevRatio = null;
+        ovUndo.pendingAction = null;
+        state.commission.logs.unshift({
+          id: 'log_' + Date.now(),
+          time: S.nowStamp(),
+          operator: '管理员',
+          scope: 'custom',
+          targetName: ovUndo.orgName,
+          change: undoTitle + '，保持当前 ' + S.formatRatio(ovUndo.currentDevRatio) + '% / ' + S.formatRatio(100 - ovUndo.currentDevRatio) + '%',
+          effectiveDate: '立即撤销',
+          remark: '运营手动撤销待生效操作'
+        });
+        S.save(state);
+        renderAll();
+        showToast('已撤销待生效变更');
+      });
+      return;
+    }
+    if (btn.dataset.ovRevert) {
+      var ovRev = state.commission.overrides.find(function (o) { return o.id === btn.dataset.ovRevert; });
+      if (!ovRev) return;
+      var defR = state.commission.defaultRule.currentDevRatio;
+      openConfirm(
+        '恢复平台默认分佣比例',
+        '确认将「' + ovRev.orgName + '」恢复为平台默认分佣比例（当前默认 ' + S.formatRatio(defR) + '% / ' + S.formatRatio(100 - defR) + '%）？',
+        '本月结算仍按原单独比例（' + S.formatRatio(ovRev.currentDevRatio) + '% / ' + S.formatRatio(100 - ovRev.currentDevRatio) + '%）执行，次月 1 日（' + S.NEXT_MONTH + '）起恢复跟随平台默认。',
+        true,
+        function (remark) {
+          ovRev.pendingAction = 'revert';
+          ovRev.pendingDevRatio = null;
+          state.commission.logs.unshift({
+            id: 'log_' + Date.now(),
+            time: S.nowStamp(),
+            operator: '管理员',
+            scope: 'custom',
+            targetName: ovRev.orgName,
+            change: '申请恢复平台默认：' + S.formatRatio(ovRev.currentDevRatio) + '% / ' + S.formatRatio(100 - ovRev.currentDevRatio) + '% → 跟随平台默认',
+            effectiveDate: S.NEXT_MONTH,
+            remark: remark
+          });
+          S.save(state);
+          renderAll();
+          showToast('已提交恢复默认申请，将于 ' + S.NEXT_MONTH + ' 生效');
+        }
+      );
+    }
+  });
+
+  // 筛选交互
+  document.querySelectorAll('[data-ov-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ovFilter = btn.dataset.ovFilter;
+      document.querySelectorAll('[data-ov-filter]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      renderOverridesTable();
+    });
+  });
+  $('overrideSearch').addEventListener('input', renderOverridesTable);
+
+  document.querySelectorAll('[data-log-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      logFilter = btn.dataset.logFilter;
+      document.querySelectorAll('[data-log-filter]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      renderLogs();
+    });
+  });
+
+  renderAll();
+
+  // 若从机构列表/详情带 ?dev=orgId 进入，自动弹出对应开发者的配置弹窗
+  if (highlightOrgId) {
+    var existing = state.commission.overrides.find(function (o) { return o.orgId === highlightOrgId; });
+    var targetDev = state.orgs.find(function (o) { return o.id === highlightOrgId && o.type === 'developer'; });
+    if (existing) {
+      openOverrideModal(existing.id);
+    } else if (targetDev) {
+      openOverrideModal(null, targetDev.id);
+    }
+  }
+})();
 </script>
 </body>
 </html>

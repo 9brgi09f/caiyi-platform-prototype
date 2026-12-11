@@ -7,6 +7,7 @@
 <title>规则设置 - 平台管理端</title>
 <link href="../styles.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="platform-store.js"></script>
 <script src="../user/bean-plan.js"></script>
 <style>
         .page-header {
@@ -105,7 +106,7 @@
 <div class="rule-icon" style="color:var(--klein);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
 <div class="rule-info">
 <div class="rule-name">分佣规则</div>
-<div class="rule-desc">平台统一设定分佣比例（可配置），随智能体上架自动执行；平台算力计费下算力成本由平台承担，分佣比例相应下调；调整次月1日生效</div>
+<div class="rule-desc" id="commissionRuleSummary">平台默认：开发者 70% / 平台 30%；支持按开发者单独配置差异化比例；调整次月 1 日生效</div>
 </div>
 <div class="rule-status">
 <label class="rule-switch">
@@ -195,6 +196,10 @@
 </main>
 <script>
 (function(){
+  if(window.PlatformStore){
+    var el = document.getElementById('commissionRuleSummary');
+    if(el) el.textContent = PlatformStore.getCommissionSummary(PlatformStore.load());
+  }
   if(window.BeanPlan){
     var bel = document.getElementById('beanRuleSummary');
     if(bel) bel.textContent = BeanPlan.configSummary();
