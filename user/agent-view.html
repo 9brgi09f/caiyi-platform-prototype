@@ -9,11 +9,18 @@
 <link href="_bento-lite-skin.css" rel="stylesheet">
 <link href="_glass-soft-skin.css" rel="stylesheet"/>
 <script src="../app.js"></script>
+<script src="../agent-taxonomy.js"></script>
+<script src="agent-discount.js"></script>
+<script src="agent-market.js"></script>
 <style>
         .agent-icon { width: 80px; height: 80px; border-radius: var(--radius-lg); overflow: hidden; }
         .pricing-card { background: linear-gradient(135deg, var(--user-light), #e9d5ff); border-radius: var(--radius-lg); padding: var(--spacing-xl); text-align: center; }
         .pricing-amount { font-size: 30px; font-weight: 700; color: var(--user-color); }
         .pricing-unit { font-size: 13px; color: var(--text-secondary); }
+        .pricing-orig { font-size: 14px; color: var(--text-muted); text-decoration: line-through; margin-bottom: 2px; }
+        .pricing-card.disc .pricing-amount { color: #dc4a26; }
+        .disc-pill { display: inline-flex; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: #fff1ee; border: 1px solid #fecaca; color: #c2410c; font-size: 12px; font-weight: 650; }
+        .agent-icon svg { width: 80px; height: 80px; display: block; }
         .info-line { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-light); font-size: 14px; }
         .info-line:last-child { border-bottom: none; }
         .info-line .k { color: var(--text-muted); }
@@ -142,8 +149,10 @@ document.addEventListener('click',function(e){
 <!-- 右侧：定价卡片 -->
 <div>
 <div class="pricing-card">
+<div class="pricing-orig" id="origBig" hidden></div>
 <div class="pricing-amount" id="beanRangeBig"></div>
 <div class="pricing-unit" id="billUnit">按实际使用量计费 · 用多少扣多少</div>
+<div class="disc-pill" id="discPill" hidden></div>
 <div id="monthUse" style="margin-top: var(--spacing-md); font-size: 13px; color: var(--text-secondary);"></div>
 </div>
 <div class="content-card" style="margin-top: var(--spacing-lg);">
@@ -204,8 +213,24 @@ var DATA = {
 function fmtTk(n){ return n.toLocaleString('zh-CN'); }
 var id = new URLSearchParams(location.search).get('id') || 'compliance';
 var d = DATA[id] || DATA.compliance;
+// 智能体广场的智能体：以广场数据为准（名称、介绍、开发方、计费、体验次数、限时折扣）
+var M = window.CYMarket, AD = window.AgentDiscount, T = window.CYTaxonomy, mk = M ? M.agents.filter(function(a){ return a.id === id; })[0] : null, dv = null, mkIcon = '';
+if (mk) {
+  var lbl = function(k, v){ return T ? T.label(k, v) : v; };
+  var range = (/约?\s*([\d.]+)(?:\s*~\s*([\d.]+))?/.exec(mk.price) || []);
+  d = { name: mk.name, cat: lbl('funcs', mk.funcs[0]), status: '', dev: M.source(mk) === 'official' ? '平台官方' : '生态伙伴', usage: mk.users + ' 家在用',
+    desc: mk.desc, month: '本月暂无调用记录', freeLeft: mk.trial, freeTotal: mk.trial === undefined ? undefined : 20,
+    billMode: mk.bill === '按次' ? 'perCall' : (mk.pv === null ? 'separate' : 'token'), price: mk.pv,
+    bMin: Number(range[1]) || 0, bMax: Number(range[2] || range[1]) || 0 };
+  dv = AD ? AD.priceView(mk) : null;
+  var iconHtml = M.card(mk).match(/<div class="mkt-icon">([\s\S]*?<\/svg>)<\/div>/);
+  mkIcon = iconHtml ? iconHtml[1] : '';
+}
 if (typeof d.freeTotal === 'undefined') { d.freeTotal = 20; d.freeLeft = 20; }
-function paidRule(){ return d.billMode === 'perCall' ? d.price + ' 彩豆/次' : '按实际 Token 用量计费'; }
+function paidRule(){
+  if (dv) return dv.disc + '（限时 ' + dv.fold + '，' + dv.endShort + ' 截止，原价 ' + dv.orig + '）';
+  return d.billMode === 'perCall' ? d.price + ' 彩豆/次' : d.billMode === 'separate' ? '服务方单独计价' : '按实际 Token 用量计费';
+}
 function renderFreeBenefit(){
   var box = document.getElementById('freeBenefit');
   var title = document.getElementById('freeBenefitTitle');
@@ -225,7 +250,7 @@ function renderFreeBenefit(){
   }
 }
 document.title = d.name + ' - 用户端';
-document.getElementById('agentBanner').innerHTML =
+document.getElementById('agentBanner').innerHTML = mkIcon ? mkIcon : 
   '<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">'
   + '<defs><linearGradient id="uvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+d.grad[0]+'"/><stop offset="1" stop-color="'+d.grad[1]+'"/></linearGradient></defs>'
   + '<rect width="80" height="80" fill="url(#uvg)"/><circle cx="68" cy="12" r="36" fill="#ffffff" opacity="0.10"/><circle cx="10" cy="74" r="26" fill="#ffffff" opacity="0.08"/>'
@@ -239,8 +264,17 @@ document.getElementById('agentMeta').innerHTML = '<span>开发者：'+d.dev+'</s
 document.getElementById('agentDesc').textContent = d.desc;
 document.getElementById('monthUse').textContent = d.month;
 renderFreeBenefit();
-if (d.billMode === 'perCall') {
-  var pc = d.price;
+if (d.billMode === 'separate') {
+  document.getElementById('beanRangeRow').textContent = '服务方单独计价';
+  document.getElementById('beanRangeBig').textContent = '单独计价';
+  document.getElementById('billTitle').textContent = '计费方式（单独计价）';
+  document.getElementById('billModeVal').textContent = '由服务方在其系统内计价';
+  document.getElementById('billUnit').textContent = '不扣彩翼彩豆';
+  document.getElementById('billNote').innerHTML = '本智能体由生态伙伴在其系统内单独计价，按页面说明执行，不扣彩翼彩豆。';
+  document.getElementById('refLabel').textContent = '计费方式';
+  document.getElementById('refCount').textContent = '单独计价';
+} else if (d.billMode === 'perCall') {
+  var pc = dv ? Number(dv.disc.replace(/[^\d.]/g, '')) : d.price;
   document.getElementById('beanRangeRow').textContent = pc + ' 彩豆/次（固定）';
   document.getElementById('beanRangeBig').textContent = pc + ' 彩豆';
   document.getElementById('billTitle').textContent = '计费方式（按次计费）';
@@ -252,12 +286,21 @@ if (d.billMode === 'perCall') {
   document.getElementById('refLabel').textContent = '当前余额可调用约';
   document.getElementById('refCount').textContent = Math.floor(16850 / pc).toLocaleString('zh-CN') + ' 次';
 } else {
-  var bMin = Math.ceil(d.tkMin/RATE), bMax = Math.ceil(d.tkMax/RATE);
-  document.getElementById('beanRangeRow').textContent = '约 ' + bMin + ' ~ ' + bMax + ' 彩豆/次';
-  document.getElementById('beanRangeBig').textContent = '约 ' + bMin + '~' + bMax + ' 彩豆';
-  var avg = Math.round((bMin + bMax) / 2);
+  var bMin = d.bMin || Math.ceil(d.tkMin/RATE), bMax = d.bMax || Math.ceil(d.tkMax/RATE);
+  if (dv) { var r = dv.discount.rate; bMin = AD.num(bMin * r); bMax = AD.num(bMax * r); }
+  document.getElementById('beanRangeRow').textContent = '约 ' + bMin + (bMax != bMin ? ' ~ ' + bMax : '') + ' 彩豆/次';
+  document.getElementById('beanRangeBig').textContent = '约 ' + bMin + (bMax != bMin ? '~' + bMax : '') + ' 彩豆';
+  var avg = Math.max(0.1, (Number(bMin) + Number(bMax)) / 2);
   document.getElementById('refLabel').textContent = '按平均消耗可支持约';
   document.getElementById('refCount').textContent = Math.floor(16850 / avg).toLocaleString('zh-CN') + ' 次';
+}
+if (dv) {
+  document.querySelector('.pricing-card').classList.add('disc');
+  var ob = document.getElementById('origBig'); ob.hidden = false; ob.textContent = '原价 ' + dv.orig;
+  var dp = document.getElementById('discPill'); dp.hidden = false; dp.textContent = '限时 ' + dv.fold + ' · ' + dv.end + ' 截止';
+  document.getElementById('beanRangeLabel').textContent += '（限时折扣）';
+  document.getElementById('billNote').innerHTML += '<br/>限时 ' + dv.fold + '：' + dv.discount.start + ' 至 ' + dv.end + ' 期间按折后价扣费（原价 ' + AD.esc(dv.orig) + '），到期自动恢复原价。';
+  renderFreeBenefit();
 }
 document.getElementById('useBtn').onclick = function(){
   var feedback = document.getElementById('callFeedback');

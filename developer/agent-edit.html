@@ -430,9 +430,20 @@ function submitChange(e){
       return;
     }
   }
+  var dErr = window.DiscountForm ? DiscountForm.validate() : '';
+  if (dErr) {
+    if (window.showToast) showToast(dErr, '⚠');
+    var ce = document.getElementById('chargeError'); ce.textContent = '⚠ ' + dErr; ce.style.display = 'block';
+    document.getElementById('dcBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+  if (window.DiscountForm) DiscountForm.submit();
   document.getElementById('changeModal').classList.add('active');
 }
 function closeChange(){ document.getElementById('changeModal').classList.remove('active'); }
 </script>
+<script src="../user/agent-discount.js"></script>
+<script src="discount-form.js"></script>
+<script>DiscountForm.init({ mode: 'edit', agentId: 'dev-compliance', agentName: '合规监测智能体' });</script>
 </body>
 </html>

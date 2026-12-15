@@ -81,9 +81,13 @@
     var tags = '<span class="tag tag-stage">' + stageText(a) + '</span>' +
       a.funcs.map(function (f) { return '<span class="tag">' + lbl('funcs', f) + '</span>'; }).join('') +
       (a.bundle ? '<span class="tag tag-bundle">功能集合 · ' + a.bundle.length + ' 项</span>' : '');
+    // 限时折扣：原价划线 + 折后价，下方标签显示折扣与截止日期
+    var dv = window.AgentDiscount ? window.AgentDiscount.priceView(a) : null;
     var price = a.pv === null
       ? '<span class="mkt-price other">单独计价</span>'
+      : dv ? '<span class="mkt-price disc"><s>' + dv.orig.replace(' 彩豆/次', '') + '</s>' + dv.disc + ' <small>· ' + a.bill + '</small></span>'
       : '<span class="mkt-price">' + a.price + ' <small>· ' + a.bill + '</small></span>';
+    var discTag = dv ? '<span class="disc-tag">' + dv.tag + '</span>' : '';
     var opsL = (hasManual(a) ? '<button type="button" class="mbtn mbtn-icon" data-act="manual" data-id="' + a.id + '">📖 手册</button>' : '') +
       (a.video ? '<button type="button" class="mbtn mbtn-icon" data-act="video" data-id="' + a.id + '">▶ 视频</button>' : '') +
       '<button type="button" class="mbtn mbtn-match" data-act="match" data-id="' + a.id + '" title="撮合即将上线">🤝 撮合</button>';
@@ -95,7 +99,8 @@
       '<div class="mkt-side"><button type="button" class="fav-btn' + (saved ? ' on' : '') + '" data-act="fav" data-id="' + a.id + '" aria-pressed="' + saved + '" title="' + (saved ? '取消收藏' : '加入我的收藏') + '">' + (saved ? '★' : '☆') + '</button></div></div>' +
       '<p class="mkt-desc">' + a.desc + '</p>' +
       '<div class="mkt-tags">' + tags + '</div>' +
-      '<div class="mkt-meta"><span>' + a.users + ' 家在用</span>' + price + '</div>' + trialBadge(a) +
+      '<div class="mkt-meta"><span>' + a.users + ' 家在用</span>' + price + '</div>' +
+      (discTag ? '<div class="mkt-badges">' + discTag + trialBadge(a) + '</div>' : trialBadge(a)) +
       '<div class="mkt-ops"><div class="ops-l">' + opsL + '</div><a class="mbtn mbtn-primary" href="agent-view.html?id=' + a.id + FROM + '">' + (a.bundle ? '查看能力并使用' : '立即使用') + '</a></div>' +
       '</article>';
   }

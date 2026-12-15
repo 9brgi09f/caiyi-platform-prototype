@@ -268,5 +268,29 @@ function showToast(msg, icon){
 }
 </script>
 </main>
+<script src="../user/agent-discount.js"></script>
+<script>
+(function(){
+  var AD = window.AgentDiscount; if (!AD) return;
+  // 智能体卡片显示限时折扣状态（演示：合规监测智能体）
+  var MAP = { '合规监测智能体': 'dev-compliance' };
+  document.querySelectorAll('.agent-card').forEach(function(card){
+    var nameEl = card.querySelector('.agent-name'); if (!nameEl) return;
+    var id = MAP[nameEl.childNodes[0].textContent.trim()]; if (!id) return;
+    var d = AD.openFor(id); if (!d) return;
+    var s = AD.state(d), line = document.createElement('div');
+    line.style.cssText = 'font-size:12px;color:#c2410c;margin-top:4px;';
+    line.textContent = '限时 ' + AD.fold(d.rate) + ' · ' + AD.STATE[s].label + ' · ' + d.start + ' 至 ' + d.end;
+    card.querySelector('.agent-info').appendChild(line);
+  });
+  var q = new URLSearchParams(location.search).get('submitted');
+  if (q) {
+    var t = document.createElement('div');
+    t.textContent = q === 'discount' ? '已提交审核：智能体与限时折扣将一并审核，审核通过后按设定日期生效' : '已提交审核，审核通过即可上架';
+    t.style.cssText = 'position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:2000;padding:10px 18px;border-radius:10px;background:#172b4d;color:#fff;font-size:13px';
+    document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 3200);
+  }
+})();
+</script>
 </body>
 </html>

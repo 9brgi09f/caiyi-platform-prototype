@@ -293,7 +293,7 @@ document.addEventListener('click',function(e){
 <div style="display: flex; gap: var(--spacing-md); justify-content: center;">
 <a class="btn btn-outline" href="agent-list.html">取消</a>
 <button class="btn btn-outline" type="button">保存草稿</button>
-<button class="btn btn-primary" onclick="return validateCharge()" type="submit">提交审核</button>
+<button class="btn btn-primary" onclick="return submitAgent()" type="submit">提交审核</button>
 </div>
 </main>
 <script>
@@ -384,6 +384,20 @@ function onManualPick(input){
   var hint = document.getElementById('manualHint');
   if(f && !err){ document.getElementById('manualName').textContent = f.name; document.getElementById('manualName').hidden = false; hint.style.color = ''; }
   if(err){ input.value = ''; hint.textContent = err; hint.style.color = 'var(--danger-color)'; }
+}
+</script>
+<script src="../user/agent-discount.js"></script>
+<script src="discount-form.js"></script>
+<script>
+DiscountForm.init({ mode: 'add' });
+// 提交审核：计费、折扣、手册校验通过后生成审核单（含折扣申请，标记新上架）
+function submitAgent(){
+  if (!validateCharge()) return false;
+  var err = DiscountForm.validate();
+  if (err) { showChargeError(err); document.getElementById('dcBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
+  var d = DiscountForm.submit();
+  location.href = 'agent-list.html?submitted=' + (d ? 'discount' : '1');
+  return false;
 }
 </script>
 </body>

@@ -56,9 +56,10 @@
 </div>
 </aside>
 <main class="main-content">
-<div class="page-header">
-<h2>智能体管理</h2>
-<p>审核与管理开发者上架的智能体</p>
+<div class="page-header" style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<div><h2>智能体管理</h2>
+<p>审核与管理开发者上架的智能体</p></div>
+<a class="btn btn-outline" href="agent-discount.html" id="discountEntry">限时折扣管理</a>
 </div>
 <div class="stats-grid">
 <div class="stat-card">
@@ -500,5 +501,7 @@ function showToast(msg, icon){
 }
 </script>
 </main>
+<script src="../user/agent-discount.js"></script>
+<script>(function(){ var AD = window.AgentDiscount; if (!AD) return; var n = AD.items().filter(function(d){ return AD.state(d) === 'pending'; }).length; if (n) document.getElementById('discountEntry').textContent = '限时折扣管理（' + n + ' 待审核）'; })();</script>
 </body>
 </html>

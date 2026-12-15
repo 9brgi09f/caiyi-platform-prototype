@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>限时折扣管理 - 平台管理端</title>
+<link href="../styles.css" rel="stylesheet"/>
+<script src="../app.js"></script>
+<script src="../agent-taxonomy.js"></script>
+<script src="../user/agent-discount.js"></script>
+<script src="../user/agent-market.js"></script>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
+<style>
+  [hidden] { display: none !important; }
+  .dc-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: var(--spacing-lg); }
+  .dc-head h2 { margin: 4px 0 6px; }
+  .dc-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .back { font-size: 13px; color: #2456d4; text-decoration: none; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-md); margin-bottom: var(--spacing-lg); }
+  .kpi-card { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px 20px; }
+  .kpi-card b { display: block; font-size: 26px; font-weight: 800; color: #1d356b; font-variant-numeric: tabular-nums; background: transparent !important; }
+  .kpi-card b.k-warn { color: #b45309; } .kpi-card b.k-ok { color: #07845b; }
+  .kpi-card span { font-size: 13px; color: var(--text-muted); }
+  .pills { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--spacing-md); }
+  .pill { border: 1px solid #d5e2fb; border-radius: 999px; background: #f6f9ff; color: #3b4c6b; padding: 6px 14px; font-size: 13px; font-weight: 650; cursor: pointer; }
+  .pill:hover { border-color: #9bb8f7; color: #2456d4; }
+  .pill.active, .pill.active:hover { border-color: transparent; background: linear-gradient(145deg,#4f7dff,#356cf6); color: #fff; }
+  .card-pad { padding: 18px 20px; margin-bottom: var(--spacing-md); }
+  .nm { font-weight: 650; color: #172544; }
+  .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .tag { display: inline-flex; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 650; vertical-align: 1px; }
+  .tag.official { background: #eaf1ff; color: #2456d4; } .tag.partner { background: #fff3e6; color: #c2560c; } .tag.new { background: #f3e8ff; color: #7c3aed; }
+  .price { white-space: nowrap; }
+  .price s { color: #94a3b8; margin-right: 6px; }
+  td .nm { min-width: 168px; }
+  .price b { color: #dc4a26; }
+  .fold { font-weight: 750; color: #c2410c; }
+  .st { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .st.pend { background: #fff4de; color: #a16207; } .st.sched { background: #e8f1ff; color: #2456d4; } .st.on { background: #e5f8f0; color: #07845b; }
+  .st.off { background: #f1f5f9; color: #64748b; } .st.rej { background: #fdecec; color: #c53030; }
+  .lk { border: 0; background: none; padding: 2px 0; color: #2456d4; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .lk:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lk.danger { color: #d14343; }
+  .ops { display: flex; gap: 12px; }
+  .nowrap { white-space: nowrap; }
+  .empty-cell { text-align: center; color: #7b8aa6; padding: 28px !important; }
+  .reason { margin-top: 4px; font-size: 12px; line-height: 1.5; color: #b91c1c; width: 124px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: help; }
+  .cm-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; }
+  .cm-mask { position: absolute; inset: 0; background: rgba(15, 28, 56, .34); backdrop-filter: blur(4px); }
+  .cm-card { position: relative; width: min(100%, 600px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 18px; background: #fff; border: 1px solid #dbe5f6; box-shadow: 0 24px 60px rgba(20, 42, 92, .22); }
+  .cm-hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eef2f8; }
+  .cm-hd h3 { margin: 0; font-size: 16px; color: #172544; }
+  .cm-x { border: 0; background: transparent; font-size: 20px; color: #64748b; cursor: pointer; }
+  .cm-bd { padding: 18px 20px 20px; display: grid; gap: 14px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13px; color: #334155; }
+  .kv dt { color: #7b8aa6; } .kv dd { margin: 0; }
+  .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.7; }
+  .alert.ok { background: #ecfdf5; color: #047857; } .alert.bad { background: #fef2f2; color: #b91c1c; } .alert.warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .cm-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+  .cm-field input, .cm-field select, .cm-field textarea { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; font-family: inherit; color: #1e293b; background: #fff; }
+  .cm-field input:focus, .cm-field select:focus, .cm-field textarea:focus { outline: none; border-color: #4f7dff; }
+  .cm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cm-err { padding: 9px 12px; border-radius: 10px; background: #fff1f1; border: 1px solid #fbd0d0; color: #b42323; font-size: 13px; }
+  .cm-ft { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #eef2f8; }
+  .toast { position: fixed; left: 50%; top: 84px; z-index: 1200; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px; background: #172b4d; color: #fff; font-size: 13px; }
+  @media (max-width: 960px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cm-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="bento-lite">
+<header class="top-bar admin">
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
+  </div>
+</header>
+<aside class="sidebar admin">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link active" href="agent-audit-list.html" aria-current="page"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon"></span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"></span><span>账户对账</span></a>
+    <a class="sidebar-link" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link" href="consult-list.html"><span class="icon"></span><span>咨询管理</span></a>
+    <a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
+</aside>
+<main class="main-content">
+  <div class="dc-head">
+    <div>
+      <a class="back" href="agent-audit-list.html">← 智能体管理</a>
+      <h2>限时折扣管理</h2>
+      <p>审核开发者提交的限时折扣，设置平台官方智能体折扣；生效中的折扣在门户同时展示原价与折后价。</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="addOfficial">设置官方智能体折扣</button>
+  </div>
+  <div class="kpi-row" id="kpi"></div>
+  <div class="card card-pad">
+    <div class="pills" id="pills" role="tablist" aria-label="状态筛选"></div>
+    <div class="table-wrapper"><table class="table"><thead><tr><th>智能体</th><th>原价 → 折后</th><th>折扣期</th><th>状态</th><th>申请</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <div class="card card-pad">
+    <h3 style="margin:0 0 12px;font-size:16px;color:#172544">操作记录</h3>
+    <div class="table-wrapper"><table class="table"><thead><tr><th>时间</th><th>操作</th><th>对象</th><th>操作人</th></tr></thead><tbody id="logRows"></tbody></table></div>
+  </div>
+</main>
+
+<!-- 审核 -->
+<div class="cm-modal" id="reviewModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+    <div class="cm-hd"><h3 id="rvTitle">审核限时折扣</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <dl class="kv" id="rvInfo"></dl>
+      <div id="rvNew"></div>
+      <div class="alert" id="rvCost"></div>
+      <label class="cm-field"><span>驳回原因（驳回时必填）</span><textarea id="rvReason" rows="2" maxlength="100" placeholder="如：原价明显高于同类智能体，请按实际定价重新提交"></textarea></label>
+      <div class="cm-err" id="rvErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" id="rvReject">驳回</button><button type="button" class="btn btn-primary" id="rvApprove">审核通过</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 终止 -->
+<div class="cm-modal" id="termModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+    <div class="cm-hd"><h3 id="tmTitle">终止限时折扣</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <div class="alert warn" id="tmInfo"></div>
+      <label class="cm-field"><span>终止原因 <em style="color:#e25353;font-style:normal">*</em></span><textarea id="tmReason" rows="2" maxlength="100" placeholder="如：折扣宣传与实际服务不符"></textarea></label>
+      <div class="cm-err" id="tmErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="tmSave">确认终止</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 设置官方智能体折扣 -->
+<div class="cm-modal" id="offModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="ofTitle">
+    <div class="cm-hd"><h3 id="ofTitle">设置官方智能体折扣</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <label class="cm-field"><span>智能体 <em style="color:#e25353;font-style:normal">*</em></span><select id="ofAgent"></select></label>
+      <div class="sub" id="ofBase"></div>
+      <div class="cm-row">
+        <label class="cm-field" id="ofPriceWrap"><span>折后价（彩豆/次）</span><input id="ofPrice" type="number" min="1" step="1"/></label>
+        <label class="cm-field" id="ofRateWrap"><span>折扣（折）</span><input id="ofRate" type="number" min="0.1" max="9.9" step="0.1"/></label>
+      </div>
+      <div class="cm-row">
+        <label class="cm-field"><span>开始日期</span><input id="ofStart" type="date"/></label>
+        <label class="cm-field"><span>结束日期</span><input id="ofEnd" type="date"/></label>
+      </div>
+      <div class="alert" id="ofCheck"></div>
+      <div class="cm-err" id="ofErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="ofSave">保存并生效</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+  var AD = window.AgentDiscount, M = window.CYMarket;
+  var $ = function(id){ return document.getElementById(id); }, esc = AD.esc;
+  if (new URLSearchParams(location.search).get('bpreset') === '1') AD.reset();
+  var filter = new URLSearchParams(location.search).get('status') || 'all', curId = null;
+  var FILTERS = [['all', '全部'], ['pending', '待审核'], ['active', '进行中'], ['scheduled', '待生效'], ['done', '已结束'], ['closed2', '已驳回 / 终止']];
+  function bucket(s){ return s === 'ended' || s === 'closed' || s === 'withdrawn' ? 'done' : s === 'rejected' || s === 'terminated' ? 'closed2' : s; }
+  function toast(m){ var t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(function(){ t.hidden = true; }, 2400); }
+  function priceCell(d){
+    if (d.billMode === 'perCall') return '<span class="price"><s>' + d.base.price.toLocaleString() + '</s><b>' + d.price.toLocaleString() + '</b> 彩豆/次</span>';
+    var dr = Math.round(d.base.rate * d.rate * 1000) / 1000;
+    var range = d.base.tkMin ? '<div class="sub">预估约 ' + AD.num(d.base.tkMin / 1000 * d.base.rate * d.rate) + '~' + AD.num(d.base.tkMax / 1000 * d.base.rate * d.rate) + ' 彩豆/次</div>' : '';
+    return '<span class="price">每千 token <s>' + d.base.rate + '</s><b>' + dr + '</b> 彩豆</span>' + range;
+  }
+  function render(){
+    var all = AD.items(), count = { all: all.length };
+    all.forEach(function(d){ var b = bucket(AD.state(d)); count[b] = (count[b] || 0) + 1; });
+    $('kpi').innerHTML = [['pending', '待审核', 'k-warn'], ['active', '进行中', 'k-ok'], ['scheduled', '待生效', ''], ['done', '已结束', '']].map(function(k){
+      return '<div class="kpi-card"><b class="' + k[2] + '">' + (count[k[0]] || 0) + '</b><span>' + k[1] + '</span></div>';
+    }).join('');
+    $('pills').innerHTML = FILTERS.map(function(f){ return '<button type="button" class="pill' + (filter === f[0] ? ' active' : '') + '" data-f="' + f[0] + '">' + f[1] + '（' + (count[f[0]] || 0) + '）</button>'; }).join('');
+    var list = all.filter(function(d){ return filter === 'all' || bucket(AD.state(d)) === filter; });
+    $('rows').innerHTML = list.length ? list.map(function(d){
+      var s = AD.state(d), st = AD.STATE[s], ops = [];
+      if (s === 'pending') ops.push('<button type="button" class="lk" data-act="review" data-id="' + d.id + '">审核</button>');
+      if (s === 'scheduled' || s === 'active') {
+        if (d.owner === 'platform') ops.push('<button type="button" class="lk" data-act="end" data-id="' + d.id + '">提前结束</button>');
+        else ops.push('<button type="button" class="lk danger" data-act="term" data-id="' + d.id + '">终止</button>');
+      }
+      var mk = M && M.agents.filter(function(a){ return a.id === d.agentId; })[0];
+      if (mk && (s === 'active' || s === 'scheduled')) ops.push('<a class="lk" href="../user/agent-view.html?id=' + encodeURIComponent(d.agentId) + '" target="_blank" rel="noopener">门户查看 ↗</a>');
+      return '<tr><td><div class="nm">' + esc(d.agentName) + '<span class="tag ' + (d.owner === 'platform' ? 'official">平台官方' : 'partner">生态伙伴') + '</span>' + (d.isNewListing ? '<span class="tag new">新上架</span>' : '') + '</div><div class="sub">' + esc(d.ownerName) + '</div></td>' +
+        '<td>' + priceCell(d) + '<div class="sub"><span class="fold">' + AD.fold(d.rate) + '</span> · ' + (d.billMode === 'perCall' ? '按次计费' : '按 Token 计费') + '</div></td>' +
+        '<td class="nowrap">' + d.start + '<div class="sub">至 ' + d.end + '（' + (AD.days(d.start, d.end) + 1) + ' 天）</div></td>' +
+        '<td><span class="st ' + st.cls + '">' + st.label + '</span>' + (d.reason ? '<div class="reason" title="' + esc(d.reason) + '">' + esc(d.reason) + '</div>' : '') + '</td>' +
+        '<td class="nowrap">' + esc(d.submittedAt) + '<div class="sub">' + esc(d.submittedBy) + (d.renewOf ? ' · 续期' : '') + '</div></td>' +
+        '<td><div class="ops">' + (ops.join('') || '<span class="sub">—</span>') + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-cell">暂无该状态的折扣</td></tr>';
+    var l = AD.logs().slice(0, 10);
+    $('logRows').innerHTML = l.length ? l.map(function(x){ return '<tr><td class="nowrap">' + esc(x.time) + '</td><td>' + esc(x.action) + '</td><td>' + esc(x.target) + '</td><td>' + esc(x.by) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="4" class="empty-cell">暂无操作记录</td></tr>';
+  }
+  function open(id){ $(id).hidden = false; }
+  function close(id){ $(id).hidden = true; }
+  document.querySelectorAll('.cm-modal').forEach(function(m){ m.addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) close(m.id); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.querySelectorAll('.cm-modal').forEach(function(m){ m.hidden = true; }); });
+  function err(id, m){ $(id).hidden = !m; $(id).textContent = m || ''; }
+
+  /* 审核 */
+  function openReview(id){
+    var d = AD.find(id); curId = id;
+    var q = AD.quote(d);
+    $('rvInfo').innerHTML = '<dt>智能体</dt><dd>' + esc(d.agentName) + '（' + esc(d.ownerName) + '）</dd>' +
+      '<dt>计费方式</dt><dd>' + (d.billMode === 'perCall' ? '按次计费' : '按 Token 计费') + '</dd>' +
+      '<dt>原价 → 折后</dt><dd>' + priceCell(d) + ' · <span class="fold">' + AD.fold(d.rate) + '</span></dd>' +
+      '<dt>折扣期</dt><dd>' + d.start + ' 至 ' + d.end + '（' + (AD.days(d.start, d.end) + 1) + ' 天）</dd>' +
+      '<dt>申请</dt><dd>' + esc(d.submittedAt) + ' · ' + esc(d.submittedBy) + (d.renewOf ? ' · 续期' : '') + '</dd>';
+    $('rvNew').innerHTML = d.isNewListing ? '<div class="alert warn">新上架智能体带折扣：请核对原价是否与同类智能体及服务内容相符，防止先抬高原价再打折（虚标原价）。</div>' : '';
+    $('rvCost').className = 'alert ' + (q.ok ? 'ok' : 'bad');
+    $('rvCost').textContent = (q.ok ? '✓ 成本底线：' : '⚠ 成本底线：') + q.msg;
+    $('rvReason').value = ''; err('rvErr', '');
+    $('rvApprove').disabled = !q.ok;
+    open('reviewModal');
+  }
+  $('rvApprove').addEventListener('click', function(){
+    try { var d = AD.approve(curId, '管理员'); close('reviewModal'); render(); toast(AD.state(d) === 'active' ? '已通过，折扣已生效' : '已通过，将于 ' + d.start + ' 生效'); } catch (e) { err('rvErr', e.message); }
+  });
+  $('rvReject').addEventListener('click', function(){
+    try { AD.reject(curId, $('rvReason').value, '管理员'); close('reviewModal'); render(); toast('已驳回，申请人可修改后重新提交'); } catch (e) { err('rvErr', e.message); }
+  });
+
+  /* 终止 */
+  function openTerm(id){
+    var d = AD.find(id); curId = id;
+    $('tmInfo').textContent = '终止后立即恢复原价，门户不再展示折扣。' + d.agentName + ' · ' + AD.fold(d.rate) + ' · ' + d.start + ' 至 ' + d.end;
+    $('tmReason').value = ''; err('tmErr', '');
+    open('termModal');
+  }
+  $('tmSave').addEventListener('click', function(){
+    try { AD.terminate(curId, $('tmReason').value, '管理员'); close('termModal'); render(); toast('已终止，已恢复原价'); } catch (e) { err('tmErr', e.message); }
+  });
+
+  /* 官方智能体折扣 */
+  var OFFICIAL = (M ? M.agents : []).filter(function(a){ return M.source(a) === 'official' && a.pv !== null; });
+  function baseOf(a){
+    if (a.bill === '按次') return { billMode: 'perCall', base: { price: a.pv, tokens: 100000 } };
+    var m = /约?\s*([\d.]+)(?:\s*~\s*([\d.]+))?/.exec(a.price), lo = Number(m[1]), hi = Number(m[2] || m[1]);
+    return { billMode: 'token', base: { rate: 1, tkMin: lo * 1000, tkMax: hi * 1000 } };
+  }
+  function ofInput(){
+    var a = OFFICIAL.filter(function(x){ return x.id === $('ofAgent').value; })[0], b = baseOf(a);
+    return { agentId: a.id, agentName: a.name, owner: 'platform', ownerName: '平台官方', billMode: b.billMode, base: b.base,
+      price: b.billMode === 'perCall' ? Number($('ofPrice').value) : undefined,
+      rate: b.billMode === 'token' ? Math.round(Number($('ofRate').value) * 10) / 100 : undefined,
+      start: $('ofStart').value, end: $('ofEnd').value };
+  }
+  function ofRefresh(){
+    var inp = ofInput(), a = OFFICIAL.filter(function(x){ return x.id === inp.agentId; })[0];
+    $('ofPriceWrap').hidden = inp.billMode !== 'perCall'; $('ofRateWrap').hidden = inp.billMode !== 'token';
+    var open = AD.openFor(inp.agentId);
+    $('ofBase').textContent = '原价 ' + a.price + ' · ' + a.bill + (open ? '；当前已有' + AD.STATE[AD.state(open)].label + '的折扣（' + AD.fold(open.rate) + '，至 ' + open.end + '）' : '');
+    var filled = inp.billMode === 'perCall' ? $('ofPrice').value : $('ofRate').value;
+    if (!filled) { $('ofCheck').className = 'alert'; $('ofCheck').textContent = '填写折扣后自动核验成本底线'; return; }
+    var q = AD.quote(inp);
+    $('ofCheck').className = 'alert ' + (q.ok ? 'ok' : 'bad'); $('ofCheck').textContent = (q.ok ? '✓ ' : '⚠ ') + q.msg;
+  }
+  $('addOfficial').addEventListener('click', function(){
+    $('ofAgent').innerHTML = OFFICIAL.map(function(a){ return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('');
+    $('ofPrice').value = ''; $('ofRate').value = ''; $('ofStart').value = AD.TODAY; $('ofEnd').value = AD.addDays(AD.TODAY, 29);
+    $('ofStart').min = AD.TODAY; $('ofEnd').min = AD.TODAY; err('ofErr', '');
+    ofRefresh(); open('offModal');
+  });
+  ['ofAgent', 'ofPrice', 'ofRate', 'ofStart', 'ofEnd'].forEach(function(id){ $(id).addEventListener('input', ofRefresh); $(id).addEventListener('change', ofRefresh); });
+  $('ofSave').addEventListener('click', function(){
+    try { var d = AD.submit(ofInput(), '管理员'); close('offModal'); render(); toast(AD.state(d) === 'active' ? '折扣已生效，门户已同步' : '已设置，将于 ' + d.start + ' 生效'); } catch (e) { err('ofErr', e.message); }
+  });
+
+  $('pills').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; render(); });
+  $('rows').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, id = b.dataset.id;
+    if (act === 'review') openReview(id);
+    if (act === 'term') openTerm(id);
+    if (act === 'end') { if (!confirm('提前结束该官方折扣？结束后立即恢复原价。')) return; AD.endEarly(id, '管理员'); render(); toast('已提前结束，已恢复原价'); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

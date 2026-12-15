@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台智能体限时折扣 PRD（V1.0） - 彩翼平台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
+</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/agent-square.html" target="_blank">智能体广场</a><a href="developer/agent-add.html" target="_blank">开发者发布</a><a href="admin/agent-discount.html?bpreset=1" target="_blank">运营审核</a><a href="docs/智能体折扣PRD.md">Markdown 源文档</a><a href="docs/智能体折扣原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 折扣规则</a><a href="#section-13">6. 开发者端</a><a href="#section-17">7. 平台运营端「限时折扣管理」</a><a href="#section-23">8. 门户展示</a><a href="#section-28">9. 扣费、结算与开票</a><a href="#section-29">10. 消费记录</a><a href="#section-30">11. 通知</a><a href="#section-31">12. 数据</a><a href="#section-32">13. 异常与边界</a><a href="#section-33">14. 埋点与指标</a><a href="#section-34">15. 验收清单</a><a href="#section-35">16. 待确认事项</a><a href="#section-36">17. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台智能体限时折扣 PRD（V1.0）</h1>
+<p>版本：V1.0 · 日期：2026-12-15 · 范围：开发者端（发布、编辑、列表）、平台运营端「限时折扣管理」、门户（智能体广场、智能体详情、调用前提示）、企业用户端消费记录。</p>
+<p>关联规则：计费方式与算力成本见《智能体双模式计费与新用户免费体验产品方案》；彩豆扣减顺序、本金分摊、开票与分账见《彩翼平台收费方案 PRD》V2.2；分佣比例见《分佣按开发者配置》方案。</p>
+<h2 id="section-2">1. 背景与目标</h2>
+<p>开发者目前只能直接改价，没有“限时优惠”的手段：降价后用户看不出是优惠，到期还要手动改回；平台也没有统一的促销审核和展示规则。本期支持智能体限时折扣：开发者发布或编辑智能体时自行设定折扣，平台审核后生效，门户同时展示原价与折后价，到期自动恢复原价。</p>
+<p>目标：</p>
+<ol>
+<li>开发者可自主促销，新智能体上架即可带折扣获取首批用户。</li>
+<li>用户在广场、详情、调用前都能看到原价、折后价和截止日期，扣费与展示一致。</li>
+<li>防止亏本与虚标：折后价不低于成本底线，折扣期间原价锁定，新上架原价经审核核对。</li>
+<li>折扣不改变现有结算口径：按实扣彩豆分账、开票，免费体验与套餐赠送次数不受影响。</li>
+</ol>
+<p>成功标准：折扣到期、提前结束、终止后，门户与扣费在同一时刻恢复原价；任一笔折扣期内的消费可追溯到折扣单；没有低于成本底线的折扣生效。</p>
+<h2 id="section-3">2. 范围</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本期范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>折扣形式</td>
+<td>按次计费填折后价；按 Token 计费填折扣（0.1–9.9 折）</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>限时折扣，起止日期必填，单次最长 90 天，到期自动恢复原价；可提前结束、续期</td>
+</tr>
+<tr>
+<td>开发者端</td>
+<td>发布智能体时可设置折扣（新上架直接带折扣）；编辑页查看当前折扣、提前结束、续期、撤回申请；列表显示折扣状态</td>
+</tr>
+<tr>
+<td>平台审核</td>
+<td>开发者折扣须平台审核；运营可终止折扣；平台官方智能体折扣由运营直接设置</td>
+</tr>
+<tr>
+<td>门户展示</td>
+<td>智能体广场卡片、我的收藏、详情页定价卡、调用前提示、使用手册页计费信息；价格排序按折后价</td>
+</tr>
+<tr>
+<td>扣费与结算</td>
+<td>按折后彩豆扣费；分账、开票、本金分摊按实扣彩豆；消费记录保存折扣快照</td>
+</tr>
+<tr>
+<td>排除</td>
+<td>优惠券、满减、会员价、阶梯价、按用户或机构定向折扣、限量秒杀、多个折扣叠加、单独计价智能体的折扣、折扣预告（未开始的折扣不提前展示）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-4">3. 用户与场景</h2>
+<ol>
+<li>开发者上架「招标文件智能比对智能体」，原价 10,000 彩豆/次，上架同时申请 1 折（1,000 彩豆/次）57 天，用于获取首批用户。</li>
+<li>开发者给已上架的「星号条款一键提取智能体」设置 8 折一个月；到期前续期一个月。</li>
+<li>运营审核新上架智能体的折扣，发现原价明显高于同类，驳回并说明原因。</li>
+<li>运营在平台官方「家具采购项目自动比价智能体」上设置 5 折至年底，保存即生效。</li>
+<li>采购人在智能体广场看到“限时 5 折 · 12-31 截止”，点进详情确认折后价后调用，消费记录里看到原价、折扣与实扣。</li>
+<li>用户投诉某折扣宣传与实际服务不符，运营终止该折扣，智能体立即恢复原价。</li>
+</ol>
+<h2 id="section-5">4. 角色权限</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开发者（有智能体发布 / 编辑权限）</td>
+<td>为本机构智能体提交折扣、续期；撤回待审核申请；提前结束待生效或进行中的折扣</td>
+</tr>
+<tr>
+<td>平台运营（智能体管理）</td>
+<td>查看全部折扣；审核通过 / 驳回；终止开发者折扣；设置、提前结束平台官方智能体折扣</td>
+</tr>
+<tr>
+<td>用户</td>
+<td>在门户与工作台查看折后价并按折后价调用</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有操作服务端校验权限并留痕；开发者只能操作本机构的智能体。</p>
+<h2 id="section-6">5. 折扣规则</h2>
+<h3 id="section-7">5.1 折扣形式</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>计费方式</th>
+<th>开发者填写</th>
+<th>系统计算</th>
+<th>门户展示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按次计费</td>
+<td>折后价（整数彩豆，≥ 1，低于原价）</td>
+<td>折扣 = 折后价 ÷ 原价，显示“X 折”</td>
+<td><s>原价</s> 折后价 彩豆/次</td>
+</tr>
+<tr>
+<td>按 Token 计费</td>
+<td>折扣（0.1–9.9 折，最多一位小数）</td>
+<td>折后换算率 = 原换算率 × 折扣；预估区间同比例折算</td>
+<td>每千 token <s>原换算率</s> 折后换算率；预估约 x~y 彩豆/次</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>折扣显示保留一位小数（四舍五入），如 7 ÷ 30 显示“2.3 折”；按次计费以折后价扣费，不按折扣反算。</li>
+<li>折扣不低于 0.1 折。</li>
+</ul>
+<h3 id="section-8">5.2 时间</h3>
+<ol>
+<li>开始日期不早于今天，结束日期不早于开始日期，起止含当天，单次最长 90 天。</li>
+<li>折扣期为开始日 00:00:00 至结束日 23:59:59（北京时间）。</li>
+<li>到期自动恢复原价；需要延长时提交续期（5.6）。</li>
+</ol>
+<h3 id="section-9">5.3 原价与锁定</h3>
+<ol>
+<li>原价即智能体当前生效的定价（按次的每次价格，或按 Token 的换算率），不单独填写“划线价”。</li>
+<li>折扣处于待审核、待生效、进行中时，原价与计费方式不能修改；编辑页锁定这些字段，并说明当前折扣（状态、折扣、起止日期），提前结束或撤回后解锁。</li>
+<li>新上架智能体可以直接带折扣提交。审核时一并核对原价是否合理，防止先抬高原价再打折（虚标原价）。</li>
+</ol>
+<h3 id="section-10">5.4 成本底线</h3>
+<p>折扣不能让每次调用亏损：</p>
+<ul>
+<li>按次计费：折后价 × 开发者分成比例 ≥ 单次预估算力成本（单次预估 token ÷ 1,000 × 算力成本单价）。</li>
+<li>按 Token 计费：折后换算率 × 开发者分成比例 ≥ 算力成本单价（当前 0.1 彩豆 / 千 token）。</li>
+</ul>
+<p>开发者分成比例取该开发者生效中的分佣配置。原型沿用开发者发布页现有口径（80%）演示，见 Q1。不满足时开发者端实时提示且不能提交，运营审核时重新校验，不满足不能通过。算力成本单价、分成比例变化后，已生效的折扣不受影响，新提交和待审核的按新值校验。</p>
+<h3 id="section-11">5.5 状态</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>进入条件</th>
+<th>门户与扣费</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>待审核</td>
+<td>开发者提交</td>
+<td>按原价</td>
+</tr>
+<tr>
+<td>待生效</td>
+<td>审核通过（或官方设置）且未到开始日</td>
+<td>按原价</td>
+</tr>
+<tr>
+<td>进行中</td>
+<td>已通过且在折扣期内</td>
+<td>展示并按折后价扣费</td>
+</tr>
+<tr>
+<td>已结束</td>
+<td>过了结束日</td>
+<td>恢复原价</td>
+</tr>
+<tr>
+<td>已提前结束</td>
+<td>开发者或运营（官方智能体）提前结束</td>
+<td>立即恢复原价</td>
+</tr>
+<tr>
+<td>已撤回</td>
+<td>开发者撤回待审核申请</td>
+<td>按原价</td>
+</tr>
+<tr>
+<td>已驳回</td>
+<td>运营驳回（原因必填）</td>
+<td>按原价</td>
+</tr>
+<tr>
+<td>已终止</td>
+<td>运营终止待生效或进行中的折扣（原因必填）</td>
+<td>立即恢复原价</td>
+</tr>
+</tbody>
+</table></div>
+<p>待生效、进行中、已结束由“审核结果 + 当前日期”计算得出，不依赖定时任务改状态；生效与恢复以调用时刻判定。</p>
+<h3 id="section-12">5.6 同一智能体的折扣数量与续期</h3>
+<ol>
+<li>同一智能体同时只能有一个未结束的折扣（待审核、待生效、进行中）。</li>
+<li>例外：进行中或待生效的折扣可同时有一条续期申请，同一时间只能有一条待处理的续期。</li>
+<li>续期按当前折扣预填：开始日 = 当前结束日的次日，时长与当前相同（最长 90 天），折扣可修改；开始日须晚于当前结束日，续期同样需要审核。</li>
+<li>续期审核通过后与当前折扣首尾相接，门户截止日期在当前折扣结束后切换为续期的截止日期。</li>
+</ol>
+<h2 id="section-13">6. 开发者端</h2>
+<h3 id="section-14">6.1 发布智能体</h3>
+<p>计费设置下方新增「设置限时折扣」区块，默认不勾选：</p>
+<ul>
+<li>勾选后按计费方式显示一个输入项：按次「折后价（彩豆/次）」，下方显示“原价 X 彩豆/次”；按 Token「折扣（折）」。</li>
+<li>开始日期默认今天，结束日期默认 30 天后。</li>
+<li>实时校验区：通过时显示折后价（或折后换算率与预估区间）和成本底线结果；不通过时说明原因。</li>
+<li>折扣说明（4 条）：原价即上方定价、折扣期间不能改价；成本底线；随审核生效；按折后价扣费、按实扣结算、免费体验与套餐赠送照常。</li>
+<li>提交时先校验计费，再校验折扣；智能体与折扣一同进入审核，折扣标记为「新上架」。</li>
+</ul>
+<h3 id="section-15">6.2 编辑智能体</h3>
+<ul>
+<li>区块顶部列出该智能体所有未结束的折扣（进行中、待生效、待审核各一行）：折扣、起止日期、状态。</li>
+<li>进行中 / 待生效：「提前结束」（二次确认，立即恢复原价）、「续期」（已有待处理续期时不显示）。</li>
+<li>待审核：「撤回」（二次确认）。</li>
+<li>有未结束的折扣时，原价与计费方式锁定；没有时可新设折扣，规则同 6.1。</li>
+<li>提交变更后，折扣申请进入「限时折扣管理」待审核。</li>
+</ul>
+<h3 id="section-16">6.3 智能体列表</h3>
+<p>有折扣的智能体卡片下显示一行：“限时 X 折 · 状态 · 开始 至 结束”。提交带折扣的智能体后提示“已提交审核：智能体与限时折扣将一并审核，审核通过后按设定日期生效”。</p>
+<h2 id="section-17">7. 平台运营端「限时折扣管理」</h2>
+<h3 id="section-18">7.1 入口与列表</h3>
+<ul>
+<li>入口：「智能体管理」页头「限时折扣管理」按钮，显示待审核数（如“限时折扣管理（2 待审核）”）。</li>
+<li>统计卡：待审核、进行中、待生效、已结束。</li>
+<li>状态筛选：全部 / 待审核 / 进行中 / 待生效 / 已结束（含已提前结束、已撤回）/ 已驳回·终止，显示各自数量。</li>
+<li>列表列：智能体（来源标签「平台官方 / 生态伙伴」、「新上架」标签、开发方）｜原价 → 折后（折扣、计费方式、按 Token 的预估区间）｜折扣期（含天数）｜状态（驳回 / 终止原因，最多两行，悬停看全文）｜申请（时间、申请人、是否续期）｜操作。</li>
+<li>操作：待审核「审核」；开发者的待生效 / 进行中「终止」；官方智能体的待生效 / 进行中「提前结束」；待生效 / 进行中「门户查看 ↗」。</li>
+</ul>
+<h3 id="section-19">7.2 审核</h3>
+<p>审核弹窗展示：智能体与开发方、计费方式、原价 → 折后与折扣、折扣期与天数、申请时间与申请人（是否续期）、成本底线校验结果。</p>
+<ul>
+<li>新上架带折扣时显示提醒：核对原价是否与同类智能体及服务内容相符。</li>
+<li>审核通过：成本底线不满足时按钮不可用；通过时再次校验同一智能体没有其他未结束折扣、结束日期未过。开始日已到则立即生效，否则显示“将于 X 生效”。</li>
+<li>驳回：原因必填（≤ 100 字），开发者可修改后重新提交。</li>
+<li>待审核期间开始日已过：通过后立即生效，结束日期不变；结束日期已过只能驳回。</li>
+</ul>
+<h3 id="section-20">7.3 终止</h3>
+<p>开发者的待生效或进行中折扣可终止：原因必填（≤ 100 字），终止后立即恢复原价，门户不再展示；原因在列表和开发者端可见。</p>
+<h3 id="section-21">7.4 平台官方智能体折扣</h3>
+<p>「设置官方智能体折扣」：选择平台官方智能体（不含单独计价），显示原价与计费方式，以及已有未结束的折扣；填写折后价或折扣、起止日期；实时校验成本底线；「保存并生效」不需要审核，到开始日生效。官方折扣可提前结束，不能终止。</p>
+<h3 id="section-22">7.5 操作记录</h3>
+<p>记录提交、续期、撤回、审核通过、驳回、终止、提前结束、设置官方折扣：时间、操作、对象（智能体、折扣、起止日期）、操作人。</p>
+<h2 id="section-23">8. 门户展示</h2>
+<p>只展示进行中的折扣，待生效的不提前展示。</p>
+<h3 id="section-24">8.1 智能体广场与我的收藏</h3>
+<ul>
+<li>卡片价格：划线原价 + 折后价（红色强调）+ 计费方式，如“<s>30</s> 15 彩豆/次 · 按次”；按 Token 为预估区间折后值。</li>
+<li>标签：“限时 X 折 · MM-DD 截止”，与免费体验标签并列。</li>
+<li>价格排序（从低到高 / 从高到低）按折后价。</li>
+<li>单独计价的智能体不参与折扣。</li>
+</ul>
+<h3 id="section-25">8.2 智能体详情</h3>
+<ul>
+<li>定价卡：上方划线“原价 …”，主价格为折后价，下方标签“限时 X 折 · YYYY-MM-DD 截止”；按 Token 计费的预估区间按折扣折算。</li>
+<li>计费说明补充折扣起止与到期恢复原价。</li>
+</ul>
+<h3 id="section-26">8.3 调用前提示</h3>
+<p>付费调用的提示写明折后价、折扣与原价，如“本次调用将按 15 彩豆/次（限时 5 折，12-31 截止，原价 30 彩豆/次）扣费”。有免费体验次数时先用次数，提示说明次数用完后按折后价扣费。</p>
+<h3 id="section-27">8.4 其他位置</h3>
+<p>服务中心「智能体使用手册」的计费信息同样显示折后价、标签与原价。</p>
+<h2 id="section-28">9. 扣费、结算与开票</h2>
+<ol>
+<li>调用价格以调用发起时刻判定：折扣期内发起的调用按折后价，跨过结束时间仍按发起时的价格。按 Token 计费按实际 token × 折后换算率。</li>
+<li>扣减顺序不变：先用套餐赠送次数，再用新用户免费体验次数，最后扣彩豆（按折后价）。折扣不影响赠送次数和免费体验次数。</li>
+<li>开发者分账、消费开票、本金分摊均以实扣彩豆为基数，与收费方案 PRD 口径一致；折扣让利由开发者承担（按实扣分成），平台官方智能体由平台承担。</li>
+<li>算力成本按实际消耗计，与是否折扣无关。</li>
+</ol>
+<h2 id="section-29">10. 消费记录</h2>
+<ul>
+<li>每笔折扣期内的消费保存折扣快照：折扣单号、原价、折扣、起止日期。</li>
+<li>企业用户端消费记录列表：计费方式后标注“限时 X 折”。</li>
+<li>消费详情「消费概览」新增「限时折扣」：“<s>原价 24.00 彩豆</s> · 5 折 · 实扣 12.00 彩豆”，下方注明折扣起止与“按实扣彩豆结算与开票”。调用失败未扣费时不显示。</li>
+<li>运营端消费记录、开发者结算明细同样可看到折扣快照（字段同上）。</li>
+</ul>
+<h2 id="section-30">11. 通知</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>对象</th>
+<th>方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>审核通过 / 驳回（含原因）</td>
+<td>申请的开发者</td>
+<td>站内信</td>
+</tr>
+<tr>
+<td>折扣被终止（含原因）</td>
+<td>开发方</td>
+<td>站内信 + 短信</td>
+</tr>
+<tr>
+<td>折扣到期前 3 天</td>
+<td>开发方</td>
+<td>站内信，附「续期」入口</td>
+</tr>
+<tr>
+<td>新的折扣申请</td>
+<td>运营</td>
+<td>「限时折扣管理」待审核数、运营概览待处理事项</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-31">12. 数据</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>折扣单</td>
+<td>折扣单号、智能体 ID、来源（开发者 / 平台）、开发方、计费方式、原价快照（按次：每次价格、单次预估 token；按 Token：换算率、预估 token 区间）、折后价（按次）、折扣率、开始日期、结束日期、审核状态、是否新上架、续期来源单号、申请人与时间、审核人与时间、驳回 / 终止原因、结束时间</td>
+</tr>
+<tr>
+<td>折扣状态</td>
+<td>由审核状态 + 当前时间计算：待审核、待生效、进行中、已结束、已提前结束、已撤回、已驳回、已终止</td>
+</tr>
+<tr>
+<td>消费单（新增）</td>
+<td>折扣单号、原价、折扣率、实扣彩豆（已有）</td>
+</tr>
+<tr>
+<td>操作记录</td>
+<td>时间、操作、对象、操作人</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-32">13. 异常与边界</h2>
+<ol>
+<li>并发：同一智能体两人同时提交折扣，后提交的提示“该智能体已有待审核的折扣”；审核时以服务端校验为准。</li>
+<li>新上架被驳回或撤回：随附的折扣申请自动失效（原因“智能体上架未通过”）；折扣先于上架审核通过的，上架后才对外展示。</li>
+<li>智能体下架：进行中、待生效的折扣自动提前结束；重新上架需重新申请。</li>
+<li>审核超时：结束日期已过仍未审核的申请自动失效，不再进入审核。</li>
+<li>修改计费方式或原价：须先提前结束或撤回折扣；变更审核期间不能提交新折扣。</li>
+<li>门户缓存：折扣开始、结束、终止后，卡片与详情刷新即更新；调用扣费以服务端实时价格为准，与页面展示不一致时以调用前提示为准，并提示“价格已更新”。</li>
+<li>精度：按 Token 折后换算率保留 3 位小数，预估区间显示 1 位小数；实扣按现有计费精度。</li>
+<li>成本参数调整：算力成本单价或分成比例变化不影响已生效折扣（5.4）。</li>
+</ol>
+<h2 id="section-33">14. 埋点与指标</h2>
+<p>事件：discount_submit（智能体、计费方式、折扣、天数、是否新上架、是否续期）、discount_review（结果、原因）、discount_terminate、discount_end_early、discount_tag_view（广场曝光）、discount_card_click、discount_detail_view、discount_call（实扣、原价）。</p>
+<p>指标：开发者折扣使用率、审核通过率与驳回原因分布；折扣期内调用量、新增调用用户数、实扣彩豆与折扣前 30 天对比；折扣结束后 30 天的留存调用；新上架带折扣智能体的首月调用量；终止次数与原因。</p>
+<h2 id="section-34">15. 验收清单</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>场景</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC01</td>
+<td>发布 · 按次</td>
+<td>原价 10,000，填折后价 1,000，显示“1 折”、成本校验通过并可提交；折后价 ≥ 原价、非整数、低于成本时不能提交</td>
+</tr>
+<tr>
+<td>DC02</td>
+<td>发布 · 按 Token</td>
+<td>填 5 折，显示折后换算率与预估区间；0.1–9.9 折以外或两位小数不能提交；折后换算率 × 分成比例 &lt; 0.1 时不能提交</td>
+</tr>
+<tr>
+<td>DC03</td>
+<td>日期</td>
+<td>开始早于今天、结束早于开始、超过 90 天时不能提交</td>
+</tr>
+<tr>
+<td>DC04</td>
+<td>输入项随计费方式切换</td>
+<td>按次只显示折后价，按 Token 只显示折扣</td>
+</tr>
+<tr>
+<td>DC05</td>
+<td>新上架带折扣</td>
+<td>提交后运营列表显示「新上架」，审核弹窗提示核对原价</td>
+</tr>
+<tr>
+<td>DC06</td>
+<td>价格锁定</td>
+<td>有待审核、待生效或进行中的折扣时，编辑页原价与计费方式不可改；提前结束或撤回后解锁</td>
+</tr>
+<tr>
+<td>DC07</td>
+<td>同时只能一个</td>
+<td>已有未结束的折扣时不能再提交新折扣（续期除外）</td>
+</tr>
+<tr>
+<td>DC08</td>
+<td>续期</td>
+<td>预填开始日为当前结束日次日；开始日不晚于当前结束日时不能提交；已有续期申请时不显示「续期」</td>
+</tr>
+<tr>
+<td>DC09</td>
+<td>撤回 / 提前结束</td>
+<td>待审核撤回为「已撤回」；待生效、进行中提前结束为「已提前结束」，门户立即恢复原价</td>
+</tr>
+<tr>
+<td>DC10</td>
+<td>审核通过</td>
+<td>未到开始日为「待生效」，已到为「进行中」；成本不满足时不能通过；结束日期已过不能通过</td>
+</tr>
+<tr>
+<td>DC11</td>
+<td>驳回</td>
+<td>原因必填；列表与开发者端显示原因</td>
+</tr>
+<tr>
+<td>DC12</td>
+<td>终止</td>
+<td>仅开发者的待生效 / 进行中可终止，原因必填，门户立即恢复原价</td>
+</tr>
+<tr>
+<td>DC13</td>
+<td>官方折扣</td>
+<td>运营设置后无需审核，按开始日生效；可提前结束</td>
+</tr>
+<tr>
+<td>DC14</td>
+<td>广场卡片</td>
+<td>进行中折扣显示划线原价、折后价、“限时 X 折 · MM-DD 截止”；待生效、待审核不显示</td>
+</tr>
+<tr>
+<td>DC15</td>
+<td>排序</td>
+<td>价格排序按折后价</td>
+</tr>
+<tr>
+<td>DC16</td>
+<td>详情与调用前提示</td>
+<td>定价卡与提示显示原价、折后价、截止日期；按 Token 预估区间按折扣折算</td>
+</tr>
+<tr>
+<td>DC17</td>
+<td>扣费</td>
+<td>折扣期内按折后价扣费；先用套餐赠送与免费体验次数；跨结束时间的调用按发起时价格</td>
+</tr>
+<tr>
+<td>DC18</td>
+<td>消费记录</td>
+<td>列表标注“限时 X 折”；详情显示原价 / 折扣 / 实扣与折扣期；分账、开票按实扣</td>
+</tr>
+<tr>
+<td>DC19</td>
+<td>运营列表</td>
+<td>统计卡、状态筛选数量正确；驳回原因两行截断、悬停全文</td>
+</tr>
+<tr>
+<td>DC20</td>
+<td>操作记录</td>
+<td>各操作留痕，含对象与操作人</td>
+</tr>
+<tr>
+<td>DC21</td>
+<td>入口</td>
+<td>「智能体管理」页头显示待审核数并可进入</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-35">16. 待确认事项</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>事项</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>成本底线用的分成比例：开发者发布页现按 80% 测算，分佣方案平台默认为开发者 70%</td>
+<td>统一取该开发者生效中的分佣比例；同时修正发布页的 80% 文案</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>平台官方智能体的成本底线</td>
+<td>平台不分成，建议放宽为“折后价 ≥ 单次预估算力成本”；原型暂与开发者同口径</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>防止“先涨价再打折”</td>
+<td>原价调整生效后 30 天内不能申请折扣（新上架除外，由审核核对原价）</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>审核时效</td>
+<td>2 个工作日内审核；结束日期已过自动失效（第 13 节）</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>审核时的同类价格参考</td>
+<td>审核弹窗展示同功能类型智能体的价格区间，辅助判断虚标原价</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>到期提醒与终止通知的短信模板</td>
+<td>复用平台现有短信通道，模板含智能体名称、折扣与截止日期</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-36">17. 交付与接入</h2>
+<p><strong>原型入口</strong>（运营端 <code>bpreset=1</code> 重置折扣演示数据）：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>视角</th>
+<th>地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>智能体广场</td>
+<td><code>user/agent-square.html</code></td>
+</tr>
+<tr>
+<td>智能体详情（按次 / 按 Token）</td>
+<td><code>user/agent-view.html?id=compare</code>、<code>user/agent-view.html?id=star</code></td>
+</tr>
+<tr>
+<td>消费记录 / 详情</td>
+<td><code>user/consumption-list.html?ws=org&amp;bpreset=1</code>、<code>user/consumption-view.html?order=USE20261106091845&amp;ws=org</code></td>
+</tr>
+<tr>
+<td>开发者发布 / 编辑 / 列表</td>
+<td><code>developer/agent-add.html</code>、<code>developer/agent-edit.html</code>、<code>developer/agent-list.html</code></td>
+</tr>
+<tr>
+<td>运营端限时折扣管理</td>
+<td><code>admin/agent-discount.html?bpreset=1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>原型边界</strong>：折扣数据存于浏览器 <code>localStorage</code>（<code>caiyi.discount.v1</code>），业务日期固定 2026-11-18；开发者端演示智能体与门户广场为两套数据，编辑页固定演示“合规监测智能体”；消费记录只在一条演示记录上展示折扣快照；通知、下架联动、审核超时未在原型演示。</p>
+<p><strong>验证</strong>：单元测试 <code>tests/agent-discount.test.cjs</code>（6 项）覆盖状态计算、门户价格展示与排序值、成本底线、日期与重叠校验、审核 / 驳回 / 终止 / 价格锁定、官方折扣、新上架、续期、提前结束与撤回；浏览器端到端覆盖第 15 节主要场景。</p>
+<p><strong>实施顺序</strong>：折扣单数据模型与状态计算 → 计费服务按调用时刻取价、消费单折扣快照 → 开发者端设置与编辑 → 运营端审核、终止、官方折扣 → 门户广场、详情、调用前提示 → 消费记录与结算明细 → 通知与埋点。</p>
+<p>原型说明见《智能体折扣原型说明》（<code>docs/智能体折扣原型说明.md</code>）。</p></article></main></body></html>

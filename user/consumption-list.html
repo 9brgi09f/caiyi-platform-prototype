@@ -47,7 +47,7 @@ function render(){
   document.getElementById('rows').innerHTML=rows.slice((conPage-1)*CON_SIZE,conPage*CON_SIZE).map(function(r){
     var fl=r.flow, failed=B.isFailed(fl), inv=INV[fl.meta.invoice], d=fl.time.split(' ');
     return '<tr><td><div class="order">'+B.esc(fl.orderNo)+'</div></td><td>'+d[0]+'<br/><span class="sub">'+d[1]+'</span></td>'+
-      '<td><div class="agent-name">'+B.esc(fl.title)+'</div><div class="sub">'+fl.meta.billing+'</div></td>'+
+      '<td><div class="agent-name">'+B.esc(fl.title)+'</div><div class="sub">'+fl.meta.billing+(fl.meta.discount?' · <span style="color:#c2410c">限时 '+B.esc(fl.meta.discount.fold)+'</span>':'')+'</div></td>'+
       (personal?'':'<td data-member-col><span class="mem">'+B.esc(fl.who)+'</span></td>')+
       '<td><span class="amt'+(failed?' zero':'')+'">'+(failed?'0.00':'−'+B.fmt(-r.delta))+'</span></td>'+
       '<td>'+sources(fl)+'</td><td>'+B.fmt(r.before)+'<div class="sub">→ '+B.fmt(r.after)+'</div></td>'+

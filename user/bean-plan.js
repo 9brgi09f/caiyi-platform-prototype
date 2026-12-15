@@ -305,7 +305,7 @@
         f('2026-09-18 10:31:08', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20260918103108', planId: P, plan: -860, meta: cm('按次计费', 'Web', 'pending') }),
         f('2026-10-12 14:05:22', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20261012140522', planId: P, plan: -1045.6, meta: cm('Token 计费', 'API', 'eligible') }),
         f('2026-10-26 16:40:11', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20261026164011', planId: P, plan: -210.4, meta: cm('Token 计费', 'Web', 'eligible') }),
-        f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: cm('Token 计费', 'Web', 'eligible') })
+        f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: Object.assign(cm('Token 计费', 'Web', 'eligible'), { discount: { orig: 24, fold: '5 折', start: '2026-11-01', end: '2026-11-30' } }) })
       ],
       plans: [
         { id: P, cycle: 'year', tier: 'basic', name: '基础版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, upgrades: [] }
@@ -352,7 +352,7 @@
     };
   }
 
-  function seed() { return { version: 9, org: seedOrg(), personal: seedPersonal() }; }
+  function seed() { return { version: 10, org: seedOrg(), personal: seedPersonal() }; }
 
   // ---------- 状态 ----------
   var memoryState = null;
@@ -362,7 +362,7 @@
       var raw = localStorage.getItem(STATE_KEY);
       if (raw) {
         var s = JSON.parse(raw);
-        if (s && s.version === 9 && s.org && s.personal) { memoryState = s; return s; }
+        if (s && s.version === 10 && s.org && s.personal) { memoryState = s; return s; }
       }
     } catch (_) { /* 重新初始化 */ }
     if (memoryState) return memoryState;

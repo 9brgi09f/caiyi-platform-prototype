@@ -6,6 +6,7 @@
 <title>智能体广场 · 彩翼平台</title>
 <link rel="stylesheet" href="agent-market.css"/>
 <script src="../agent-taxonomy.js"></script>
+<script src="agent-discount.js"></script>
 <script src="agent-market.js"></script>
 <script src="bean-plan.js"></script>
 <script src="service-center-content.js"></script>
@@ -227,6 +228,8 @@ select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
   var state = { zone: params.get('zone') === 'soe' ? 'soe' : 'gov', func: 'all', role: 'all', stage: 'all', src: 'all', sort: 'usage', q: params.get('q') || '', fav: false };
   if (state.q) $('#q').value = state.q;
 
+  // 价格排序按折后价（有进行中的限时折扣时）
+  function pvOf(x){ return window.AgentDiscount ? AgentDiscount.effectivePv(x) : x.pv; }
   function list(){
     var q = state.q.trim().toLowerCase();
     var a = M.agents.filter(function(x){
@@ -240,8 +243,8 @@ select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
     });
     var up = function(v){ return v === null ? Infinity : v; }, down = function(v){ return v === null ? -1 : v; };
     a.sort(function(x, y){
-      if (state.sort === 'price') return up(x.pv) - up(y.pv) || y.users - x.users;
-      if (state.sort === 'price-desc') return down(y.pv) - down(x.pv) || y.users - x.users;
+      if (state.sort === 'price') return up(pvOf(x)) - up(pvOf(y)) || y.users - x.users;
+      if (state.sort === 'price-desc') return down(pvOf(y)) - down(pvOf(x)) || y.users - x.users;
       return y.users - x.users;
     });
     return a;

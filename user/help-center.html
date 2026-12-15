@@ -6,6 +6,7 @@
 <title>服务中心 · 彩翼公共采购智能体协同管理平台</title>
 <link href="bean-plan.css" rel="stylesheet"/>
 <script src="../agent-taxonomy.js"></script>
+<script src="agent-discount.js"></script>
 <script src="agent-market.js"></script>
 <script src="bean-plan.js"></script>
 <script src="service-center-content.js"></script>
@@ -383,6 +384,12 @@ a{color:inherit;}
     $('nav').innerHTML = html;
   }
 
+  // 计费文案：有进行中的限时折扣时显示折后价与原价
+  function priceText(a){
+    if (a.pv === null) return '单独计价';
+    var dv = window.AgentDiscount ? AgentDiscount.priceView(a) : null;
+    return dv ? dv.disc + ' · ' + a.bill + '（' + dv.tag + '，原价 ' + dv.orig + '）' : a.price + ' · ' + a.bill;
+  }
   function fileIcon(){ return '<span class="ic">PDF</span>'; }
   function manualPanel(it){
     var a = it.agent;
@@ -391,7 +398,7 @@ a{color:inherit;}
     var icon = a && M ? M.card(a).match(/<div class="mkt-icon">[\s\S]*?<\/svg><\/div>/) : null;
     var roles = a ? a.roles.map(function(r){ return lbl('roles', r); }).join('、') : '—';
     var stages = a ? (a.stages.length === 3 ? '全阶段' : a.stages.map(function(s){ return lbl('stages', s); }).join('、')) : '—';
-    var price = a ? (a.pv === null ? '单独计价' : a.price + ' · ' + a.bill) : '—';
+    var price = a ? priceText(a) : '—';
     return '<span class="p-tag">智能体使用手册</span>' +
       '<div class="man-head">' + (icon ? icon[0] : '') + '<div><h2>' + esc(it.title) + '</h2><span class="src ' + srcCls + '">' + (srcCls === 'official' ? '平台官方' : '生态伙伴') + '</span></div></div>' +
       (a ? '<p class="p-body" style="margin-top:14px">' + esc(a.desc) + '</p>' : '') +
@@ -441,7 +448,7 @@ a{color:inherit;}
       '<div class="man-head">' + (icon ? icon[0] : '') + '<div><h2>' + esc(a.name) + '</h2><span class="src ' + src + '">' + (src === 'official' ? '平台官方' : '生态伙伴') + '</span></div></div>' +
       '<div class="notice info">该智能体暂未提供使用手册。可以先查看下面的简介直接使用，遇到问题联系客服。</div>' +
       '<p class="p-body" style="margin-top:14px">' + esc(a.desc) + '</p>' +
-      '<div class="man-info"><div><b>适用角色</b><span>' + esc(a.roles.map(function(r){ return lbl('roles', r); }).join('、')) + '</span></div><div><b>采购阶段</b><span>' + esc(stages) + '</span></div><div><b>计费</b><span>' + esc(a.pv === null ? '单独计价' : a.price + ' · ' + a.bill) + '</span></div></div>' +
+      '<div class="man-info"><div><b>适用角色</b><span>' + esc(a.roles.map(function(r){ return lbl('roles', r); }).join('、')) + '</span></div><div><b>采购阶段</b><span>' + esc(stages) + '</span></div><div><b>计费</b><span>' + esc(priceText(a)) + '</span></div></div>' +
       '<div class="man-acts"><a class="btn solid" href="agent-view.html?id=' + encodeURIComponent(a.id) + '">去使用 →</a><a class="btn" href="?s=faq&id=contact" data-go="faq/contact">联系客服</a></div>';
   }
 
