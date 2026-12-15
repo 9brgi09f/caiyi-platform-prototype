@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>服务中心 - 平台管理端</title>
+<link href="../styles.css" rel="stylesheet"/>
+<script src="../app.js"></script>
+<script src="../user/bean-plan.js"></script>
+<script src="../agent-taxonomy.js"></script>
+<script src="../user/agent-market.js"></script>
+<script src="../user/service-center-content.js"></script>
+<script src="../user/service-center.js"></script>
+<link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
+<link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
+<link href="_glass-admin.css" rel="stylesheet"/>
+<style>
+  [hidden] { display: none !important; }
+  .sc-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: var(--spacing-lg); }
+  .sc-head h2 { margin: 0 0 6px; }
+  .sc-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .sc-tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--spacing-md); }
+  .status-pill { border: 1px solid #d5e2fb; border-radius: 999px; background: #f6f9ff; color: #3b4c6b; padding: 7px 18px; font-size: 13px; font-weight: 650; cursor: pointer; transition: border-color .14s, background .14s; }
+  .status-pill:hover { border-color: #9bb8f7; color: #2456d4; }
+  .status-pill.active, .status-pill.active:hover { border-color: transparent; background: linear-gradient(145deg,#4f7dff,#356cf6); color: #fff; box-shadow: 0 4px 12px rgba(53,108,246,.24); }
+  .sc-view { margin-bottom: var(--spacing-lg); }
+  .sc-card { padding: 18px 20px; margin-bottom: var(--spacing-md); }
+  .sc-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sc-card-hd h3 { margin: 0; font-size: 16px; color: #172544; }
+  .sc-card-hd h3 small { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .sc-tools { display: flex; gap: 8px; align-items: center; }
+  .sc-tools .input { width: 180px; height: 34px; font-size: 13px; }
+  .sc-split { display: grid; grid-template-columns: 232px minmax(0, 1fr); padding: 0 !important; overflow: hidden; margin-bottom: var(--spacing-md); }
+  .split-nav { padding: 16px 10px 16px 12px; border-right: 1px solid #e8eef8; background: rgba(246, 249, 255, .72); }
+  .split-nav-hd { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 10px 8px; font-size: 13px; font-weight: 700; color: #6b7a96; letter-spacing: .02em; }
+  .nav-add { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #d8e3f6; background: #fff; color: #2456d4; display: grid; place-items: center; cursor: pointer; }
+  .nav-add:hover { border-color: #9bb8f7; background: #f5f9ff; }
+  .nav-add svg, .g-ic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .split-main { min-width: 0; padding: 18px 20px; }
+  .grp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .grp-list li { position: relative; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px 0 12px; border-radius: 10px; cursor: pointer; }
+  .grp-list li:hover { background: #eef3fc; }
+  .grp-list li.on { background: #fff; box-shadow: 0 1px 4px rgba(20, 42, 92, .08); }
+  .grp-list li.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: #356cf6; }
+  .grp-list .nm { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #3b4c6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grp-list li.on .nm { color: #172544; font-weight: 700; }
+  .grp-list .ct { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #e9eff9; color: #5b6b86; font-size: 12px; font-weight: 600; text-align: center; }
+  .grp-ops { display: none; align-items: center; gap: 0; flex-shrink: 0; }
+  .grp-list li:hover .grp-ops, .grp-list li:focus-within .grp-ops { display: inline-flex; }
+  .grp-list li:hover .ct, .grp-list li:focus-within .ct { display: none; }
+  .g-ic { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: #64748b; display: grid; place-items: center; cursor: pointer; }
+  .g-ic:hover:not(:disabled) { background: #dfe8fb; color: #2456d4; }
+  .g-ic.danger:hover:not(:disabled) { background: #fdeaea; color: #c53030; }
+  .g-ic:disabled { opacity: .3; cursor: default; }
+  .lk { border: 0; background: none; padding: 2px 0; color: #2456d4; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .lk:hover:not(:disabled) { color: #1d46b8; text-decoration: underline; text-underline-offset: 3px; }
+  .lk.danger { color: #d14343; }
+  .lk:disabled { color: #b5bfcf; cursor: not-allowed; }
+  .icon-btn { border: 0; background: transparent; color: #64748b; font-size: 12px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .icon-btn:hover:not(:disabled) { background: #e8f0ff; color: #2456d4; }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  .st { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .st.on { background: #e5f8f0; color: #07845b; }
+  .st.off { background: #f1f5f9; color: #64748b; }
+  .st.pend { background: #fff4de; color: #a16207; }
+  .st.cur { background: #e8f1ff; color: #2456d4; }
+  .rule-name { min-width: 200px; }
+  #ruleRows td:first-child, #faqRows td:first-child, #guideRows td:first-child { white-space: nowrap; }
+  .ver-cell { min-width: 170px; }
+  .ver-cell div { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ver-cell div + div { margin-top: 6px; }
+  .ver-cell .sub { margin: 0; }
+  .man-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .man-cov { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #52627c; }
+  .man-cov b { font-size: 18px; color: #172544; font-variant-numeric: tabular-nums; }
+  .man-cov .bar { width: 160px; height: 6px; border-radius: 999px; background: #e6edf8; overflow: hidden; }
+  .man-cov .bar i { display: block; height: 100%; background: linear-gradient(90deg, #4f7dff, #356cf6); }
+  .src-tag { display: inline-flex; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 650; vertical-align: 1px; }
+  .src-tag.official { background: #eaf1ff; color: #2456d4; }
+  .src-tag.partner { background: #fff3e6; color: #c2560c; }
+  .up-drop { display: grid; gap: 4px; place-items: center; padding: 26px 16px; border: 1px dashed #b9cdf4; border-radius: 12px; background: #f7faff; cursor: pointer; text-align: center; }
+  .up-drop:hover { border-color: #6d97f5; background: #f1f6ff; }
+  .up-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .up-drop b { font-size: 14px; color: #2456d4; }
+  .up-drop small { font-size: 12px; color: var(--text-muted); }
+  .ref-tag { display: inline-flex; margin-top: 4px; padding: 1px 7px; border-radius: 6px; background: #f1f5fb; color: #5b6b86; font-size: 11px; font-weight: 600; }
+  .row-ops { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .btn:disabled, .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .empty-cell { text-align: center; color: #7b8aa6; padding: 28px !important; }
+  .sub-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: #f1f5fb; }
+  .sub-tab { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 650; color: #52627c; cursor: pointer; }
+  .sub-tab.active { background: #fff; color: #2456d4; box-shadow: 0 1px 4px rgba(20,42,92,.1); }
+  .sc-note { margin: 12px 2px 0; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .switch { position: relative; display: inline-block; width: 38px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .16s; }
+  .switch span:before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .16s; }
+  .switch input:checked + span { background: #356cf6; }
+  .switch input:checked + span:before { transform: translateX(16px); }
+  .switch input:focus-visible + span { outline: 2px solid #93b4f5; outline-offset: 2px; }
+
+  .cm-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; }
+  .cm-mask { position: absolute; inset: 0; background: rgba(15, 28, 56, .34); backdrop-filter: blur(4px); }
+  .cm-card { position: relative; width: min(100%, 460px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 18px; background: #fff; border: 1px solid #dbe5f6; box-shadow: 0 24px 60px rgba(20, 42, 92, .22); }
+  .cm-card.wide { width: min(100%, 880px); }
+  .cm-hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eef2f8; position: sticky; top: 0; background: #fff; z-index: 2; }
+  .cm-hd h3 { margin: 0; font-size: 16px; color: #172544; }
+  .cm-x { border: 0; background: transparent; font-size: 20px; color: #64748b; cursor: pointer; padding: 2px 6px; }
+  .cm-bd { padding: 18px 20px 20px; display: grid; gap: 14px; }
+  .cm-row { display: grid; grid-template-columns: 170px 1fr 200px; gap: 12px; }
+  .cm-summary { padding: 12px 14px; border-radius: 12px; background: #f6f9ff; border: 1px solid #e2ecfc; font-size: 13px; color: #334155; line-height: 1.6; }
+  .cm-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; min-width: 0; }
+  .cm-field em { color: #e25353; font-style: normal; }
+  .cm-field select:focus, .cm-field input:focus { outline: none; border-color: #4f7dff; }
+  .cm-field select, .cm-field input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; font-family: inherit; color: #1e293b; background: #fff; }
+  .cm-hint { font-weight: 500; font-size: 12px; color: var(--text-muted); }
+  .cm-radios { display: flex; gap: 18px; font-weight: 500; }
+  .cm-err { padding: 9px 12px; border-radius: 10px; background: #fff1f1; border: 1px solid #fbd0d0; color: #b42323; font-size: 13px; }
+  .cm-ft { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #eef2f8; }
+  .rte { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
+  .rte:focus-within { border-color: #4f7dff; }
+  .rte-bar { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px; border-bottom: 1px solid #eef2f8; background: #f8fafe; }
+  .rte-bar button, .rte-bar select { border: 1px solid transparent; background: transparent; border-radius: 7px; padding: 5px 9px; font-size: 12px; color: #3b4c6b; cursor: pointer; font-family: inherit; }
+  .rte-bar button:hover { background: #fff; border-color: #dbe4f2; color: #2456d4; }
+  .rte-bar select { border-color: #dbe4f2; background: #fff; margin-left: auto; }
+  .rte-body { min-height: 260px; max-height: 46vh; overflow: auto; padding: 14px 16px; font-size: 14px; font-weight: 400; line-height: 1.8; color: #2e3d57; outline: none; }
+  .rte-body h4 { margin: 14px 0 6px; font-size: 15px; color: #14213d; }
+  .rte-body p { margin: 6px 0; }
+  .rte-body ul, .rte-body ol { padding-left: 22px; margin: 6px 0; }
+  .rte-body .hl { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #f4f8ff; border: 1px solid #dbe7fd; color: #2b4a8e; }
+  .rte-body .tcap { font-weight: 700; color: #2456d4; }
+  .rte-body table { border-collapse: collapse; font-size: 13px; }
+  .rte-body td, .rte-body th { border: 1px solid #e3eaf6; padding: 6px 8px; }
+  .rte-body .sc-inline-btn { border: 1px solid #bcd2fb; border-radius: 999px; background: #f5f9ff; color: #2456d4; font-size: 12px; padding: 1px 8px; }
+  .sc-toast { position: fixed; left: 50%; top: 84px; z-index: 1200; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px; background: #172b4d; color: #fff; font-size: 13px; box-shadow: 0 10px 24px rgba(15,28,56,.24); }
+  .sc-card { min-width: 0; }
+  @media (max-width: 1100px) { .sc-split { grid-template-columns: minmax(0, 1fr); } .split-nav { border-right: 0; border-bottom: 1px solid #e8eef8; } .cm-row { grid-template-columns: 1fr; } }
+  @media (hover: none) { .grp-list li.on .grp-ops { display: inline-flex; } .grp-list li.on .ct { display: none; } }
+</style>
+</head>
+<body class="bento-lite">
+<header class="top-bar admin">
+  <div class="top-bar-left">
+    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
+    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="top-bar-user"><div class="top-bar-avatar">管</div><span>管理员</span></div>
+  </div>
+</header>
+<aside class="sidebar admin">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="index.html"><span class="icon">📊</span><span>概览</span></a>
+    <a class="sidebar-link" href="recharge-records.html"><span class="icon">💰</span><span>充值记录</span></a>
+    <a class="sidebar-link" href="consumption-records.html"><span class="icon">📊</span><span>消费记录</span></a>
+    <a class="sidebar-link" href="agent-audit-list.html"><span class="icon">🤖</span><span>智能体管理</span></a>
+    <a class="sidebar-link" href="channel-list.html"><span class="icon"></span><span>渠道管理</span></a>
+    <a class="sidebar-link" href="invoice-list.html"><span class="icon">📄</span><span>发票管理</span></a>
+    <a class="sidebar-link" href="settlement-list.html"><span class="icon">📈</span><span>结算管理</span></a>
+    <a class="sidebar-link" href="withdrawal-audit-list.html"><span class="icon">💸</span><span>提现审核</span></a>
+    <a class="sidebar-link" href="reconciliation-list.html"><span class="icon"></span><span>账户对账</span></a>
+    <a class="sidebar-link" href="org-type-list.html"><span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg></span><span>机构管理</span></a>
+    <a class="sidebar-link" href="consult-list.html"><span class="icon"></span><span>咨询管理</span></a>
+    <a class="sidebar-link" href="rules-list.html"><span class="icon">⚙️</span><span>规则设置</span></a>
+  </div>
+</aside>
+<main class="main-content">
+  <div class="sc-head">
+    <div>
+      <h2>服务中心</h2>
+      <p>管理门户服务中心的常见问题、帮助文档和规则，保存后门户即时生效。</p>
+    </div>
+    <a class="btn btn-outline" id="previewLink" href="../user/help-center.html" target="_blank" rel="noopener">预览门户 ↗</a>
+  </div>
+
+  <div class="sc-tabs" role="tablist" aria-label="内容板块" id="tabs">
+    <button type="button" class="status-pill active" role="tab" data-tab="faq" aria-selected="true">常见问题</button>
+    <button type="button" class="status-pill" role="tab" data-tab="docs" aria-selected="false">帮助文档</button>
+    <button type="button" class="status-pill" role="tab" data-tab="rules" aria-selected="false">规则中心</button>
+  </div>
+
+  <!-- 常见问题 -->
+  <section id="view-faq" class="sc-view">
+    <div class="card sc-split">
+      <aside class="split-nav" aria-label="问题分组">
+        <div class="split-nav-hd"><span>分组</span><button type="button" class="nav-add" id="addGroup" title="新增分组" aria-label="新增分组"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <ul class="grp-list" id="grpList" data-sec="faq"></ul>
+      </aside>
+      <div class="split-main">
+        <div class="sc-card-hd"><h3 id="faqTitle">问题</h3><div class="sc-tools"><input class="input" id="faqKw" type="search" placeholder="搜索标题" aria-label="搜索问题"/><button type="button" class="btn btn-sm btn-primary" id="addFaq">新增问题</button></div></div>
+        <div class="table-wrapper"><table class="table"><thead><tr><th style="width:74px">排序</th><th>问题</th><th>左侧短标题</th><th>状态</th><th>更新</th><th>操作</th></tr></thead><tbody id="faqRows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 帮助文档 -->
+  <section id="view-docs" class="sc-view" hidden>
+    <div class="card sc-card">
+      <div class="sc-card-hd">
+        <div class="sub-tabs" role="tablist"><button type="button" class="sub-tab active" data-sub="guide" aria-selected="true">平台操作指南</button><button type="button" class="sub-tab" data-sub="manual" aria-selected="false">智能体使用手册</button></div>
+        <button type="button" class="btn btn-sm btn-primary" id="addGuide">新增文档</button>
+      </div>
+      <div id="guidePane" class="table-wrapper"><table class="table"><thead><tr><th style="width:74px">排序</th><th>标题</th><th>左侧短标题</th><th>状态</th><th>更新</th><th>操作</th></tr></thead><tbody id="guideRows"></tbody></table></div>
+      <div id="manualPane" hidden>
+        <div class="man-bar">
+          <div class="man-cov" id="manCov"></div>
+          <div class="sub-tabs" role="tablist" aria-label="手册筛选"><button type="button" class="sub-tab active" data-mf="all" aria-selected="true">全部</button><button type="button" class="sub-tab" data-mf="missing" aria-selected="false">未上传</button></div>
+        </div>
+        <div class="table-wrapper"><table class="table"><thead><tr><th>智能体</th><th>使用手册</th><th>更新</th><th>门户展示</th><th>操作</th></tr></thead><tbody id="manualRows"></tbody></table></div>
+        <p class="sc-note">生态伙伴的手册由开发方随智能体上架或变更提交，审核通过后生效，新上架智能体必须上传；平台官方智能体的手册由运营上传。未上传手册的智能体，门户不显示「📖 手册」入口。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 规则中心 -->
+  <section id="view-rules" class="sc-view" hidden>
+    <div class="card sc-split">
+      <aside class="split-nav" aria-label="规则分组">
+        <div class="split-nav-hd"><span>分组</span><button type="button" class="nav-add" id="addRuleGroup" title="新增分组" aria-label="新增分组"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <ul class="grp-list" id="rgrpList" data-sec="rules"></ul>
+      </aside>
+      <div class="split-main">
+        <div class="sc-card-hd"><h3 id="ruleTitle">规则</h3><button type="button" class="btn btn-sm btn-primary" id="addRule">新增规则</button></div>
+        <div class="table-wrapper"><table class="table"><thead><tr><th style="width:74px">排序</th><th>规则</th><th>版本</th><th>状态</th><th>操作</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+        <p class="sc-note">正文只能通过发布新版本修改，旧版本保留可查；生效日期晚于今天的版本到期自动生效，生效前可撤回。需要用户勾选同意的规则不能下架或删除；生效过的规则只能下架。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="card sc-card">
+    <div class="sc-card-hd"><h3>操作记录</h3></div>
+    <div class="table-wrapper"><table class="table"><thead><tr><th>时间</th><th>板块</th><th>操作</th><th>对象</th><th>操作人</th></tr></thead><tbody id="logRows"></tbody></table></div>
+  </div>
+</main>
+
+<!-- 编辑：常见问题 / 操作指南 -->
+<div class="cm-modal" id="editModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card wide" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="cm-hd"><h3 id="editTitle">编辑</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <div class="cm-row">
+        <label class="cm-field" id="edGroupWrap"><span>分组 <em>*</em></span><select id="edGroup"></select></label>
+        <label class="cm-field grow"><span>标题 <em>*</em></span><input id="edTitleIn" maxlength="40" autocomplete="off"/></label>
+        <label class="cm-field"><span>左侧短标题</span><input id="edNav" maxlength="16" placeholder="不填则同标题" autocomplete="off"/></label>
+      </div>
+      <div class="cm-field"><span>正文 <em>*</em></span>
+        <div class="rte">
+          <div class="rte-bar" role="toolbar" aria-label="正文格式">
+            <button type="button" data-cmd="h4" title="小标题">小标题</button>
+            <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+            <button type="button" data-cmd="ul" title="列表">• 列表</button>
+            <button type="button" data-cmd="ol" title="编号列表">1. 编号</button>
+            <button type="button" data-cmd="hl" title="提示框">提示框</button>
+            <button type="button" data-cmd="link" title="链接">链接</button>
+            <select data-insert aria-label="插入动态内容"><option value="">插入…</option><option value="{{plans:year}}">年付价目表</option><option value="{{plans:month}}">月付价目表</option><option value="{{boosters}}">加油包价目表</option><option value="{{login}}">登录赠豆规则</option><option value="{{img:qr-wx}}">客服微信二维码</option><option value="{{img:qr-mp}}">公众号二维码</option></select>
+          </div>
+          <div class="rte-body" id="edBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="正文"></div>
+        </div>
+        <small class="cm-hint">插入的价目表、登录赠豆规则按「规则设置 → 彩豆规则」实时生成。</small>
+      </div>
+      <div class="cm-field"><span>状态</span><div class="cm-radios"><label><input type="radio" name="edOn" value="1" checked/> 上架</label><label><input type="radio" name="edOn" value="0"/> 下架</label></div></div>
+      <div class="cm-err" id="edErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="edSave">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 分组 -->
+<div class="cm-modal" id="groupModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="groupTitle">
+    <div class="cm-hd"><h3 id="groupTitle">新增分组</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <label class="cm-field"><span>分组名称 <em>*</em></span><input id="grpName" maxlength="10" autocomplete="off"/></label>
+      <div class="cm-err" id="grpErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="grpSave">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 发布规则新版本 -->
+<div class="cm-modal" id="pubModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card wide" role="dialog" aria-modal="true" aria-labelledby="pubTitle">
+    <div class="cm-hd"><h3 id="pubTitle">发布新版本</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <div class="cm-summary" id="pubSummary"></div>
+      <div class="cm-row">
+        <label class="cm-field"><span>新版本号 <em>*</em></span><input id="pubVer" maxlength="8" autocomplete="off"/></label>
+        <label class="cm-field"><span>生效日期 <em>*</em></span><input id="pubDate" type="date"/></label>
+        <label class="cm-field grow"><span>修订说明 <em>*</em></span><input id="pubNote" maxlength="60" placeholder="如：新增套餐赠送智能体次数" autocomplete="off"/></label>
+      </div>
+      <div class="cm-field"><span>规则正文 <em>*</em></span>
+        <div class="rte">
+          <div class="rte-bar" role="toolbar" aria-label="正文格式">
+            <button type="button" data-cmd="h4">小标题</button><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="ul">• 列表</button><button type="button" data-cmd="ol">1. 编号</button><button type="button" data-cmd="hl">提示框</button><button type="button" data-cmd="link">链接</button>
+          </div>
+          <div class="rte-body" id="pubBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="规则正文"></div>
+        </div>
+        <small class="cm-hint">已同意旧版本的用户不受影响；之后的购买、注册等操作按新版本执行。</small>
+      </div>
+      <div class="cm-err" id="pubErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="pubSave">发布</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增规则 / 编辑基本信息 -->
+<div class="cm-modal" id="ruleModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card wide" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <div class="cm-hd"><h3 id="rmTitle">新增规则</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <div class="cm-row">
+        <label class="cm-field"><span>分组 <em>*</em></span><select id="rmGroup"></select></label>
+        <label class="cm-field grow"><span>规则名称 <em>*</em></span><input id="rmName" maxlength="30" placeholder="不含书名号，如：智能体上架审核规则" autocomplete="off"/></label>
+        <label class="cm-field"><span>左侧短标题</span><input id="rmNav" maxlength="16" placeholder="不填则同名称" autocomplete="off"/></label>
+      </div>
+      <div id="rmVerFields" style="display:grid;gap:14px">
+        <div class="cm-row">
+          <label class="cm-field"><span>首个版本号 <em>*</em></span><input id="rmVer" maxlength="8" autocomplete="off"/></label>
+          <label class="cm-field"><span>生效日期 <em>*</em></span><input id="rmDate" type="date"/></label>
+          <label class="cm-field grow"><span>修订说明 <em>*</em></span><input id="rmNote" maxlength="60" autocomplete="off"/></label>
+        </div>
+        <div class="cm-field"><span>规则正文 <em>*</em></span>
+          <div class="rte">
+            <div class="rte-bar" role="toolbar" aria-label="正文格式">
+              <button type="button" data-cmd="h4">小标题</button><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="ul">• 列表</button><button type="button" data-cmd="ol">1. 编号</button><button type="button" data-cmd="hl">提示框</button><button type="button" data-cmd="link">链接</button>
+            </div>
+            <div class="rte-body" id="rmBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="规则正文"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cm-summary" id="rmMetaNote" hidden>修改名称、短标题或分组不改变规则正文，不生成新版本；修改正文请使用“发布新版本”。</div>
+      <div class="cm-err" id="rmErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="rmSave">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 上传使用手册（平台官方智能体） -->
+<div class="cm-modal" id="upModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <div class="cm-hd"><h3 id="upTitle">上传使用手册</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <label class="up-drop" for="upFile"><input id="upFile" type="file" accept=".pdf,.doc,.docx,.pptx"/><b id="upName">选择手册文件</b><small>支持 pdf、doc、docx、pptx，不超过 200MB</small></label>
+      <div class="cm-err" id="upErr" role="alert" hidden></div>
+      <div class="cm-ft"><button type="button" class="btn btn-outline" data-close>取消</button><button type="button" class="btn btn-primary" id="upSave">上传</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 版本记录 -->
+<div class="cm-modal" id="verModal" hidden>
+  <div class="cm-mask" data-close></div>
+  <div class="cm-card wide" role="dialog" aria-modal="true" aria-labelledby="verTitle">
+    <div class="cm-hd"><h3 id="verTitle">版本记录</h3><button type="button" class="cm-x" aria-label="关闭" data-close>×</button></div>
+    <div class="cm-bd">
+      <div class="table-wrapper"><table class="table"><thead><tr><th>版本</th><th>状态</th><th>生效日期</th><th>修订说明</th><th>发布</th><th>操作</th></tr></thead><tbody id="verRows"></tbody></table></div>
+    </div>
+  </div>
+</div>
+<div class="sc-toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+  var SC = window.ServiceCenter, M = window.CYMarket;
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = SC.esc;
+  if (new URLSearchParams(location.search).get('bpreset') === '1') SC.reset();
+  var manFilter = 'all', upAgent = null;
+  var tab = 'faq', sub = 'guide', curGroup = null, curRuleGroup = null, editing = null, pubRule = null, ruleEdit = null;
+  var BY = '管理员';
+
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(t._t); t._t = setTimeout(function(){ t.hidden = true; }, 2200);
+  }
+  function fail(e){ toast(e && e.message ? e.message : '操作失败，请重试'); }
+  function day(t){ return String(t || '').slice(0, 10); }
+  function st(on){ return '<span class="st ' + (on ? 'on' : 'off') + '">' + (on ? '已上架' : '已下架') + '</span>'; }
+  function moveBtns(id, i, n){
+    return '<button type="button" class="icon-btn" data-act="up" data-id="' + esc(id) + '" title="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button type="button" class="icon-btn" data-act="down" data-id="' + esc(id) + '" title="下移"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>';
+  }
+  function itemOps(it){
+    return '<div class="row-ops"><button type="button" class="lk" data-act="edit" data-id="' + esc(it.id) + '">编辑</button>' +
+      '<button type="button" class="lk" data-act="toggle" data-id="' + esc(it.id) + '">' + (it.on ? '下架' : '上架') + '</button>' +
+      '<button type="button" class="lk danger" data-act="del" data-id="' + esc(it.id) + '">删除</button></div>';
+  }
+  function itemRow(it, i, n){
+    return '<tr><td>' + moveBtns(it.id, i, n) + '</td><td><div style="font-weight:650;color:#172544">' + esc(it.title) + '</div></td><td>' + esc(it.nav) + '</td><td>' + st(it.on) + '</td>' +
+      '<td class="nowrap">' + esc(day(it.updatedAt)) + '<div class="sub">' + esc(it.updatedBy || '') + '</div></td><td>' + itemOps(it) + '</td></tr>';
+  }
+
+  /* ---------- 常见问题 ---------- */
+  // 分组列表（常见问题、规则中心共用）
+  var GIC = {
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    rename: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+    del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+  };
+  // 分组列表（常见问题、规则中心共用）：数量常显，操作悬停 / 聚焦时出现
+  function groupListHtml(s, gs, cur, all){
+    var unit = s === 'rules' ? '规则' : '问题';
+    var ic = function(act, gid, label, dis, cls){
+      return '<button type="button" class="g-ic' + (cls ? ' ' + cls : '') + '" data-gact="' + act + '" data-gid="' + esc(gid) + '" title="' + label + '" aria-label="' + label + '"' + (dis ? ' disabled' : '') + '>' + GIC[act] + '</button>';
+    };
+    return gs.map(function(g, i){
+      var n = all.filter(function(it){ return it.groupId === g.id; }).length;
+      return '<li class="' + (g.id === cur ? 'on' : '') + '" data-grp="' + esc(g.id) + '" title="' + esc(g.name) + '"><span class="nm">' + esc(g.name) + '</span><span class="ct">' + n + '</span>' +
+        '<span class="grp-ops">' + ic('up', g.id, '上移', i === 0) + ic('down', g.id, '下移', i === gs.length - 1) + ic('rename', g.id, '重命名') +
+        ic('del', g.id, n ? '分组下还有' + unit + '，不能删除' : '删除分组', n > 0, 'danger') + '</span></li>';
+    }).join('') || '<li class="sub">暂无分组</li>';
+  }
+  function renderFaq(){
+    var gs = SC.groups('faq'), all = SC.items('faq', true);
+    if (!curGroup || !gs.some(function(g){ return g.id === curGroup; })) curGroup = gs[0] ? gs[0].id : null;
+    $('grpList').innerHTML = groupListHtml('faq', gs, curGroup, all);
+    var g = gs.filter(function(x){ return x.id === curGroup; })[0];
+    var kw = $('faqKw').value.trim();
+    var list = all.filter(function(it){ return it.groupId === curGroup; });
+    var shown = kw ? list.filter(function(it){ return (it.title + it.nav).indexOf(kw) > -1; }) : list;
+    $('faqTitle').innerHTML = (g ? esc(g.name) : '问题') + '<small>' + list.length + ' 条</small>';
+    $('faqRows').innerHTML = shown.length ? shown.map(function(it){ return itemRow(it, list.indexOf(it), list.length); }).join('')
+      : '<tr><td colspan="6" class="empty-cell">' + (kw ? '没有匹配的问题' : '该分组下暂无问题') + '</td></tr>';
+  }
+
+  /* ---------- 帮助文档 ---------- */
+  function renderDocs(){
+    document.querySelectorAll('.sub-tab').forEach(function(b){ var on = b.dataset.sub === sub; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    $('guidePane').hidden = sub !== 'guide'; $('manualPane').hidden = sub !== 'manual'; $('addGuide').hidden = sub !== 'guide';
+    var list = SC.items('docs', true);
+    $('guideRows').innerHTML = list.length ? list.map(function(it, i){ return itemRow(it, i, list.length); }).join('') : '<tr><td colspan="6" class="empty-cell">暂无文档</td></tr>';
+    var rows = SC.manualRows(), cov = SC.manualCoverage();
+    var pct = cov.total ? Math.round(cov.uploaded / cov.total * 100) : 0;
+    $('manCov').innerHTML = '<span>已上传</span><b>' + cov.uploaded + ' / ' + cov.total + '</b><span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span><span>' + pct + '%</span>';
+    document.querySelectorAll('[data-mf]').forEach(function(b){ var on = b.dataset.mf === manFilter; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    var shown = manFilter === 'missing' ? rows.filter(function(r){ return !r.manual; }) : rows;
+    $('manualRows').innerHTML = shown.length ? shown.map(function(r){
+      var a = r.agent, m = r.manual, ops = [];
+      if (m) ops.push('<a class="lk" href="../user/help-center.html?s=docs&id=manual-' + encodeURIComponent(r.agentId) + '" target="_blank" rel="noopener">预览 ↗</a>');
+      if (r.official) ops.push('<button type="button" class="lk" data-up="' + esc(r.agentId) + '">' + (m ? '替换' : '上传手册') + '</button>');
+      else if (!m) {
+        var can = SC.canRemind(r.agentId);
+        ops.push('<button type="button" class="lk" data-remind="' + esc(r.agentId) + '"' + (can ? '' : ' disabled title="24 小时内已提醒过"') + '>' + (r.reminder ? '再次提醒' : '提醒开发方上传') + '</button>');
+      }
+      return '<tr><td><div style="font-weight:650;color:#172544">' + esc(a.name) + '<span class="src-tag ' + (r.official ? 'official' : 'partner') + '">' + (r.official ? '平台官方' : '生态伙伴') + '</span></div></td>' +
+        '<td>' + (m ? esc(m.fileName) + '<div class="sub">' + esc(m.size) + ' · ' + (r.official ? '运营上传' : '开发方提交') + '</div>'
+          : '<span class="st pend">未上传</span>' + (r.reminder ? '<div class="sub">已提醒 ' + esc(r.reminder.time) + '</div>' : '')) + '</td>' +
+        '<td class="nowrap">' + (m ? esc(m.updatedAt) : '—') + '</td>' +
+        '<td>' + (m ? '<label class="switch"><input type="checkbox" data-man="' + esc(r.agentId) + '"' + (m.on ? ' checked' : '') + ' aria-label="门户展示"/><span></span></label>' : '<span class="sub">—</span>') + '</td>' +
+        '<td><div class="row-ops">' + ops.join('') + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty-cell">所有智能体都已上传使用手册</td></tr>';
+  }
+
+  /* ---------- 规则中心 ---------- */
+  function renderRules(){
+    var gs = SC.groups('rules'), all = SC.items('rules', true);
+    if (!curRuleGroup || !gs.some(function(g){ return g.id === curRuleGroup; })) curRuleGroup = gs[0] ? gs[0].id : null;
+    $('rgrpList').innerHTML = groupListHtml('rules', gs, curRuleGroup, all);
+    var g = gs.filter(function(x){ return x.id === curRuleGroup; })[0];
+    var list = all.filter(function(r){ return r.groupId === curRuleGroup; });
+    $('ruleTitle').innerHTML = (g ? esc(g.name) : '规则') + '<small>' + list.length + ' 份</small>';
+    $('ruleRows').innerHTML = list.length ? list.map(function(r, i){
+      var cur = SC.currentVersion(r.id), pend = SC.pendingVersion(r.id), ref = SC.REFERENCED[r.id];
+      var pub = r.dynamic
+        ? '<a class="lk" href="rules-bean-edit.html">彩豆规则配置</a>'
+        : '<button type="button" class="lk" data-ract="pub" data-rid="' + esc(r.id) + '"' + (pend ? ' disabled title="已有待生效版本，撤回后才能再发布"' : '') + '>发布新版本</button>';
+      var toggle = '<button type="button" class="lk" data-ract="toggle" data-rid="' + esc(r.id) + '"' + (ref && r.on ? ' disabled title="' + esc(ref) + '需要用户勾选同意，不能下架"' : '') + '>' + (r.on ? '下架' : '上架') + '</button>';
+      var del = SC.canDeleteRule(r.id) ? '<button type="button" class="lk danger" data-ract="del" data-rid="' + esc(r.id) + '">删除</button>' : '';
+      return '<tr><td>' + moveBtns(r.id, i, list.length).replace(/data-act=/g, 'data-ract=').replace(/data-id=/g, 'data-rid=') + '</td>' +
+        '<td class="rule-name"><div style="font-weight:650;color:#172544">《' + esc(r.title) + '》</div>' +
+        (r.dynamic ? '<div class="sub">正文随彩豆规则配置自动更新</div>' : '') + (ref ? '<span class="ref-tag">' + esc(ref) + '勾选同意</span>' : '') + '</td>' +
+        '<td class="ver-cell">' + (cur ? '<div><span class="st cur">现行 ' + esc(cur.version) + '</span><span class="sub">' + esc(cur.effectiveDate) + ' 起</span></div>' : '') +
+          (pend ? '<div><span class="st pend">待生效 ' + esc(pend.version) + '</span><span class="sub">' + esc(pend.effectiveDate) + ' 起</span></div>' : '') + '</td>' +
+        '<td>' + st(r.on) + '</td>' +
+        '<td><div class="row-ops">' + '<button type="button" class="lk" data-ract="edit" data-rid="' + esc(r.id) + '">编辑</button>' + pub +
+        '<button type="button" class="lk" data-ract="vers" data-rid="' + esc(r.id) + '">版本记录</button>' + toggle + del + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty-cell">该分组下暂无规则</td></tr>';
+  }
+
+  function renderLog(){
+    var l = SC.logs().slice(0, 12);
+    $('logRows').innerHTML = l.length ? l.map(function(x){
+      return '<tr><td>' + esc(x.time) + '</td><td>' + esc(x.module) + '</td><td>' + esc(x.action) + '</td><td>' + esc(x.target) + '</td><td>' + esc(x.by) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty-cell">暂无操作记录</td></tr>';
+  }
+
+  function render(){
+    document.querySelectorAll('[data-tab]').forEach(function(b){ var on = b.dataset.tab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+    ['faq', 'docs', 'rules'].forEach(function(k){ $('view-' + k).hidden = k !== tab; });
+    $('previewLink').href = '../user/help-center.html?s=' + tab;
+    if (tab === 'faq') renderFaq();
+    if (tab === 'docs') renderDocs();
+    if (tab === 'rules') renderRules();
+    renderLog();
+  }
+
+  /* ---------- 弹窗 ---------- */
+  function openModal(id){ $(id).hidden = false; var f = $(id).querySelector('input:not([type=radio]),select,[contenteditable]'); if (f) setTimeout(function(){ f.focus(); }, 30); }
+  function closeModal(id){ $(id).hidden = true; }
+  document.querySelectorAll('.cm-modal').forEach(function(m){
+    m.addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) closeModal(m.id); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.cm-modal').forEach(function(m){ if (!m.hidden) closeModal(m.id); });
+  });
+  function showErr(id, msg){ var el = $(id); el.hidden = !msg; el.textContent = msg || ''; }
+
+  // 富文本工具栏
+  document.querySelectorAll('.rte').forEach(function(box){
+    var body = box.querySelector('.rte-body');
+    box.querySelector('.rte-bar').addEventListener('mousedown', function(e){ if (e.target.closest('button')) e.preventDefault(); });
+    box.querySelector('.rte-bar').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-cmd]'); if (!b) return;
+      body.focus();
+      var c = b.dataset.cmd;
+      if (c === 'h4') document.execCommand('formatBlock', false, 'h4');
+      else if (c === 'bold') document.execCommand('bold');
+      else if (c === 'ul') document.execCommand('insertUnorderedList');
+      else if (c === 'ol') document.execCommand('insertOrderedList');
+      else if (c === 'hl') { var t = String(window.getSelection() || '') || '提示内容'; document.execCommand('insertHTML', false, '<div class="hl">' + esc(t) + '</div><p><br></p>'); }
+      else if (c === 'link') { var u = prompt('链接地址（站内页面或 https:// 开头）'); if (u && !/^\s*javascript:/i.test(u)) document.execCommand('createLink', false, u.trim()); }
+    });
+    var ins = box.querySelector('[data-insert]');
+    if (ins) ins.addEventListener('change', function(){
+      if (!ins.value) return;
+      body.focus(); document.execCommand('insertText', false, ins.value); ins.value = '';
+    });
+  });
+
+  /* ---------- 编辑条目 ---------- */
+  function openEdit(section, id){
+    var it = id ? SC.find(section, id) : null;
+    editing = { section: section, id: id || null };
+    $('editTitle').textContent = (it ? '编辑' : '新增') + (section === 'faq' ? '问题' : '文档');
+    $('edGroupWrap').style.display = section === 'faq' ? '' : 'none';
+    $('edGroup').innerHTML = SC.groups('faq').map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
+    $('edGroup').value = it ? it.groupId : (curGroup || '');
+    $('edTitleIn').value = it ? it.title : '';
+    $('edNav').value = it && it.nav !== it.title ? it.nav : '';
+    $('edBody').innerHTML = it ? it.html : '<p><br></p>';
+    document.querySelector('input[name="edOn"][value="' + (it && !it.on ? '0' : '1') + '"]').checked = true;
+    showErr('edErr', '');
+    openModal('editModal');
+  }
+  $('edSave').addEventListener('click', function(){
+    try {
+      var it = SC.saveItem(editing.section, {
+        id: editing.id, groupId: $('edGroup').value, title: $('edTitleIn').value, nav: $('edNav').value,
+        html: $('edBody').innerHTML, on: document.querySelector('input[name="edOn"]:checked').value === '1'
+      }, BY);
+      if (editing.section === 'faq') curGroup = it.groupId;
+      closeModal('editModal'); render(); toast('已保存，门户已同步');
+    } catch (e) { showErr('edErr', e.message); }
+  });
+  $('addFaq').addEventListener('click', function(){ if (!curGroup) return toast('请先新增分组'); openEdit('faq'); });
+  $('addGuide').addEventListener('click', function(){ openEdit('docs'); });
+  $('faqKw').addEventListener('input', renderFaq);
+
+  function onItemAct(section){
+    return function(e){
+      var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+      var id = b.dataset.id, act = b.dataset.act;
+      try {
+        if (act === 'edit') return openEdit(section, id);
+        if (act === 'toggle') { var it = SC.toggleItem(section, id, BY); toast(it.on ? '已上架' : '已下架'); }
+        if (act === 'del') { var t = SC.find(section, id); if (!confirm('删除“' + t.title + '”？删除后门户不再展示，且无法恢复。')) return; SC.deleteItem(section, id, BY); toast('已删除'); }
+        if (act === 'up' || act === 'down') SC.moveItem(section, id, act === 'up' ? -1 : 1, BY);
+        render();
+      } catch (err) { fail(err); }
+    };
+  }
+  $('faqRows').addEventListener('click', onItemAct('faq'));
+  $('guideRows').addEventListener('click', onItemAct('docs'));
+
+  /* ---------- 分组（常见问题 / 规则中心） ---------- */
+  var editingGroup = null;
+  function bindGroupList(el){
+    var sec = el.dataset.sec;
+    el.addEventListener('click', function(e){
+      var b = e.target.closest('[data-gact]');
+      if (b) {
+        if (b.disabled) return;
+        var gid = b.dataset.gid, act = b.dataset.gact;
+        try {
+          if (act === 'rename') {
+            var g = SC.groups(sec).filter(function(x){ return x.id === gid; })[0];
+            editingGroup = { s: sec, id: gid }; $('groupTitle').textContent = '重命名分组'; $('grpName').value = g.name; showErr('grpErr', ''); openModal('groupModal'); return;
+          }
+          if (act === 'del') { if (!confirm('删除该分组？')) return; SC.deleteGroup(sec, gid, BY); toast('分组已删除'); }
+          if (act === 'up' || act === 'down') SC.moveGroup(sec, gid, act === 'up' ? -1 : 1, BY);
+          render();
+        } catch (err) { fail(err); }
+        return;
+      }
+      var li = e.target.closest('[data-grp]');
+      if (!li) return;
+      if (sec === 'faq') { curGroup = li.dataset.grp; $('faqKw').value = ''; renderFaq(); }
+      else { curRuleGroup = li.dataset.grp; renderRules(); }
+    });
+  }
+  bindGroupList($('grpList'));
+  bindGroupList($('rgrpList'));
+  function openNewGroup(sec){ editingGroup = { s: sec, id: null }; $('groupTitle').textContent = '新增分组'; $('grpName').value = ''; showErr('grpErr', ''); openModal('groupModal'); }
+  $('addGroup').addEventListener('click', function(){ openNewGroup('faq'); });
+  $('addRuleGroup').addEventListener('click', function(){ openNewGroup('rules'); });
+  $('grpSave').addEventListener('click', function(){
+    try {
+      var g = SC.saveGroup(editingGroup.s, { id: editingGroup.id, name: $('grpName').value }, BY);
+      if (editingGroup.s === 'faq') curGroup = g.id; else curRuleGroup = g.id;
+      closeModal('groupModal'); render(); toast('分组已保存');
+    } catch (e) { showErr('grpErr', e.message); }
+  });
+
+  /* ---------- 使用手册：筛选、提醒、上传 ---------- */
+  document.querySelector('.man-bar .sub-tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-mf]'); if (!b) return; manFilter = b.dataset.mf; renderDocs(); });
+  $('manualRows').addEventListener('click', function(e){
+    var rb = e.target.closest('[data-remind]');
+    if (rb && !rb.disabled) {
+      try { SC.remindManual(rb.dataset.remind, BY); var a = SC.manualRows().filter(function(r){ return r.agentId === rb.dataset.remind; })[0]; toast('已通过站内信和短信提醒「' + a.agent.name + '」的开发方上传手册'); render(); } catch (err) { fail(err); }
+      return;
+    }
+    var ub = e.target.closest('[data-up]');
+    if (ub) {
+      upAgent = ub.dataset.up;
+      var r = SC.manualRows().filter(function(x){ return x.agentId === upAgent; })[0];
+      $('upTitle').textContent = (r.manual ? '替换' : '上传') + '使用手册 · ' + r.agent.name;
+      $('upFile').value = ''; $('upName').textContent = '选择手册文件'; showErr('upErr', '');
+      openModal('upModal');
+    }
+  });
+  $('upFile').addEventListener('change', function(){ var f = this.files[0]; $('upName').textContent = f ? f.name : '选择手册文件'; });
+  $('upSave').addEventListener('click', function(){
+    var f = $('upFile').files[0];
+    try { SC.uploadManual(upAgent, f ? { name: f.name, size: f.size } : null, BY); closeModal('upModal'); render(); toast('手册已上传，门户已同步'); }
+    catch (err) { showErr('upErr', err.message); }
+  });
+
+  /* ---------- 手册展示 ---------- */
+  $('manualRows').addEventListener('change', function(e){
+    var c = e.target.closest('[data-man]'); if (!c) return;
+    try { var m = SC.toggleManual(c.dataset.man, BY); toast(m.on ? '已在门户展示' : '已在门户隐藏'); renderLog(); } catch (err) { fail(err); }
+  });
+
+  /* ---------- 规则 ---------- */
+  function openPub(rid){
+    var r = SC.find('rules', rid), cur = SC.currentVersion(rid);
+    pubRule = rid;
+    $('pubTitle').textContent = '发布新版本 · 《' + r.title + '》';
+    $('pubSummary').innerHTML = '现行版本 <b>' + esc(cur ? cur.version : '—') + '</b>（' + esc(cur ? cur.effectiveDate : '') + ' 生效）。正文已带入现行版本，修改后发布。';
+    $('pubVer').value = SC.nextMinor(rid);
+    $('pubDate').value = SC.TODAY; $('pubDate').min = SC.TODAY;
+    $('pubNote').value = '';
+    $('pubBody').innerHTML = SC.versionHtml(rid, cur);
+    showErr('pubErr', '');
+    openModal('pubModal');
+    setTimeout(function(){ $('pubNote').focus(); }, 40);
+  }
+  $('pubSave').addEventListener('click', function(){
+    try {
+      var v = SC.publishRule(pubRule, { version: $('pubVer').value, effectiveDate: $('pubDate').value, note: $('pubNote').value, html: $('pubBody').innerHTML }, BY);
+      closeModal('pubModal'); render();
+      toast(v.effectiveDate > SC.TODAY ? '已发布，' + v.version + ' 将于 ' + v.effectiveDate + ' 生效' : '已发布，' + v.version + ' 即时生效');
+    } catch (e) { showErr('pubErr', e.message); }
+  });
+  function openVers(rid){
+    var r = SC.find('rules', rid), cur = SC.currentVersion(rid), pend = SC.pendingVersion(rid);
+    $('verTitle').textContent = '版本记录 · 《' + r.title + '》';
+    $('verRows').innerHTML = SC.versions(rid).map(function(v){
+      var isCur = cur && v.version === cur.version, isPend = pend && v.version === pend.version;
+      return '<tr><td><b>' + esc(v.version) + '</b></td><td><span class="st ' + (isCur ? 'cur' : isPend ? 'pend' : 'off') + '">' + (isCur ? '现行' : isPend ? '待生效' : '历史') + '</span></td>' +
+        '<td>' + esc(v.effectiveDate) + '</td><td style="white-space:normal;min-width:200px">' + esc(v.note) + '</td><td>' + esc(v.publishedAt) + '<div class="sub">' + esc(v.by) + '</div></td>' +
+        '<td><div class="row-ops"><a class="lk" href="../user/help-center.html?s=rules&id=' + encodeURIComponent(rid) + '&v=' + encodeURIComponent(v.version) + '" target="_blank" rel="noopener">查看</a>' +
+        (isPend && SC.versions(rid).length > 1 ? '<button type="button" class="lk danger" data-withdraw="' + esc(rid) + '">撤回</button>' : '') + '</div></td></tr>';
+    }).join('');
+    openModal('verModal');
+  }
+  $('verRows').addEventListener('click', function(e){
+    var b = e.target.closest('[data-withdraw]'); if (!b) return;
+    if (!confirm('撤回待生效版本？撤回后门户不再提示该版本。')) return;
+    try { SC.withdrawPending(b.dataset.withdraw, BY); openVers(b.dataset.withdraw); render(); toast('已撤回'); } catch (err) { fail(err); }
+  });
+  $('ruleRows').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ract]'); if (!b || b.disabled) return;
+    var rid = b.dataset.rid, act = b.dataset.ract;
+    try {
+      if (act === 'pub') return openPub(rid);
+      if (act === 'vers') return openVers(rid);
+      if (act === 'edit') return openRule(rid);
+      if (act === 'toggle') { var r = SC.toggleItem('rules', rid, BY); toast(r.on ? '已上架' : '已下架，门户不再展示'); }
+      if (act === 'del') { var t = SC.find('rules', rid); if (!confirm('删除《' + t.title + '》？该规则尚未生效，删除后无法恢复。')) return; SC.deleteItem('rules', rid, BY); toast('已删除'); }
+      if (act === 'up' || act === 'down') SC.moveItem('rules', rid, act === 'up' ? -1 : 1, BY);
+      render();
+    } catch (err) { fail(err); }
+  });
+
+  // 新增规则（同时发布首个版本）/ 编辑基本信息
+  function openRule(rid){
+    var r = rid ? SC.find('rules', rid) : null;
+    ruleEdit = rid || null;
+    $('rmTitle').textContent = r ? '编辑基本信息 · 《' + r.title + '》' : '新增规则';
+    $('rmGroup').innerHTML = SC.groups('rules').map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join('');
+    $('rmGroup').value = r ? r.groupId : (curRuleGroup || '');
+    $('rmName').value = r ? r.title : '';
+    $('rmNav').value = r && r.nav !== r.title ? r.nav : '';
+    $('rmVerFields').hidden = !!r; $('rmMetaNote').hidden = !r;
+    if (!r) {
+      $('rmVer').value = 'V1.0'; $('rmDate').value = SC.TODAY; $('rmDate').min = SC.TODAY;
+      $('rmNote').value = '首次发布'; $('rmBody').innerHTML = '<p><br></p>';
+    }
+    showErr('rmErr', '');
+    openModal('ruleModal');
+    setTimeout(function(){ $('rmName').focus(); }, 40);
+  }
+  $('addRule').addEventListener('click', function(){ if (!SC.groups('rules').length) return toast('请先新增分组'); openRule(null); });
+  $('rmSave').addEventListener('click', function(){
+    var meta = { title: $('rmName').value, nav: $('rmNav').value, groupId: $('rmGroup').value };
+    try {
+      var r;
+      if (ruleEdit) { r = SC.updateRuleMeta(ruleEdit, meta, BY); toast('已保存，规则正文与版本不变'); }
+      else {
+        r = SC.createRule(Object.assign(meta, { version: $('rmVer').value, effectiveDate: $('rmDate').value, note: $('rmNote').value, html: $('rmBody').innerHTML }), BY);
+        toast(r.versions[0].effectiveDate > SC.TODAY ? '已新增，将于 ' + r.versions[0].effectiveDate + ' 生效' : '已新增并生效');
+      }
+      curRuleGroup = r.groupId;
+      closeModal('ruleModal'); render();
+    } catch (e) { showErr('rmErr', e.message); }
+  });
+
+  /* ---------- 页签 ---------- */
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; render(); });
+  document.querySelector('.sub-tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-sub]'); if (!b) return; sub = b.dataset.sub; renderDocs(); });
+
+  var q = new URLSearchParams(location.search).get('tab');
+  if (q === 'docs' || q === 'rules') tab = q;
+  render();
+})();
+</script>
+</body>
+</html>

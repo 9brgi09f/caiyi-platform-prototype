@@ -182,9 +182,10 @@ document.addEventListener('click',function(e){
 <span class="form-hint">支持 mp4/webm/mov，大小不超过 500MB</span>
 </div>
 <div class="form-item">
-<label class="form-label">操作手册</label>
-<button class="btn btn-outline" type="button">上传操作手册</button>
-<span class="form-hint">支持 doc/docx/pdf/pptx，大小不超过 200MB</span>
+<label class="form-label">使用手册 <span style="color: red;">*</span></label>
+<input type="file" id="manualFile" accept=".pdf,.doc,.docx,.pptx" hidden onchange="onManualPick(this)"/>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn btn-outline" type="button" onclick="document.getElementById('manualFile').click()">上传使用手册</button><span id="manualName" style="font-size:13px;color:var(--developer-color);font-weight:600" hidden></span></div>
+<span class="form-hint" id="manualHint">支持 pdf/doc/docx/pptx，大小不超过 200MB；审核通过后在门户服务中心和智能体卡片「📖 手册」展示</span>
 </div>
 <div class="form-item full-width">
 <label class="form-label">产品描述 <span style="color: red;">*</span></label>
@@ -347,6 +348,8 @@ function showChargeError(msg){
   setTimeout(function(){ e.style.display = 'none'; }, 2600);
 }
 function validateCharge(){
+  var mErr = checkManualFile(document.getElementById('manualFile').files[0]);
+  if(mErr){ showChargeError(mErr); var h = document.getElementById('manualHint'); h.textContent = mErr; h.style.color = 'var(--danger-color)'; document.getElementById('manualFile').closest('.form-item').scrollIntoView({block:'center',behavior:'smooth'}); return false; }
   var paid = document.querySelector('input[name="charge"][value="paid"]').checked;
   if(!paid) return true;
   var mode = document.querySelector('input[name="billMode"]:checked').value;
@@ -366,6 +369,22 @@ function validateCharge(){
   if(!mn || !mx){ showChargeError('请填写单次预估 token 区间（下限与上限）'); return false; }
   if(mx < mn){ showChargeError('token 上限不能小于下限'); return false; }
   return true;
+}
+</script>
+
+<script>
+/* 使用手册：pdf / doc / docx / pptx，不超过 200MB */
+function checkManualFile(f){
+  if(!f) return '请上传使用手册';
+  if(!/\.(pdf|docx?|pptx)$/i.test(f.name)) return '使用手册仅支持 pdf、doc、docx、pptx 格式';
+  if(f.size > 200*1024*1024) return '使用手册大小须在 200MB 以内';
+  return '';
+}
+function onManualPick(input){
+  var f = input.files[0], err = f ? checkManualFile(f) : '';
+  var hint = document.getElementById('manualHint');
+  if(f && !err){ document.getElementById('manualName').textContent = f.name; document.getElementById('manualName').hidden = false; hint.style.color = ''; }
+  if(err){ input.value = ''; hint.textContent = err; hint.style.color = 'var(--danger-color)'; }
 }
 </script>
 </body>

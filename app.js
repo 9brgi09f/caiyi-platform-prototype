@@ -229,10 +229,45 @@ const Navigation = {
     init() {
         this.injectUserInvitations();
         this.injectAdminConsultNav();
+        this.injectAdminServiceNav();
         this.highlightCurrentNav();
         this.bindMobileMenu();
         this.injectTopbarNotify();
+        this.injectTopbarHelp();
         this.injectSidebarIcons();
+    },
+
+    // 平台运营端一级菜单「服务中心」（常见问题 / 帮助文档 / 规则中心内容管理），位于「咨询管理」之后
+    injectAdminServiceNav() {
+        const sidebar = document.querySelector('.sidebar.admin');
+        if (!sidebar || sidebar.querySelector('a[href="service-center.html"]')) return;
+        const sec = sidebar.querySelector('.sidebar-section');
+        if (!sec) return;
+        const current = location.pathname.split('/').pop().replace(/\.html$/, '');
+        const link = document.createElement('a');
+        link.href = 'service-center.html';
+        link.className = 'sidebar-link' + (current === 'service-center' ? ' active' : '');
+        if (current === 'service-center') link.setAttribute('aria-current', 'page');
+        link.innerHTML = '<span class="icon"></span><span>服务中心</span>';
+        const anchor = sec.querySelector('a[href="rules-list.html"]');
+        if (anchor) sec.insertBefore(link, anchor);
+        else sec.appendChild(link);
+    },
+
+    // 企业用户端 / 开发者端 / 渠道端顶栏「服务中心」（新标签页打开门户服务中心）
+    injectTopbarHelp() {
+        const right = document.querySelector('.top-bar-right');
+        if (!right || right.querySelector('.topbar-help')) return;
+        const side = document.querySelector('.sidebar.user, .sidebar.developer, .sidebar.channel');
+        if (!side) return;
+        const a = document.createElement('a');
+        a.className = 'topbar-help';
+        a.href = side.classList.contains('user') ? 'help-center.html' : '../user/help-center.html';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 3.9"/><line x1="12" y1="17.4" x2="12.01" y2="17.4"/></svg><span>服务中心</span>';
+        const bell = right.querySelector('.topbar-notify');
+        right.insertBefore(a, bell || right.firstChild);
     },
 
     // 平台运营端独立一级菜单「咨询管理」（统一承接监管/区域版及大客户定制线索）
@@ -298,6 +333,7 @@ const Navigation = {
             '交易流水': S + '<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>' + E,
             '规则设置': S + '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>' + E,
             '咨询管理': S + '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/>' + E,
+            '服务中心': S + '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 3.9"/><path d="M12 17.4h.01"/>' + E,
             '充值记录': S + '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>' + E,
             '账户充值': S + '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>' + E,
             '余额管理': S + '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>' + E,

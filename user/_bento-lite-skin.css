@@ -56,7 +56,7 @@
 .bento-lite .btn-primary:hover{background:var(--bt-blue-deep);border-color:var(--bt-blue-deep)}
 .bento-lite .btn-outline{background:#fff;border-color:#dbe2ef;color:var(--bt-soft)}
 .bento-lite .btn-outline:hover{border-color:var(--bt-blue);color:var(--bt-blue-ink);background:var(--bt-blue-wash)}
-.bento-lite a:focus-visible,.bento-lite button:focus-visible,.bento-lite input:focus-visible,.bento-lite select:focus-visible{outline:3px solid rgba(61,111,232,.38);outline-offset:2px}
+.bento-lite a:focus-visible,.bento-lite button:focus-visible,.bento-lite input[type=checkbox]:focus-visible,.bento-lite input[type=radio]:focus-visible{outline:3px solid rgba(61,111,232,.38);outline-offset:2px}
 /* 智能体市场 */
 .bento-lite .flt{background:#fff;border:0;border-radius:20px;box-shadow:var(--bt-shadow);padding:18px 20px}
 .bento-lite .flt-sort{border-radius:999px;border-color:#dbe2ef;color:var(--bt-soft)}
@@ -165,7 +165,7 @@
   border:1px solid #dbe2ef!important;background:#fff!important;color:var(--bt-ink)!important;border-radius:12px!important;box-shadow:none!important;
 }
 .bento-lite .toolbar select,.bento-lite .toolbar input,.bento-lite .filter-bar select,.bento-lite .filter-bar input,.bento-lite .search{min-height:36px}
-.bento-lite .input:focus,.bento-lite .form-input:focus,.bento-lite .form-select:focus,.bento-lite .form-textarea:focus,.bento-lite .toolbar input:focus,.bento-lite .toolbar select:focus,.bento-lite .filter-bar input:focus,.bento-lite .filter-bar select:focus{border-color:var(--bt-blue)!important;box-shadow:0 0 0 3px rgba(61,111,232,.14)!important;outline:0}
+.bento-lite .input:focus,.bento-lite .form-input:focus,.bento-lite .form-select:focus,.bento-lite .form-textarea:focus,.bento-lite .toolbar input:focus,.bento-lite .toolbar select:focus,.bento-lite .filter-bar input:focus,.bento-lite .filter-bar select:focus{border-color:var(--bt-blue)!important;box-shadow:none!important;outline:0}
 
 /* 信息字段、状态、选项与流程 */
 .bento-lite .detail-grid,.bento-lite .field-grid,.bento-lite .info-grid,.bento-lite .overview-grid,.bento-lite .eb-grid{gap:14px}

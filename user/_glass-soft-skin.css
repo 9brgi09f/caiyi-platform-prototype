@@ -169,7 +169,7 @@
 .bento-lite .toolbar select,.bento-lite .toolbar input,.bento-lite .filter-bar select,.bento-lite .filter-bar input,.bento-lite .search,.bento-lite .input,.bento-lite .form-input,.bento-lite .form-select,.bento-lite .form-textarea,.bento-lite .ledger-tools select,.bento-lite .custom input{
   border:1px solid rgba(148,170,214,.55) !important;background:rgba(255,255,255,.78) !important;color:var(--glass-ink) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85) !important;
 }
-.bento-lite .input:focus,.bento-lite .form-input:focus,.bento-lite .form-select:focus,.bento-lite .form-textarea:focus,.bento-lite .toolbar input:focus,.bento-lite .toolbar select:focus,.bento-lite .filter-bar input:focus,.bento-lite .filter-bar select:focus,.bento-lite .ledger-tools select:focus,.bento-lite .custom input:focus{border-color:rgba(78,127,255,.55) !important;box-shadow:0 0 0 3px rgba(53,108,246,.14) !important;outline:0}
+.bento-lite .input:focus,.bento-lite .form-input:focus,.bento-lite .form-select:focus,.bento-lite .form-textarea:focus,.bento-lite .toolbar input:focus,.bento-lite .toolbar select:focus,.bento-lite .filter-bar input:focus,.bento-lite .filter-bar select:focus,.bento-lite .ledger-tools select:focus,.bento-lite .custom input:focus{border-color:#4f7dff !important;box-shadow:none !important;outline:0}
 
 /* ===== 信息字段与选项块：半透底 ===== */
 .bento-lite .detail-item,.bento-lite .overview-item,.bento-lite .info-line,.bento-lite .order-item,.bento-lite .record,.bento-lite .type-card,

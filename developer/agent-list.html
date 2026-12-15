@@ -128,11 +128,12 @@ document.addEventListener('click',function(e){
 <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> 本月调用: 8,520</span>
 <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.83z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> 计费: 算力 · 约 10~150 彩豆/次</span>
 </div>
+<div style="font-size:12px; color:var(--warning-color); margin-top:4px;">缺少使用手册：平台已于 2026-11-18 提醒补交，补交后随变更审核生效</div>
 </div>
 <span class="status-badge status-online">● 已上架</span>
 <div class="agent-actions">
-<a class="btn btn-sm btn-outline" href="agent-view.html">详情</a>
-<a class="btn btn-sm btn-primary" href="agent-edit.html">编辑</a>
+<a class="btn btn-sm btn-outline" href="agent-view.html?manual=missing">详情</a>
+<a class="btn btn-sm btn-primary" href="agent-edit.html?manual=missing">补交手册</a>
 <button class="btn btn-sm btn-outline btn-offline" onclick="openOffline(this)" type="button">下架</button>
 </div>
 </div>

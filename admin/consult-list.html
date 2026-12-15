@@ -289,6 +289,14 @@
     curStatus = btn.dataset.st;
     render();
   });
+  // 业务类型选项：固定项 + 线索中出现的其他类型（如门户首页各板块咨询）
+  (function(){
+    var sel = $('typeFilter'), have = {};
+    Array.prototype.forEach.call(sel.options, function(o){ have[o.value] = 1; });
+    B.loadLeads().forEach(function(l){
+      if (l.type && !have[l.type]) { have[l.type] = 1; var o = document.createElement('option'); o.value = o.textContent = l.type; sel.appendChild(o); }
+    });
+  })();
   $('typeFilter').addEventListener('change', function(){ curType = this.value; render(); });
   $('kwInput').addEventListener('input', function(){ curKw = this.value.trim().toLowerCase(); render(); });
 

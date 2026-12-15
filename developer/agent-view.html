@@ -209,8 +209,8 @@ document.addEventListener('click',function(e){
 <div class="info-value"><a href="#" style="color: var(--developer-color);">demo.mp4</a></div>
 </div>
 <div class="info-item">
-<div class="info-label">操作手册</div>
-<div class="info-value"><a href="#" style="color: var(--developer-color);">操作手册.pdf</a></div>
+<div class="info-label">使用手册</div>
+<div class="info-value" id="manualVal"><a href="#" style="color: var(--developer-color);">操作手册.pdf</a></div>
 </div>
 <div class="info-item">
 <div class="info-label">设置地址</div>
@@ -284,5 +284,10 @@ document.addEventListener('click',function(e){
 })();
 </script>
 </main>
+<script>
+if (new URLSearchParams(location.search).get('manual') === 'missing') {
+  document.getElementById('manualVal').innerHTML = '<span style="color:var(--warning-color);font-weight:600">未上传</span> · <a href="agent-edit.html?manual=missing" style="color: var(--developer-color);">去补交</a>';
+}
+</script>
 </body>
 </html>

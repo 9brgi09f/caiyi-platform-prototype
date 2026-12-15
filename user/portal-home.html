@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>彩翼公共采购智能体协同管理平台</title>
+<link href="bean-plan.css" rel="stylesheet"/>
+<script src="../agent-taxonomy.js"></script>
+<script src="agent-market.js"></script>
+<script src="bean-plan.js"></script>
+<script src="service-center-content.js"></script>
+<script src="service-center.js"></script>
+<style>
+html,body{min-height:100%;}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#1e293b;-webkit-font-smoothing:antialiased;background:#f4f8fe;}
+button,input{font-family:inherit;}
+a{color:inherit;}
+[hidden]{display:none !important;}
+/* 顶栏：门户统一 */
+.pt-bar{position:sticky;top:0;z-index:50;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 44px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e6edf8;}
+.pt-left{display:flex;align-items:center;gap:16px;min-width:0;}
+.pt-brand{display:flex;align-items:center;gap:18px;text-decoration:none;color:#1e293b;min-width:0;}
+.pt-brand img{height:38px;flex-shrink:0;}
+.pt-brand span{font-size:18px;font-weight:600;padding-left:18px;border-left:1px solid #dbe3f0;white-space:nowrap;}
+.pt-zone{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;background:#f5f9ff;border:1px solid #d4e3fc;color:#2456d4;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.pt-zone svg{width:15px;height:15px;}
+.pt-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.pt-tool{height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#3b4d6b;font-size:14px;font-weight:550;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:color .16s,background .16s;}
+.pt-tool svg{width:15px;height:15px;flex-shrink:0;}
+.pt-tool:hover{color:#2563EB;background:rgba(53,108,246,.07);}
+.pt-vsep{width:1px;height:16px;background:#dce4f2;flex-shrink:0;}
+.pt-btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid #dbe3f0;background:#fff;color:#334155;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.pt-btn:hover{border-color:#93b4f5;color:#2563EB;}
+.pt-btn.primary{border-color:#bcd2fb;color:#2563EB;font-weight:600;}
+.pt-btn svg{width:15px;height:15px;flex-shrink:0;}
+.pt-acct{position:relative;}
+.pt-user{display:inline-flex;align-items:center;gap:8px;height:42px;padding:3px 12px 3px 5px;border-radius:999px;border:1px solid #dce5f4;background:#fff;font-size:13px;color:#334155;cursor:pointer;text-align:left;}
+.pt-user:hover{border-color:#abc4fa;}
+.pt-user i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#EFF4FF;color:#2563EB;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pt-user span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;}
+.pt-user small{display:block;font-size:11px;color:#2563EB;}
+.pt-acct-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:120;min-width:240px;border-radius:14px;border:1px solid #dce5f4;background:#fff;box-shadow:0 14px 32px rgba(20,42,92,.14);overflow:hidden;}
+.pt-acct.open .pt-acct-menu{display:block;}
+.pt-acct-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:0;background:transparent;font-size:13px;color:#1e293b;cursor:pointer;text-align:left;}
+.pt-acct-menu button:hover{background:#f5f8ff;color:#2563EB;}
+.pt-acct-menu .sep{height:1px;background:#eef2f8;margin:4px 0;}
+
+/* 首屏：蓝色主视觉 + 6 板块胶囊 */
+.band{flex:1;position:relative;overflow:hidden;padding:20px 0 64px;color:#fff;
+  background:radial-gradient(circle at 78% 70%,rgba(255,255,255,.34),transparent 38%),radial-gradient(circle at 12% 18%,rgba(255,255,255,.14),transparent 30%),linear-gradient(118deg,#2f6ff0 0%,#4b86f4 46%,#9cc0fb 100%);}
+.pills-wrap{display:flex;justify-content:center;padding:0 16px;}
+.pills{display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);box-shadow:0 10px 30px rgba(18,52,140,.16);backdrop-filter:blur(8px);overflow-x:auto;max-width:100%;}
+.pill{flex-shrink:0;min-width:146px;height:40px;padding:0 22px;border:0;border-radius:999px;background:rgba(255,255,255,.72);color:#24365a;font-size:15px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .16s,color .16s;}
+.pill:hover{background:rgba(255,255,255,.94);color:#2456d4;}
+.pill[aria-selected="true"]{background:linear-gradient(135deg,#4F8BF7,#2563EB);color:#fff;box-shadow:0 6px 16px rgba(20,60,180,.3);}
+.pill:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.hero{width:min(1280px,calc(100% - 80px));margin:56px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px);gap:48px;align-items:center;}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.22em;opacity:.88;}
+.hero h1{margin:8px 0 6px;font-size:60px;line-height:1.1;letter-spacing:.02em;}
+.hero h2{margin:0;font-size:38px;line-height:1.35;font-weight:750;}
+.hero .desc{margin:18px 0 0;max-width:560px;font-size:16px;line-height:1.85;opacity:.92;}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
+.tags a{display:inline-flex;align-items:center;height:32px;padding:0 15px;border-radius:999px;background:rgba(255,255,255,.92);color:#2456d4;font-size:13px;font-weight:650;text-decoration:none;}
+.tags a:hover{background:#fff;box-shadow:0 6px 14px rgba(20,60,180,.2);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;max-width:560px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);overflow:hidden;}
+.stats div{padding:14px 10px;text-align:center;}
+.stats div + div{border-left:1px solid rgba(255,255,255,.3);}
+.stats b{display:block;font-size:22px;font-weight:800;}
+.stats span{display:block;margin-top:2px;font-size:12px;opacity:.82;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+.cta{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:12px;border:0;background:#fff;color:#2456d4;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px rgba(12,44,130,.22);}
+.cta.solid{background:linear-gradient(135deg,#3B82F6,#1d4ed8);color:#fff;}
+.cta.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.6);box-shadow:none;}
+.cta:hover{transform:translateY(-1px);}
+/* 右侧面板 */
+.side{display:grid;gap:18px;}
+.glass{border-radius:22px;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95);box-shadow:0 18px 40px rgba(16,48,130,.16);color:#24344f;}
+.intro{display:flex;gap:20px;align-items:center;padding:26px 30px;}
+.intro ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;}
+.intro li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;}
+.intro li i{flex-shrink:0;width:20px;height:20px;border-radius:50%;border:1px solid #c9dafb;color:#2563eb;font-style:normal;font-size:11px;display:grid;place-items:center;margin-top:1px;}
+.intro p{margin:14px 0 0;font-size:13px;line-height:1.8;color:#5b6b86;}
+.ai-badge{flex-shrink:0;width:84px;height:84px;border-radius:22px;background:linear-gradient(145deg,#6ea0ff,#2563eb);color:#fff;font-size:24px;font-weight:800;display:grid;place-items:center;box-shadow:0 16px 30px rgba(37,99,235,.3);}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.fcard{display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;}
+.fcard .mkt-icon svg{display:block;width:40px;height:40px;}
+.fcard h3{margin:6px 0 0;font-size:16px;color:#172544;}
+.fcard .stage{font-size:12px;font-weight:700;color:#ea7a17;}
+.fcard p{margin:2px 0 0;font-size:13px;line-height:1.7;color:#5b6b86;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.fcard .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;}
+.fcard .roles{display:flex;gap:6px;flex-wrap:wrap;}
+.fcard .roles span{padding:2px 8px;border-radius:999px;border:1px solid #dbe4f2;font-size:11px;color:#52627c;}
+.try{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 14px;border-radius:999px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;font-size:13px;font-weight:650;text-decoration:none;flex-shrink:0;}
+.points{padding:26px 30px;}
+.points h3{margin:0 0 12px;font-size:16px;color:#172544;}
+.points ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
+.points li{display:flex;gap:10px;font-size:14px;line-height:1.6;}
+.points li i{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:#eaf1ff;color:#2563eb;font-style:normal;font-size:11px;display:grid;place-items:center;margin-top:1px;}
+
+/* 页脚：门户统一 */
+.pt-foot{flex-shrink:0;background:#fff;border-top:1px solid #e6edf8;padding:14px 20px 16px;text-align:center;font-size:13px;}
+.pt-foot nav,.pt-foot p{display:flex;justify-content:center;flex-wrap:wrap;row-gap:8px;margin:0;}
+.pt-foot nav{margin-bottom:8px;}
+.pt-foot a,.pt-foot span{padding:0 18px;line-height:1.2;text-decoration:none;}
+.pt-foot nav a{color:#334155;}
+.pt-foot nav a:hover{color:#2563EB;}
+.pt-foot p span{color:#8391a7;}
+.pt-foot a + a,.pt-foot span + span{border-left:1px solid #dbe3f0;}
+
+/* 登录选身份（与服务中心一致） */
+.auth-list{display:grid;gap:10px}
+.auth-opt{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid #dce5f4;background:#fff;cursor:pointer;text-align:left}
+.auth-opt:hover{border-color:#7ca4f8;background:#f7faff}
+.auth-opt-av{width:36px;height:36px;border-radius:50%;background:#eaf1ff;color:#2456d4;display:grid;place-items:center;font-weight:750;flex-shrink:0}
+.auth-opt-title{font-size:14px;font-weight:700;color:#15213c}
+.auth-opt-desc{font-size:12px;color:#6c7d99;margin-top:2px}
+
+@media(max-width:1180px){.pt-brand span,.pt-zone{display:none;}.hero{grid-template-columns:1fr;gap:32px;}.hero h1{font-size:48px;}.hero h2{font-size:30px;}}
+@media(max-width:700px){
+  .pt-bar{height:62px;padding:0 12px;gap:8px;}
+  .pt-brand img{height:28px;}
+  .pt-right{gap:2px;}
+  .pt-tool{padding:0 8px;font-size:13px;}
+  .pt-hide-sm,#wbSep{display:none !important;}
+  #wbBtn{font-size:0;gap:0;padding:0 11px;}
+  .pt-user span{display:none;}
+  .pt-user{padding:3px;}
+  .sc-menu .sc-trigger{padding:0 8px;}
+  .band{padding:14px 0 40px;}
+  .pills{border-radius:16px;}
+  .pill{min-width:0;padding:0 16px;font-size:14px;height:36px;}
+  .hero{width:calc(100% - 28px);margin-top:28px;}
+  .hero h1{font-size:38px;}
+  .hero h2{font-size:24px;}
+  .hero .desc{font-size:14px;}
+  .stats b{font-size:16px;white-space:nowrap;}
+  .stats span{font-size:11px;}
+  .feat{grid-template-columns:1fr;}
+  .intro{padding:20px;}
+  .ai-badge{display:none;}
+}
+</style>
+</head>
+<body>
+<header class="pt-bar">
+  <div class="pt-left">
+    <a class="pt-brand" href="portal-home.html"><img src="../logo.dc57457c.png" alt="彩翼高科"/><span>彩翼公共采购智能体协同管理平台</span></a>
+    <span class="pt-zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 21 19 3 19 12 3"/><line x1="12" y1="10" x2="12" y2="15"/></svg>惠州专区</span>
+  </div>
+  <div class="pt-right">
+    <a class="pt-btn primary" id="wbBtn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>进入工作台</a>
+    <span class="pt-vsep" id="wbSep"></span>
+    <a class="pt-tool" href="pricing.html">定价</a>
+    <button type="button" class="pt-tool pt-hide-sm" id="kfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>联系客服</button>
+    <span id="scMenuHost"></span>
+    <button type="button" class="pt-btn primary" id="loginBtn">登录/注册</button>
+    <div class="pt-acct" id="ptAcct">
+      <button type="button" class="pt-user" id="ptUserBtn" aria-haspopup="true"><i id="ptAv"></i><span><b id="ptName" style="font-weight:600"></b><small id="ptRole"></small></span></button>
+      <div class="pt-acct-menu">
+        <button type="button" data-pauth="org">示例科技有限公司 · 采购单位</button>
+        <button type="button" data-pauth="personal">张敏 · 个人用户</button>
+        <button type="button" data-pauth="dev">杭州阳光采购管理咨询有限公司 · 开发者</button>
+        <div class="sep"></div>
+        <button type="button" data-pauth="guest">退出登录</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="pills-wrap"><div class="pills" role="tablist" aria-label="平台产品板块" id="pills"></div></div>
+  <section class="hero" id="hero" aria-live="polite"></section>
+</main>
+
+<footer class="pt-foot">
+  <nav aria-label="门户快捷入口"><a href="?board=data" data-board="data">可信数据空间</a><a href="?board=model" data-board="model">模型广场</a><a href="?board=compute" data-board="compute">算力广场</a><a href="help-center.html?s=docs">服务中心</a></nav>
+  <p><span>广州市政府采购中心</span><span>粤ICP备2025473350号-1</span></p>
+</footer>
+
+<div class="bp-modal" id="authModal" hidden>
+  <div class="bp-modal-mask" data-close></div>
+  <div class="bp-modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="max-width:440px">
+    <div class="bp-modal-head"><h3 id="authTitle">登录彩翼平台</h3><button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button></div>
+    <div class="bp-confirm-box">
+      <div class="auth-list">
+        <button type="button" class="auth-opt" data-login="org"><span class="auth-opt-av">张</span><span><div class="auth-opt-title">示例科技有限公司</div><div class="auth-opt-desc">采购单位</div></span></button>
+        <button type="button" class="auth-opt" data-login="personal"><span class="auth-opt-av">敏</span><span><div class="auth-opt-title">张敏</div><div class="auth-opt-desc">个人用户</div></span></button>
+        <button type="button" class="auth-opt" data-login="dev"><span class="auth-opt-av">乎</span><span><div class="auth-opt-title">杭州阳光采购管理咨询有限公司</div><div class="auth-opt-desc">开发者</div></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SC = window.ServiceCenter, B = window.BeanPlan, M = window.CYMarket, T = window.CYTaxonomy;
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = SC.esc;
+  var params = new URLSearchParams(location.search);
+
+  /* ---------- 顶栏：登录态与门户共享（caiyi.portal.auth） ---------- */
+  var AUTH_KEY = 'caiyi.portal.auth';
+  var PROFILES = {
+    org: { av: '张', name: '示例科技有限公司', role: '采购单位', wb: 'index.html?ws=org', prefill: { org: '示例科技有限公司', contact: '李用户' } },
+    personal: { av: '敏', name: '张敏', role: '个人用户', wb: 'index.html?ws=personal', prefill: { contact: '张敏', phone: B.PHONE['张敏'] } },
+    dev: { av: '乎', name: '杭州阳光采购管理咨询有限公司', role: '开发者', wb: '../developer/index.html', prefill: { org: '杭州阳光采购管理咨询有限公司', contact: '乎然' } }
+  };
+  // 链接里的 ?auth= 只在打开页面时生效一次，随后从地址栏移除，避免覆盖之后的登录 / 切换
+  (function(){
+    var q = params.get('auth');
+    if (q !== 'guest' && !PROFILES[q]) return;
+    try { sessionStorage.setItem(AUTH_KEY, q); } catch (_) {}
+    var u = new URLSearchParams(location.search); u.delete('auth');
+    history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u.toString() : '') + location.hash);
+  })();
+  function getAuth(){
+    try {
+      var v = sessionStorage.getItem(AUTH_KEY);
+      return (v === 'guest' || PROFILES[v]) ? v : 'guest';
+    } catch (_) { return 'guest'; }
+  }
+  function setAuth(v){
+    try { sessionStorage.setItem(AUTH_KEY, v); } catch (_) {}
+    if (v === 'org' || v === 'personal') B.setWs(v);
+    syncAuth();
+  }
+  function prefill(){ var a = getAuth(); return a !== 'guest' ? PROFILES[a].prefill : {}; }
+  function syncAuth(){
+    var a = getAuth(), guest = a === 'guest';
+    $('wbBtn').hidden = guest; $('wbSep').hidden = guest;
+    $('ptAcct').hidden = guest; $('loginBtn').hidden = !guest;
+    if (!guest) {
+      var p = PROFILES[a];
+      $('ptAv').textContent = p.av; $('ptName').textContent = p.name; $('ptRole').textContent = p.role; $('wbBtn').href = p.wb;
+    }
+  }
+  $('ptUserBtn').addEventListener('click', function(e){ e.stopPropagation(); $('ptAcct').classList.toggle('open'); });
+  document.addEventListener('click', function(e){ if (!$('ptAcct').contains(e.target)) $('ptAcct').classList.remove('open'); });
+  document.querySelectorAll('[data-pauth]').forEach(function(b){
+    b.addEventListener('click', function(){ $('ptAcct').classList.remove('open'); setAuth(b.getAttribute('data-pauth')); });
+  });
+  var authModal = $('authModal');
+  $('loginBtn').addEventListener('click', function(){ authModal.hidden = false; });
+  authModal.addEventListener('click', function(e){ if (e.target.hasAttribute('data-close')) authModal.hidden = true; });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') authModal.hidden = true; });
+  authModal.querySelectorAll('[data-login]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-login');
+      authModal.hidden = true; setAuth(k);
+      B.toast('<span><b>欢迎登录</b><small>' + esc(PROFILES[k].name) + '（' + esc(PROFILES[k].role) + '）</small></span>');
+    });
+  });
+  $('kfBtn').addEventListener('click', function(){
+    SC.openContact({ consult: function(){ B.openConsult('门户首页 · 联系客服', prefill()); } });
+  });
+  SC.mountMenu($('scMenuHost'));
+  syncAuth();
+
+  /* ---------- 板块 ---------- */
+  var BOARDS = [
+    { key: 'agents', name: '智能体广场' },
+    { key: 'solution', name: '智慧解决方案', eyebrow: 'SMART SOLUTIONS', title: '智慧解决方案', sub: '按采购场景组合能力，整体落地',
+      desc: '面向采购人、代理机构和监管部门，把需求调查、文件编制、评审与监管等环节的智能体、数据和服务组合成整体方案，按单位实际情况落地。',
+      points: ['按采购全流程组合智能体与数据服务', '支持本地化部署，采购资料不出域', '提供实施、培训与专属服务支持'] },
+    { key: 'saas', name: 'SaaS服务', eyebrow: 'SAAS SERVICES', title: 'SaaS服务', sub: '开箱即用的采购业务在线工具',
+      desc: '无需本地部署，开通即可在线使用的采购业务工具，与智能体共用平台账号和权限管理。',
+      points: ['在线使用，无需本地部署', '平台账号统一登录，按岗位分配权限', '按单位需要开通'] },
+    { key: 'model', name: '模型广场', eyebrow: 'MODEL HUB', title: '模型广场', sub: '为智能体提供大模型能力',
+      desc: '汇集平台接入的通用大模型与采购领域模型，开发者可以按场景选择模型构建智能体。',
+      points: ['通用大模型与采购领域模型', '统一接入、统一调用管理', '在平台自建服务器上运行'] },
+    { key: 'compute', name: '算力广场', eyebrow: 'COMPUTING POWER', title: '算力广场', sub: '稳定可控的智能体运行算力',
+      desc: '为智能体与模型调用提供算力资源，按业务高峰弹性调度，调用用量可追溯。',
+      points: ['平台自建算力，资料不出域', '业务高峰弹性调度', '调用用量全程留痕'] },
+    { key: 'data', name: '可信数据空间', eyebrow: 'TRUSTED DATA SPACE', title: '可信数据空间', sub: '采购数据可信共享与流通',
+      desc: '以政府采购数据底座为基础，在授权和留痕的前提下共享数据，让智能体用到的每条数据都查得到出处。',
+      points: ['数据经过采集、清洗、质检，来源可核对', '按授权使用，访问全程留痕', '数据不出域'] }
+  ];
+  var cur = BOARDS.some(function(b){ return b.key === params.get('board'); }) ? params.get('board') : 'agents';
+
+  function renderPills(){
+    $('pills').innerHTML = BOARDS.map(function(b){
+      return '<button type="button" class="pill" role="tab" data-board="' + b.key + '" aria-selected="' + (b.key === cur) + '">' + esc(b.name) + '</button>';
+    }).join('');
+  }
+  var CHECK = '✓';
+  function agentsHero(){
+    var agents = M ? M.agents : [];
+    var feat = ['compliance', 'collusion'].map(function(id){ return agents.filter(function(a){ return a.id === id; })[0]; }).filter(Boolean);
+    var lbl = function(k, v){ return T ? T.label(k, v) : v; };
+    var card = function(a){
+      var icon = M.card(a).match(/<div class="mkt-icon">[\s\S]*?<\/svg><\/div>/);
+      return '<article class="glass fcard">' + (icon ? icon[0] : '') +
+        '<h3>' + esc(a.name) + '</h3><span class="stage">' + esc(a.stages.map(function(s){ return lbl('stages', s); }).join(' / ')) + '</span>' +
+        '<p>' + esc(a.desc) + '</p>' +
+        '<div class="ft"><span class="roles">' + a.roles.slice(0, 2).map(function(r){ return '<span>' + esc(lbl('roles', r)) + '</span>'; }).join('') + '</span>' +
+        '<a class="try" href="agent-view.html?id=' + encodeURIComponent(a.id) + '">体验 →</a></div></article>';
+    };
+    var official = agents.filter(function(a){ return M.source(a) === 'official'; }).length;
+    var tags = [['合规风险识别', '合规'], ['技术参数提取', '参数'], ['响应资料整理', '投标'], ['多源比价决策', '比价']];
+    return '<div>' +
+      '<div class="eyebrow">AGENT MARKETPLACE</div><h1>智能体广场</h1><h2>让AI替你完成<br/>采购中最耗时的工作</h2>' +
+      '<p class="desc">覆盖合规检测、参数提取、响应资料整理、自动比价等采购高频场景，把重复劳动交给智能体。</p>' +
+      '<div class="tags">' + tags.map(function(t){ return '<a href="agent-square.html?q=' + encodeURIComponent(t[1]) + '">' + t[0] + '</a>'; }).join('') + '</div>' +
+      '<div class="stats"><div><b>' + agents.length + '</b><span>在线智能体</span></div><div><b>官方+生态伙伴</b><span>' + official + ' 个平台官方</span></div><div><b>免费起步</b><span>新用户免费体验</span></div></div>' +
+      '<div class="cta-row"><a class="cta solid" href="agent-square.html">进入智能体广场 →</a><a class="cta ghost" href="pricing.html">查看定价</a></div>' +
+      '</div>' +
+      '<div class="side">' +
+        '<div class="glass intro"><div><ul>' +
+          ['汇聚多种定制化AI智能体开放服务', '集纳面向不同领域、不同场景开发的专用AI智能体', '可根据自身需求快速检索、调用、配置所需智能体', '可自定义创建智能体，无需从零构建AI能力'].map(function(t){ return '<li><i>' + CHECK + '</i>' + t + '</li>'; }).join('') +
+          '</ul><p>采购人、供应商、代理机构、监管单位可直接调用对应智能体，高效完成文件识别、资料抽取、风险提示与价格分析。</p></div><div class="ai-badge" aria-hidden="true">AI</div></div>' +
+        '<div class="feat">' + feat.map(card).join('') + '</div>' +
+      '</div>';
+  }
+  function boardHero(b){
+    return '<div>' +
+      '<div class="eyebrow">' + b.eyebrow + '</div><h1>' + esc(b.title) + '</h1><h2>' + esc(b.sub) + '</h2>' +
+      '<p class="desc">' + esc(b.desc) + '</p>' +
+      '<div class="cta-row"><button type="button" class="cta solid" data-consult-board="' + b.key + '">提交咨询</button><button type="button" class="cta ghost" data-board="agents">浏览智能体广场</button></div>' +
+      '</div>' +
+      '<div class="side"><div class="glass points"><h3>' + esc(b.title) + '能做什么</h3><ul>' +
+        b.points.map(function(t){ return '<li><i>' + CHECK + '</i>' + esc(t) + '</li>'; }).join('') +
+      '</ul></div></div>';
+  }
+  function render(){
+    var b = BOARDS.filter(function(x){ return x.key === cur; })[0];
+    renderPills();
+    $('hero').innerHTML = cur === 'agents' ? agentsHero() : boardHero(b);
+    document.title = (cur === 'agents' ? '' : b.name + ' · ') + '彩翼公共采购智能体协同管理平台';
+  }
+  function go(key){
+    cur = key;
+    var q = new URLSearchParams(location.search);
+    if (key === 'agents') q.delete('board'); else q.set('board', key);
+    q.delete('auth');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : ''));
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-board]');
+    if (t) { e.preventDefault(); go(t.getAttribute('data-board')); return; }
+    var c = e.target.closest && e.target.closest('[data-consult-board]');
+    if (c) {
+      var b = BOARDS.filter(function(x){ return x.key === c.getAttribute('data-consult-board'); })[0];
+      B.openConsult('门户首页 · ' + b.name, Object.assign({}, prefill(), {
+        type: b.name, title: b.name + '咨询',
+        desc: '留下联系方式和需求，专属顾问将在 1 个工作日内联系您，介绍' + b.name + '的方案与开通方式。'
+      }));
+    }
+  });
+  $('pills').addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var i = BOARDS.map(function(b){ return b.key; }).indexOf(cur), n = BOARDS.length;
+    go(BOARDS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n].key);
+    var btn = $('pills').querySelector('[aria-selected="true"]'); if (btn) btn.focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

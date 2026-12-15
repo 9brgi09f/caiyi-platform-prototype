@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台服务中心 PRD（V1.0） - 彩翼平台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
+</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/portal-home.html" target="_blank">门户首页</a><a href="user/help-center.html?s=faq&amp;bpreset=1" target="_blank">服务中心</a><a href="admin/service-center.html" target="_blank">运营管理</a><a href="docs/服务中心PRD.md">Markdown 源文档</a><a href="docs/服务中心原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 门户统一顶栏与页脚</a><a href="#section-12">6. 服务中心页面</a><a href="#section-13">7. 常见问题</a><a href="#section-16">8. 帮助文档</a><a href="#section-19">9. 规则中心</a><a href="#section-25">10. 运营端「服务中心」</a><a href="#section-32">11. 开发者端：智能体使用手册</a><a href="#section-33">12. 工作台入口</a><a href="#section-34">13. 数据与界面规范</a><a href="#section-35">14. 异常与边界</a><a href="#section-36">15. 埋点与指标</a><a href="#section-37">16. 验收清单</a><a href="#section-38">17. 待确认事项</a><a href="#section-39">18. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台服务中心 PRD（V1.0）</h1>
+<p>版本：V1.0 · 日期：2026-12-14 · 范围：门户（首页、智能体广场、定价页、服务中心）、企业用户端 / 开发者端 / 渠道端顶栏入口、平台运营端「服务中心」、开发者端智能体使用手册。</p>
+<p>需求来源：<code>需求内容/彩翼平台：服务中心/</code>（顶栏下拉截图 + 常见问题 Demo）。套餐另赠智能体次数等收费规则见《彩翼平台收费方案 PRD》V2.2。</p>
+<h2 id="section-2">1. 背景与目标</h2>
+<p>门户目前没有集中解答问题、查看规则的地方：价格和彩豆规则散落在定价页和弹窗里，智能体手册按钮只弹提示，用户协议、隐私政策没有正文入口。本期在门户顶栏新增「服务中心」，包含常见问题、帮助文档、规则中心三个板块，并由运营端自行维护。</p>
+<p>目标：</p>
+<ol>
+<li>用户自助解决“怎么收费、怎么用、怎么开票、规则是什么”，减少客服咨询。</li>
+<li>规则可追溯：每份规则有版本和生效日期，用户勾选同意时记录版本号，历史版本可查。</li>
+<li>运营不发版即可维护内容；智能体使用手册的缺口可见、可催办。</li>
+<li>门户各页面顶栏、页脚、联系客服一致。</li>
+</ol>
+<p>成功标准：门户任一页面两次点击内进入三个板块；规则发布、下架、删除受规则约束且全程留痕；未上传手册的智能体不出现空入口。</p>
+<h2 id="section-3">2. 范围</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本期范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>门户统一顶栏</td>
+<td>门户首页、6 个板块、智能体广场、定价页、服务中心页共用：未登录「定价 | 联系客服 | 服务中心⌄ | 登录/注册」，已登录「进入工作台 | 定价 | 联系客服 | 服务中心⌄ | 头像」；顶栏不放「我的收藏」</td>
+</tr>
+<tr>
+<td>联系客服</td>
+<td>门户统一弹窗：客服热线、客服微信二维码、更多联系方式、提交定制咨询</td>
+</tr>
+<tr>
+<td>门户首页</td>
+<td>6 个板块可切换；智能体广场板块为默认首屏；其余 5 个板块展示简介并可提交咨询</td>
+</tr>
+<tr>
+<td>页脚</td>
+<td>可信数据空间 / 模型广场 / 算力广场 / 服务中心；原「文档中心」改为「服务中心」</td>
+</tr>
+<tr>
+<td>服务中心</td>
+<td>常见问题、帮助文档、规则中心；免登录可看；板块内搜索</td>
+</tr>
+<tr>
+<td>常见问题</td>
+<td>沿用需求 Demo 的 7 个问题，以收费方案 PRD 为准修正冲突；价目表按运营配置生成</td>
+</tr>
+<tr>
+<td>帮助文档</td>
+<td>平台操作指南 6 篇 + 智能体使用手册（随智能体上架）</td>
+</tr>
+<tr>
+<td>规则中心</td>
+<td>7 份规则，版本管理（现行 / 待生效 / 历史），被勾选同意的规则不可下架或删除</td>
+</tr>
+<tr>
+<td>运营端</td>
+<td>一级菜单「服务中心」：常见问题、帮助文档、规则中心的维护与操作记录</td>
+</tr>
+<tr>
+<td>开发者端</td>
+<td>新上架智能体必须上传使用手册；存量智能体补交随变更审核生效</td>
+</tr>
+<tr>
+<td>工作台入口</td>
+<td>企业用户端、开发者端、渠道端顶栏「服务中心」（新标签页）</td>
+</tr>
+<tr>
+<td>智能体广场</td>
+<td>结果栏新增「只看收藏（N）」</td>
+</tr>
+<tr>
+<td>排除</td>
+<td>服务中心内容多语言、全站统一搜索、在线客服 IM、手册在线编辑、规则正文法务审批流</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-4">3. 用户与场景</h2>
+<ol>
+<li>访客在首页点「服务中心 → 常见问题」，查看定价详情和彩豆说明后决定购买套餐。</li>
+<li>采购人第一次用串围标检查，在智能体卡片点「📖 手册」，直接看到该智能体的使用手册。</li>
+<li>用户支付时点《彩豆与套餐规则》（V2.1），在规则中心查看当前版本和历史版本。</li>
+<li>运营调整套餐价格，《彩豆与套餐规则》自动生成新版本；法务修订《开票规则》，运营发布 V1.2，并设定下月 1 日生效。</li>
+<li>运营发现 7 个智能体没有手册：平台官方的直接上传，生态伙伴的一键提醒开发方补交。</li>
+<li>监管单位在首页「可信数据空间」板块提交咨询，商务在「咨询管理」跟进。</li>
+</ol>
+<h2 id="section-5">4. 角色权限</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>访客 / 登录用户</td>
+<td>浏览服务中心全部已上架内容；提交咨询</td>
+</tr>
+<tr>
+<td>平台运营（内容）</td>
+<td>「服务中心」菜单：维护常见问题、操作指南、手册展示、规则分组与规则；发布规则新版本</td>
+</tr>
+<tr>
+<td>平台运营（规则审批）</td>
+<td>建议单独授权「发布 / 撤回规则版本」「下架 / 删除规则」（见 Q3）</td>
+</tr>
+<tr>
+<td>开发者</td>
+<td>上架或变更智能体时上传使用手册；接收补交提醒</td>
+</tr>
+</tbody>
+</table></div>
+<p>服务中心内容为公开信息，不展示任何账户数据。运营端操作均需服务端校验权限并留痕。</p>
+<h2 id="section-6">5. 门户统一顶栏与页脚</h2>
+<h3 id="section-7">5.1 顶栏按钮</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>按钮</th>
+<th>显示条件</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logo</td>
+<td>始终</td>
+<td>门户首页</td>
+</tr>
+<tr>
+<td>进入工作台</td>
+<td>已登录</td>
+<td>按当前身份进入对应工作台</td>
+</tr>
+<tr>
+<td>定价</td>
+<td>始终</td>
+<td>定价页</td>
+</tr>
+<tr>
+<td>联系客服</td>
+<td>始终</td>
+<td>联系客服弹窗（5.3）</td>
+</tr>
+<tr>
+<td>服务中心⌄</td>
+<td>始终</td>
+<td>下拉：常见问题 / 帮助文档 / 规则中心；可悬停设备悬停展开，触屏点击切换，Esc 关闭，方向键在选项间移动</td>
+</tr>
+<tr>
+<td>登录/注册</td>
+<td>未登录</td>
+<td>登录（原型以选择身份模拟）</td>
+</tr>
+<tr>
+<td>头像</td>
+<td>已登录</td>
+<td>切换身份 / 退出登录</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>打开方式：门户内页面之间当前页跳转；工作台内的门户入口（「服务中心」「查看定价」）新标签页打开。</li>
+<li>手机宽度：隐藏「联系客服」与分隔线，「进入工作台」只显示图标，账号胶囊只显示头像，不出现横向滚动。</li>
+<li>各门户页面未登录状态一致；页面链接上的登录态参数只在打开时生效一次。</li>
+</ul>
+<h3 id="section-8">5.2 页脚</h3>
+<p>可信数据空间、模型广场、算力广场 → 门户首页对应板块；服务中心 → 帮助文档；第二行为主办单位与备案号。定价页原页脚里的运营后台链接移除。</p>
+<h3 id="section-9">5.3 联系客服弹窗</h3>
+<p>门户首页、智能体广场、定价页、服务中心共用：</p>
+<ol>
+<li>客服热线与服务时间（号码待提供，见 Q4）。</li>
+<li>客服微信二维码与提示：涉及项目文件按客服指引提交，不直接在微信发送。</li>
+<li>「更多联系方式」→ 服务中心 · 常见问题 · 联系我们。</li>
+<li>「提交定制咨询」→ 咨询表单，已登录预填单位与联系人。</li>
+</ol>
+<h3 id="section-10">5.4 门户首页</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>内容与行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 个板块胶囊</td>
+<td>智能体广场（默认）、智慧解决方案、SaaS服务、模型广场、算力广场、可信数据空间；点击切换，地址带 <code>board</code> 参数可直达；键盘左右键切换</td>
+</tr>
+<tr>
+<td>智能体广场板块</td>
+<td>标题与介绍；场景标签（合规风险识别 / 技术参数提取 / 响应资料整理 / 多源比价决策）带关键词进入智能体广场；统计：在线智能体数（实际数量）、平台官方数、免费起步；「进入智能体广场」「查看定价」；能力说明卡；精选智能体卡片「体验」进入详情</td>
+</tr>
+<tr>
+<td>其余 5 个板块</td>
+<td>标题、副标题、简介、3 条能力要点；「提交咨询」（咨询表单标题为“{板块}咨询”，业务类型 = 板块名，进入「咨询管理」）；「浏览智能体广场」</td>
+</tr>
+</tbody>
+</table></div>
+<p>其余 5 个板块文案为原型初稿，待业务确认（Q1）。定价页的板块胶囊同样跳转到首页对应板块。</p>
+<h3 id="section-11">5.5 智能体广场「只看收藏」</h3>
+<ul>
+<li>位于结果栏「开发方」左侧，仅登录后显示；数字为当前专区已收藏的智能体数。</li>
+<li>开启后只显示收藏的智能体；此时取消收藏，卡片即时移出、数字同步。</li>
+<li>「清空条件」一并关闭；切换专区时数字随专区变化；无收藏时提示“点智能体卡片右上角的 ☆ 即可收藏”，并提供「查看全部智能体」。</li>
+<li>收藏页仍可从工作台左侧菜单进入。</li>
+</ul>
+<h2 id="section-12">6. 服务中心页面</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>元素</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址</td>
+<td><code>help-center.html?s=板块&amp;id=条目&amp;v=版本&amp;q=关键词</code>（板块为 faq / docs / rules），刷新与分享保持当前位置</td>
+</tr>
+<tr>
+<td>板块切换</td>
+<td>顶部胶囊：常见问题 / 帮助文档 / 规则中心</td>
+</tr>
+<tr>
+<td>标题区</td>
+<td>面包屑「首页 / 服务中心 / 板块」（首页 → 门户首页）、标题、一句说明 + 「联系客服」、搜索框</td>
+</tr>
+<tr>
+<td>搜索</td>
+<td>仅在当前板块内匹配标题、短标题和正文（规则匹配现行版本正文）；输入即筛选；显示“找到 N 条相关内容”；无结果提示更换关键词或联系客服</td>
+</tr>
+<tr>
+<td>左侧导航</td>
+<td>按分组展示短标题，分组可折叠（搜索时强制展开），当前条目高亮</td>
+</tr>
+<tr>
+<td>正文</td>
+<td>分组标签、标题、正文；常见问题和指南底部显示更新日期与“没有解决？联系客服”</td>
+</tr>
+<tr>
+<td>窄屏</td>
+<td>导航在上、正文在下，点击条目后滚动到正文</td>
+</tr>
+</tbody>
+</table></div>
+<p>条目不存在或已下架时显示该板块第一条；智能体手册另有兜底（8.2）。</p>
+<h2 id="section-13">7. 常见问题</h2>
+<h3 id="section-14">7.1 内容</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>分组</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入门了解</td>
+<td>彩翼平台简介；和 WorkBuddy 有什么区别</td>
+</tr>
+<tr>
+<td>订阅与费用</td>
+<td>定价详情；彩豆说明；用量查看；账单与发票</td>
+</tr>
+<tr>
+<td>技术支持</td>
+<td>联系我们（客服微信、需求反馈、售前咨询、官方公众号）</td>
+</tr>
+</tbody>
+</table></div>
+<p>正文沿用需求 Demo，以下按收费方案 PRD 修正：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>Demo 原文</th>
+<th>修正后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定价详情 · 免费体验</td>
+<td>注册即可每天登录送 5 彩豆……免费版 1 个账号</td>
+<td>新用户每个智能体有免费体验次数；以个人身份每天首次登录赠 5 彩豆，每月最多 50</td>
+</tr>
+<tr>
+<td>定价详情 · 套餐表</td>
+<td>「账号数」行 2 / 5 / 20</td>
+<td>删除；补充“单位购买的套餐彩豆由全体成员共用，不限账号数”</td>
+</tr>
+<tr>
+<td>定价详情 · 月付表</td>
+<td>基础版赠送 59.8，可用 657.8</td>
+<td>赠送 60，可用 658</td>
+</tr>
+<tr>
+<td>定价详情 · 套餐表</td>
+<td>「适合场景」行</td>
+<td>改为「适用对象」（读配置），场景描述移入“怎么选”</td>
+</tr>
+<tr>
+<td>定价详情 · 监管 / 区域版</td>
+<td>联系客服获取报价</td>
+<td>增加「提交定制咨询」</td>
+</tr>
+<tr>
+<td>彩豆说明 · 获得 / 有效期</td>
+<td>每日登录赠送永久有效</td>
+<td>仅个人身份；当月有效，月底清零；单位身份不赠送</td>
+</tr>
+<tr>
+<td>彩豆说明 · 扣减</td>
+<td>命中免费体验次数优先扣次数</td>
+<td>先用该智能体的套餐赠送次数，再用新用户免费体验次数</td>
+</tr>
+<tr>
+<td>用量查看</td>
+<td>本月充值</td>
+<td>本月入账；补充余额构成与“我的套餐”</td>
+</tr>
+<tr>
+<td>账单与发票</td>
+<td>单位名称；增值税普通发票</td>
+<td>充值开票为不含税预付卡发票、消费开票为增值税普通发票；个人身份默认个人抬头</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-15">7.2 动态内容</h3>
+<p>正文可插入占位符，门户渲染时按「规则设置 → 彩豆规则」实时生成，避免改价后常见问题过期：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>占位符</th>
+<th>渲染结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{plans:year}}</code> / <code>{{plans:month}}</code></td>
+<td>在售年付 / 月付价目表（价格、赠送彩豆、可用彩豆、另赠智能体、适用对象）</td>
+</tr>
+<tr>
+<td><code>{{boosters}}</code></td>
+<td>在售加油包表</td>
+</tr>
+<tr>
+<td><code>{{login}}</code></td>
+<td>登录赠豆规则（如“每天首次登录赠送 5 彩豆，每月最多 50 彩豆”）</td>
+</tr>
+<tr>
+<td><code>{{validity:year}}</code> / <code>{{validity:month}}</code></td>
+<td>年付 / 月付套餐有效期（如“12 个月”）</td>
+</tr>
+<tr>
+<td><code>{{ratio:year}}</code> / <code>{{ratio:month}}</code> / <code>{{ratio:booster}}</code></td>
+<td>年付 / 月付 / 加油包赠送比例（如“30%–50%”）</td>
+</tr>
+<tr>
+<td><code>{{img:qr-wx}}</code> / <code>{{img:qr-mp}}</code></td>
+<td>客服微信 / 官方公众号二维码</td>
+</tr>
+</tbody>
+</table></div>
+<p>站内跳转可链接到其他条目（如彩豆说明 → 定价详情）。</p>
+<h2 id="section-16">8. 帮助文档</h2>
+<h3 id="section-17">8.1 平台操作指南</h3>
+<p>快速入门、注册与身份切换、购买套餐与加油包、彩豆管理、申请发票、子账号与岗位，共 6 篇；内容按现行产品规则编写，运营可维护。</p>
+<h3 id="section-18">8.2 智能体使用手册</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>展示条件</td>
+<td>手册已上传且运营设为展示；按智能体列出，标题为智能体名称</td>
+</tr>
+<tr>
+<td>手册页</td>
+<td>智能体图标、名称、开发方（平台官方 / 生态伙伴）、简介、适用角色、采购阶段、计费；手册文件（名称、大小、更新日期）「在线查看」「下载」；「去使用」</td>
+</tr>
+<tr>
+<td>卡片入口</td>
+<td>智能体卡片「📖 手册」与展示条件一致：无可展示手册时不显示；门户内当前页打开，工作台内新标签页打开</td>
+</tr>
+<tr>
+<td>兜底页</td>
+<td>直接打开无手册的智能体（旧链接、分享）：显示“该智能体暂未提供使用手册”及简介、适用角色、采购阶段、计费、「去使用」「联系客服」；不跳转到其他手册，导航不高亮</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>pdf / doc / docx / pptx，不超过 200MB；在线查看需文件预览服务（Q5）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-19">9. 规则中心</h2>
+<h3 id="section-20">9.1 规则清单（演示数据）</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>分组</th>
+<th>规则</th>
+<th>版本</th>
+<th>被引用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户规则</td>
+<td>彩豆与套餐规则</td>
+<td>V1.0（2026-08-01）、V2.0（2026-11-10，现行）</td>
+<td>支付确认页勾选</td>
+</tr>
+<tr>
+<td>用户规则</td>
+<td>智能体计费与免费体验规则</td>
+<td>V1.0（2026-08-11）、V1.1（2026-11-10，现行）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>用户规则</td>
+<td>开票规则</td>
+<td>V1.0（2026-08-27）、V1.1（2026-11-10，现行）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>用户规则</td>
+<td>用户协议</td>
+<td>V1.0（2026-07-20）</td>
+<td>注册与登录页勾选</td>
+</tr>
+<tr>
+<td>用户规则</td>
+<td>隐私政策</td>
+<td>V1.0（2026-07-20）</td>
+<td>注册与登录页勾选</td>
+</tr>
+<tr>
+<td>合作方规则</td>
+<td>开发者入驻与分佣规则</td>
+<td>V1.0（2026-08-11，现行）、V1.1（2026-12-01，待生效）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>合作方规则</td>
+<td>渠道商合作规则</td>
+<td>V1.0（2026-08-11）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>《用户协议》《隐私政策》正文待法务提供，原型仅放目录（Q2）。</p>
+<h3 id="section-21">9.2 版本模型</h3>
+<ol>
+<li>现行版本：生效日期 ≤ 今天的版本中版本号最高的一个。</li>
+<li>待生效版本：生效日期晚于今天，同一规则同时最多一个；到期自动成为现行版本。</li>
+<li>历史版本：被后续版本替代的版本，有效区间 = 本版生效日至下一版生效日前一天。</li>
+<li>版本发布后不可修改、不可删除；正文调整一律发布新版本。</li>
+<li>生效判定以服务端日期为准（北京时间 0 点切换）。</li>
+</ol>
+<h3 id="section-22">9.3 门户展示</h3>
+<ul>
+<li>标题区显示版本选择（现行 / 生效日期 / 历史区间）与生效日期；只有一个版本时直接显示“V1.0 · 日期 生效”。</li>
+<li>查看历史版本：提示“正在查看历史版本 Vx（区间有效）”，可一键回到现行版本。</li>
+<li>有待生效版本：提示“新版本 Vx 将于 日期 起生效：修订说明”，可查看新版本；查看待生效版本时提示“生效前仍按现行版本执行”。</li>
+<li>尚未生效的新规则：提示“本规则将于 日期 起生效”。</li>
+<li>页脚显示修订说明与发布时间。</li>
+</ul>
+<h3 id="section-23">9.4 被勾选同意的规则</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>引用位置</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>彩豆与套餐规则</td>
+<td>支付确认页（套餐、加油包）</td>
+<td>不可下架、不可删除；支付时记录同意的版本号（订单字段 <code>rulesVersion</code>）；勾选文案显示版本号，规则弹窗显示版本与“在规则中心查看历史版本”</td>
+</tr>
+<tr>
+<td>用户协议、隐私政策</td>
+<td>注册页、注册表单、登录弹窗</td>
+<td>不可下架、不可删除；链接新标签页打开规则中心对应规则；注册 / 登录时记录同意的版本号</td>
+</tr>
+</tbody>
+</table></div>
+<p>用户已同意的旧版本不受新版本影响；新版本生效后的购买、注册等按新版本执行。</p>
+<h3 id="section-24">9.5 《彩豆与套餐规则》自动版本</h3>
+<p>正文按「规则设置 → 彩豆规则」配置生成，不手工发版：</p>
+<ol>
+<li>配置保存且内容有变化时，自动生成新版本（次版本号 + 1，当天生效），修订说明为本次配置摘要；上一版本正文冻结为快照。</li>
+<li>配置没有变化时保存不生成版本、不新增修改记录，提示“配置没有修改”。</li>
+<li>运营端规则列表中该规则显示“正文随彩豆规则配置自动更新”，操作为「彩豆规则配置」入口，名称与短标题仍可编辑。</li>
+</ol>
+<h2 id="section-25">10. 运营端「服务中心」</h2>
+<h3 id="section-26">10.1 菜单与布局</h3>
+<p>一级菜单「服务中心」位于「咨询管理」与「规则设置」之间；页签：常见问题 / 帮助文档 / 规则中心；右上「预览门户」新标签页打开当前板块。常见问题与规则中心为“左侧分组栏 + 右侧列表”同一卡片布局，分组栏与列表等高；分组的上移、下移、重命名、删除以图标形式在悬停或聚焦时出现，数量常显。列表操作为文字链接，删除、撤回为红色，不可用操作置灰并说明原因。</p>
+<h3 id="section-27">10.2 常见问题</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>操作与校验</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分组</td>
+<td>新增、重命名（≤ 10 字，不重名）、上移 / 下移；分组下有问题时不能删除</td>
+</tr>
+<tr>
+<td>问题</td>
+<td>新增、编辑、上架 / 下架、组内排序、删除（二次确认）；标题必填 ≤ 40 字且同组不重名；左侧短标题选填 ≤ 16 字（默认同标题）；正文必填；关键词筛选</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-28">10.3 帮助文档</h3>
+<ul>
+<li>平台操作指南：与问题相同的增删改、排序、上下架；分组固定。</li>
+<li>智能体使用手册：</li>
+</ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表</td>
+<td>全部已上架智能体：智能体（开发方标签）、手册（文件名、大小、来源：运营上传 / 开发方提交，或“未上传”与提醒时间）、更新日期、门户展示开关、操作</td>
+</tr>
+<tr>
+<td>覆盖率</td>
+<td>已上传数 / 智能体总数与进度条；筛选“全部 / 未上传”</td>
+</tr>
+<tr>
+<td>提醒开发方</td>
+<td>生态伙伴且未上传：站内信 + 短信提醒，记录提醒时间与操作人；24 小时内不可重复提醒</td>
+</tr>
+<tr>
+<td>运营上传</td>
+<td>平台官方智能体：上传或替换（pdf / doc / docx / pptx，≤ 200MB）；生态伙伴手册由开发方提交，运营不可替换</td>
+</tr>
+<tr>
+<td>门户展示</td>
+<td>已上传手册可隐藏 / 展示，隐藏后门户列表与卡片入口同步消失</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-29">10.4 规则中心</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分组</td>
+<td>同常见问题：新增、重命名、排序，非空分组不能删除</td>
+</tr>
+<tr>
+<td>新增规则</td>
+<td>分组、名称（必填 ≤ 30 字，不含书名号，全局不重名）、左侧短标题（选填 ≤ 16 字），同时发布首个版本：版本号（格式 V主.次，默认 V1.0）、生效日期（≥ 今天）、修订说明（必填）、正文（必填）</td>
+</tr>
+<tr>
+<td>编辑基本信息</td>
+<td>名称、短标题、分组；不改正文、不生成新版本</td>
+</tr>
+<tr>
+<td>发布新版本</td>
+<td>版本号须高于当前最高版本；生效日期 ≥ 今天；修订说明、正文必填；正文默认带入现行版本；已有待生效版本时不可发布</td>
+</tr>
+<tr>
+<td>版本记录</td>
+<td>版本、状态（现行 / 待生效 / 历史）、生效日期、修订说明、发布时间与操作人、在门户查看；待生效版本可撤回（只有一个版本的规则不能撤回，可删除规则）</td>
+</tr>
+<tr>
+<td>上下架</td>
+<td>下架后门户不展示；被勾选同意的规则（9.4）不可下架</td>
+</tr>
+<tr>
+<td>删除</td>
+<td>仅限从未生效过且未被引用的规则；生效过的规则只能下架</td>
+</tr>
+<tr>
+<td>排序</td>
+<td>组内上移 / 下移</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-30">10.5 富文本编辑</h3>
+<p>工具栏：小标题、加粗、列表、编号、提示框、链接；常见问题与指南可插入动态内容（7.2）。服务端按白名单保存：允许段落、标题、列表、表格、链接、图片、提示框等标签与 class / href / src / alt 等属性，去除脚本、事件属性和 <code>javascript:</code> 链接。</p>
+<h3 id="section-31">10.6 操作记录</h3>
+<p>记录时间、板块、操作（新增 / 编辑 / 上下架 / 删除 / 排序 / 分组变更 / 发布版本 / 撤回 / 提醒 / 上传手册 / 自动生成版本）、对象与操作人，按时间倒序。</p>
+<h2 id="section-32">11. 开发者端：智能体使用手册</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上架智能体</td>
+<td>「使用手册」必填；pdf / doc / docx / pptx ≤ 200MB；未上传、格式或大小不符不能提交审核；审核通过后在门户展示</td>
+</tr>
+<tr>
+<td>编辑（变更）</td>
+<td>可更换手册；从补交提醒进入时提示“平台已于 X 提醒补交使用手册，上传后随本次变更提交审核”，未上传不能提交</td>
+</tr>
+<tr>
+<td>智能体列表 / 详情</td>
+<td>缺少手册的已上架智能体显示提示与「补交手册」；详情页手册显示“未上传 · 去补交”</td>
+</tr>
+<tr>
+<td>通知</td>
+<td>运营提醒生成站内信“请补交智能体使用手册”，「去补交」进入编辑页</td>
+</tr>
+</tbody>
+</table></div>
+<p>全平台统一称“使用手册”（运营端审核页、编辑页同步）。</p>
+<h2 id="section-33">12. 工作台入口</h2>
+<ul>
+<li>企业用户端、开发者端、渠道端顶栏通知铃铛左侧「服务中心」，新标签页打开（窄屏只显示图标）。</li>
+<li>企业用户端身份菜单增加「服务中心 ↗」。</li>
+<li>规则弹窗（套餐与充值、彩豆管理等）显示规则版本，并链接到规则中心历史版本。</li>
+</ul>
+<h2 id="section-34">13. 数据与界面规范</h2>
+<p><strong>数据对象</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分组</td>
+<td>分组 ID、板块、名称、排序</td>
+</tr>
+<tr>
+<td>条目（问题 / 指南）</td>
+<td>条目 ID、板块、分组、标题、短标题、正文（白名单 HTML）、状态、排序、更新人、更新时间</td>
+</tr>
+<tr>
+<td>规则</td>
+<td>规则 ID、分组、名称、短标题、状态、排序、是否随配置生成、引用位置</td>
+</tr>
+<tr>
+<td>规则版本</td>
+<td>规则 ID、版本号、生效日期、正文快照、修订说明、发布人、发布时间、状态（计算得出）</td>
+</tr>
+<tr>
+<td>同意记录</td>
+<td>账号 / 订单、规则 ID、版本号、同意时间、场景（注册 / 登录 / 支付）</td>
+</tr>
+<tr>
+<td>使用手册</td>
+<td>智能体 ID、文件、大小、来源（开发方 / 运营）、更新时间、门户展示、所属审核单</td>
+</tr>
+<tr>
+<td>手册提醒</td>
+<td>智能体 ID、提醒时间、操作人、通知渠道与结果</td>
+</tr>
+<tr>
+<td>操作记录</td>
+<td>时间、板块、操作、对象、操作人</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>界面规范</strong>：输入框、下拉框、文本框聚焦时只高亮边框，不加外圈；按钮、链接、复选框保留键盘焦点框。</p>
+<h2 id="section-35">14. 异常与边界</h2>
+<ol>
+<li>规则生效切换：0 点后首个请求即按新版本展示；支付、注册时以提交时刻的现行版本记录同意。</li>
+<li>待生效版本到期前被撤回：门户不再提示，现行版本不变。</li>
+<li>运营并发编辑同一条目：后保存者提示内容已变化，刷新后再保存（版本号乐观锁）。</li>
+<li>手册上传失败、文件损坏：保留原手册，提示重试；替换在新文件校验通过后才生效。</li>
+<li>提醒发送失败：记录失败原因，不计入 24 小时限频，可重试。</li>
+<li>下架被搜索命中的条目：门户即时不可见；已打开的页面刷新后不可见。</li>
+<li>正文中引用的价目表在无在售套餐时显示“暂无在售套餐”。</li>
+<li>门户咨询表单校验单位、联系人、11 位手机号；同一手机号 10 分钟内去重（沿用收费方案 PRD）。</li>
+</ol>
+<h2 id="section-36">15. 埋点与指标</h2>
+<p>事件：sc_menu_open、sc_section_view（板块、条目）、sc_search（关键词、结果数）、sc_search_empty、sc_contact_open、sc_contact_consult、rule_version_view（规则、版本、是否历史）、manual_view / manual_download、manual_fallback_view（智能体）、home_board_switch、home_board_consult、fav_only_toggle、sc_content_publish（运营操作）、manual_remind。</p>
+<p>指标：服务中心访问量与来源页、搜索无结果率与高频无结果词（用于补充内容）、常见问题到“联系客服”的转化率、手册覆盖率与查看量、手册兜底页访问量、各板块咨询量。</p>
+<h2 id="section-37">16. 验收清单</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>场景</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC01</td>
+<td>门户顶栏</td>
+<td>首页、智能体广场、定价页、服务中心页按钮与顺序一致；未登录 / 已登录两态正确；无「我的收藏」</td>
+</tr>
+<tr>
+<td>SC02</td>
+<td>服务中心下拉</td>
+<td>三项可进入；悬停展开、点击不收起、Esc 关闭；当前板块高亮</td>
+</tr>
+<tr>
+<td>SC03</td>
+<td>联系客服</td>
+<td>四个门户页弹窗一致；更多联系方式进入“联系我们”；提交定制咨询已登录预填</td>
+</tr>
+<tr>
+<td>SC04</td>
+<td>门户首页板块</td>
+<td>6 个板块可切换并可通过 <code>board</code> 直达；其余板块提交咨询进入「咨询管理」，业务类型为板块名</td>
+</tr>
+<tr>
+<td>SC05</td>
+<td>首页智能体广场板块</td>
+<td>场景标签带关键词进入广场；在线智能体数为实际数量；精选「体验」进入详情</td>
+</tr>
+<tr>
+<td>SC06</td>
+<td>页脚与 Logo</td>
+<td>页脚链接正确；各门户页 Logo、服务中心面包屑“首页”回到门户首页</td>
+</tr>
+<tr>
+<td>SC07</td>
+<td>只看收藏</td>
+<td>登录后显示、数量随专区；开启后过滤；取消收藏即时移出；清空条件关闭；无收藏空状态</td>
+</tr>
+<tr>
+<td>SC08</td>
+<td>服务中心地址</td>
+<td><code>s / id / v / q</code> 刷新与分享保持；条目不存在显示第一条</td>
+</tr>
+<tr>
+<td>SC09</td>
+<td>搜索</td>
+<td>仅当前板块；输入即筛选；显示结果数；无结果提示</td>
+</tr>
+<tr>
+<td>SC10</td>
+<td>常见问题修正</td>
+<td>7.1 表中 9 处修正生效；价目表随运营配置变化（如登录赠豆改为 8 / 80 后正文同步）</td>
+</tr>
+<tr>
+<td>SC11</td>
+<td>帮助文档 · 指南</td>
+<td>6 篇可浏览，站内链接可跳转</td>
+</tr>
+<tr>
+<td>SC12</td>
+<td>手册展示</td>
+<td>仅已上传且展示中的手册出现在列表与卡片入口</td>
+</tr>
+<tr>
+<td>SC13</td>
+<td>手册兜底</td>
+<td>打开无手册智能体显示兜底页，地址不被改写、导航无高亮，「去使用」「联系客服」可用</td>
+</tr>
+<tr>
+<td>SC14</td>
+<td>规则版本</td>
+<td>现行、待生效、历史判定正确；历史版本显示有效区间；待生效提示可查看</td>
+</tr>
+<tr>
+<td>SC15</td>
+<td>被引用规则</td>
+<td>支付勾选文案显示版本号，订单记录 <code>rulesVersion</code>；注册、登录页协议链接打开规则中心</td>
+</tr>
+<tr>
+<td>SC16</td>
+<td>彩豆规则自动版本</td>
+<td>配置有改动保存后新增版本并当天生效、旧版本快照不变；无改动保存不生成版本</td>
+</tr>
+<tr>
+<td>SC17</td>
+<td>运营 · 问题</td>
+<td>增删改、上下架、排序、关键词筛选；标题必填、同组不重名、短标题 ≤ 16 字、正文必填</td>
+</tr>
+<tr>
+<td>SC18</td>
+<td>运营 · 分组</td>
+<td>新增、重命名（不重名）、排序；非空分组不能删除；悬停显示图标操作</td>
+</tr>
+<tr>
+<td>SC19</td>
+<td>运营 · 指南</td>
+<td>增删改、上下架、排序，门户即时生效</td>
+</tr>
+<tr>
+<td>SC20</td>
+<td>运营 · 手册列表</td>
+<td>全部已上架智能体、覆盖率（演示 11 / 18）、筛选未上传（7 个）</td>
+</tr>
+<tr>
+<td>SC21</td>
+<td>运营 · 提醒</td>
+<td>仅生态伙伴未上传可提醒；提醒后显示时间，24 小时内不可重复</td>
+</tr>
+<tr>
+<td>SC22</td>
+<td>运营 · 上传</td>
+<td>仅平台官方智能体；格式、大小校验；上传后覆盖率与门户同步</td>
+</tr>
+<tr>
+<td>SC23</td>
+<td>运营 · 新增规则</td>
+<td>字段校验；生效日晚于今天时门户预告；未生效规则可删除</td>
+</tr>
+<tr>
+<td>SC24</td>
+<td>运营 · 编辑规则</td>
+<td>改名、短标题、分组不生成新版本</td>
+</tr>
+<tr>
+<td>SC25</td>
+<td>运营 · 发布版本</td>
+<td>版本号递增、生效日不早于今天、修订说明必填、已有待生效版本时不可发布</td>
+</tr>
+<tr>
+<td>SC26</td>
+<td>运营 · 撤回</td>
+<td>待生效版本可撤回；只有一个版本的规则不可撤回</td>
+</tr>
+<tr>
+<td>SC27</td>
+<td>运营 · 下架 / 删除</td>
+<td>被引用规则不可下架或删除；生效过的规则只能下架</td>
+</tr>
+<tr>
+<td>SC28</td>
+<td>运营 · 操作记录</td>
+<td>各操作留痕，含对象与操作人</td>
+</tr>
+<tr>
+<td>SC29</td>
+<td>正文过滤</td>
+<td>脚本、事件属性、<code>javascript:</code> 链接被去除</td>
+</tr>
+<tr>
+<td>SC30</td>
+<td>开发者上架</td>
+<td>未上传手册、格式或大小不符不能提交审核</td>
+</tr>
+<tr>
+<td>SC31</td>
+<td>开发者补交</td>
+<td>列表、详情、通知均有入口；编辑页未上传不能提交变更；上传后提交成功</td>
+</tr>
+<tr>
+<td>SC32</td>
+<td>工作台入口</td>
+<td>用户端、开发者端、渠道端顶栏与身份菜单入口新标签页打开</td>
+</tr>
+<tr>
+<td>SC33</td>
+<td>输入框聚焦</td>
+<td>运营端、工作台、门户输入框聚焦只高亮边框</td>
+</tr>
+<tr>
+<td>SC34</td>
+<td>窄屏</td>
+<td>门户四页与运营端服务中心 390px 宽无横向溢出</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-38">17. 待确认事项</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>事项</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>首页其余 5 个板块（智慧解决方案、SaaS服务、模型广场、算力广场、可信数据空间）的介绍文案</td>
+<td>原型初稿基于常见问题已有说法，请业务确认后替换</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>《用户协议》《隐私政策》正文</td>
+<td>法务提供；上线前发布 V1.0 并开始记录同意版本</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>规则发布是否需要审批</td>
+<td>一期由有权限的运营直接发布并留痕；后续视需要增加法务审批</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>客服热线号码与服务时间、主办单位网址</td>
+<td>业务提供后配置；原型热线为占位</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>手册在线查看方式</td>
+<td>PDF 在线预览；doc / docx / pptx 转 PDF 预览，同时提供下载</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>提醒开发方的短信模板与通道</td>
+<td>复用平台现有短信通道，模板含智能体名称与补交入口</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-39">18. 交付与接入</h2>
+<p><strong>原型入口</strong>（<code>bpreset=1</code> 重置演示内容；<code>auth=guest / org / personal / dev</code> 切换登录态）：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>视角</th>
+<th>地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>门户首页</td>
+<td><code>user/portal-home.html</code></td>
+</tr>
+<tr>
+<td>服务中心</td>
+<td><code>user/help-center.html?s=faq</code></td>
+</tr>
+<tr>
+<td>智能体手册兜底页示例</td>
+<td><code>user/help-center.html?s=docs&amp;id=manual-report</code></td>
+</tr>
+<tr>
+<td>规则待生效示例</td>
+<td><code>user/help-center.html?s=rules&amp;id=developer</code></td>
+</tr>
+<tr>
+<td>运营端服务中心</td>
+<td><code>admin/service-center.html</code></td>
+</tr>
+<tr>
+<td>开发者补交手册</td>
+<td><code>developer/agent-list.html</code> →「补交手册」</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>原型边界</strong>：内容存于浏览器 <code>localStorage</code>（<code>caiyi.servicecenter.v1</code>），业务日期固定 2026-11-18 用于判断规则生效；手册在线查看、下载与提醒的站内信、短信为提示；开发者端补交演示固定使用“合规监测智能体”；正文过滤为前端简化实现，生产须在服务端白名单过滤。</p>
+<p><strong>验证</strong>：单元测试 <code>tests/service-center.test.cjs</code>（17 项）覆盖内容数量、常见问题修正、占位符、规则版本与发布 / 撤回 / 删除 / 下架约束、自动版本、正文过滤、分组与条目校验、搜索、手册覆盖率 / 提醒 / 上传；浏览器端到端覆盖第 16 节主要场景。</p>
+<p><strong>实施顺序</strong>：内容与版本数据模型 → 门户统一顶栏、页脚、联系客服 → 服务中心页面与搜索 → 规则中心与同意版本记录（支付、注册、登录）→ 运营端内容管理 → 使用手册（开发者上传、运营覆盖率与提醒）→ 门户首页板块 → 埋点。</p>
+<p>原型改动说明见《服务中心原型说明》（<code>docs/服务中心原型说明.md</code>）。</p></article></main></body></html>

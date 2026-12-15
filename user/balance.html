@@ -9,7 +9,7 @@
 <link href="_glass-soft-skin.css" rel="stylesheet"/>
 <script src="../app.js"></script>
 <link href="bean-plan.css" rel="stylesheet"/>
-<script src="bean-plan.js"></script>
+<script src="bean-plan.js"></script><script src="service-center-content.js"></script><script src="service-center.js"></script>
   <style>
     :root{--ink:#172b4d;--blue:#2563eb;--blue-soft:#eff6ff;--bg:#f6f8fc;--line:#e1e9f4;--muted:#708199;--success:#07845b;--warn:#b7791f}.main-content{background:var(--bg);padding:28px 32px 44px}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;padding:24px 27px;border:1px solid #c9dcfb;border-radius:16px;background:linear-gradient(125deg,#fff 0%,#f2f7ff 100%)}.page-head h2{margin:0;color:var(--ink);font-size:24px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px}.panel{border:1px solid var(--line);border-radius:14px;background:#fff}
     .eb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.eb-card{padding:19px;border:1px solid var(--line);border-radius:13px;background:#fff}.eb-card.pool{border-color:#c9dcfb;background:linear-gradient(135deg,#fff,#f1f7ff)}.eb-card .lab{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.eb-card .lab i{width:7px;height:7px;border-radius:50%;background:#93b4f5}.eb-card.pool .lab i{background:#2563eb}.eb-card .num{margin:9px 0 0;color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.5px}.eb-card .num small{font-size:13px;font-weight:600;color:#7d8da2}.eb-card .num.plus{color:#07845b}.eb-card .num.minus{color:#c0392b}.eb-card .foot{margin-top:7px;color:#8494a8;font-size:12px}
@@ -69,6 +69,7 @@ function renderTop(){
     }).join('');
     mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag">共 '+acts.length+' 份生效</span></div>'+
       '<div class="bp-plan-stack">'+slots+'</div>'+
+      (B.agentGifts().length?'<div class="bp-note" style="margin-top:10px">另赠智能体：'+B.agentGifts().map(function(g){return B.esc(g.name)+' 剩余 '+g.remaining+' 次（'+B.esc(g.expireAt)+' 到期）';}).join('；')+'</div>':'')+
       '<div class="bp-note" style="margin-top:10px">多份套餐按先到期先扣，到期未使用部分清零。</div>'+
       '<div class="acts"><a class="bp-btn ghost" href="recharge-list.html#plans">套餐与加油包</a></div>';
   } else {

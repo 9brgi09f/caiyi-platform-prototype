@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="agent-market.css"/>
 <script src="../agent-taxonomy.js"></script>
 <script src="agent-market.js"></script>
+<script src="bean-plan.js"></script>
+<script src="service-center-content.js"></script>
+<script src="service-center.js"></script>
 <style>
 *{box-sizing:border-box;}
 html,body{height:100%;}
@@ -91,7 +94,13 @@ button,select,input{font-family:inherit;}
 .sel{height:34px;border:1px solid #dbe3f0;border-radius:9px;padding:0 34px 0 12px;font-size:13px;color:#334155;cursor:pointer;
   -webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;}
 .sel:hover{border-color:#93b4f5;}
-.sel:focus{outline:none;border-color:#7aa2f7;box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.sel:focus{outline:none;border-color:#4f7dff;}
+.fav-only{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid #dbe3f0;border-radius:999px;background:#fff;color:#334155;font-size:13px;cursor:pointer;white-space:nowrap;}
+.fav-only[hidden]{display:none;}
+.fav-only:hover{border-color:#93b4f5;color:#2563EB;}
+.fav-only em{font-style:normal;min-width:18px;padding:0 6px;border-radius:999px;background:#eef3fb;color:#52627c;font-size:12px;font-weight:600;text-align:center;}
+.fav-only[aria-pressed="true"]{border-color:transparent;background:linear-gradient(135deg,#4F8BF7,#2563EB);color:#fff;font-weight:600;}
+.fav-only[aria-pressed="true"] em{background:rgba(255,255,255,.25);color:#fff;}
 .linkbtn{border:none;background:none;color:#64748b;font-size:13px;cursor:pointer;padding:0 2px;}
 .linkbtn:hover{color:#2563EB;}
 /* 页脚：沿用线上门户 */
@@ -105,18 +114,26 @@ button,select,input{font-family:inherit;}
 .pt-foot a + a,.pt-foot a + span,.pt-foot span + span{border-left:1px solid #dbe3f0;}
 @media(max-width:1060px){.panel{grid-template-columns:1fr;}.pt-bar{padding:0 20px;}.pt-brand span{display:none;}}
 @media(max-width:700px){.stages{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-sub{display:none;}.search{flex-basis:100%;}}
-@media(max-width:600px){.wrap{width:calc(100% - 24px);}.hero{padding:14px 14px 16px;}.hero h1{font-size:19px;}.pt-user span,#favLink{display:none;}.pt-foot a,.pt-foot span{padding:0 10px;}}
+@media(max-width:600px){.wrap{width:calc(100% - 24px);}.hero{padding:14px 14px 16px;}.hero h1{font-size:19px;}.pt-user span,#wbSep,.pt-kf{display:none !important;}.pt-tool{padding:0 8px;}.pt-bar{padding:0 12px;}.pt-brand img{height:30px;}#wbBtn{font-size:0;gap:0;padding:0 11px;}.pt-right{gap:4px;}.sc-menu .sc-trigger{padding:0 8px;}.pt-btn.primary#loginBtn{padding:0 12px;}.pt-foot a,.pt-foot span{padding:0 10px;}}
+/* 输入类控件聚焦：只高亮边框，不加外圈（按钮、链接、复选框保留键盘焦点框） */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #4f7dff !important;
+}
 </style>
 </head>
 <body>
 <header class="pt-bar">
-  <a class="pt-brand" href="../index.html"><img src="../logo.dc57457c.png" alt="彩翼高科"/><span>彩翼公共采购智能体协同管理平台</span></a>
+  <a class="pt-brand" href="portal-home.html"><img src="../logo.dc57457c.png" alt="彩翼高科"/><span>彩翼公共采购智能体协同管理平台</span></a>
   <div class="pt-right">
-    <a class="pt-tool" href="pricing.html">定价</a>
-    <span class="pt-vsep"></span>
-    <button type="button" class="pt-tool" onclick="CYMarket.toast('客服热线：020-0000 0000')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>联系客服</button>
-    <a class="pt-btn" href="agent-list.html" id="favLink">☆ 我的收藏</a>
     <a class="pt-btn primary" href="index.html" id="wbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>进入工作台</a>
+    <span class="pt-vsep" id="wbSep"></span>
+    <a class="pt-tool" href="pricing.html">定价</a>
+    <button type="button" class="pt-tool pt-kf" onclick="ServiceCenter.openContact()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>联系客服</button>
+    <span id="scMenuHost"></span>
     <button type="button" class="pt-btn primary" id="loginBtn" style="display:none">登录/注册</button>
     <div class="pt-acct" id="ptAcct">
       <button type="button" class="pt-user" id="ptUserBtn"><i id="ptAv">张</i><span><b id="ptName" style="font-weight:600">示例科技有限公司</b><small id="ptRole">采购单位</small></span></button>
@@ -187,6 +204,7 @@ button,select,input{font-family:inherit;}
   <div class="res-head">
     <h2>为你找到<b id="count">0</b>个智能体</h2>
     <div class="res-tools">
+      <button type="button" class="fav-only" id="favOnly" aria-pressed="false" hidden><span id="favStar">☆</span> 只看收藏<em id="favN">0</em></button>
       <label for="src">开发方</label>
       <select class="sel" id="src"><option value="all">不限开发来源</option><option value="official">平台官方</option><option value="partner">生态伙伴</option></select>
       <label for="sort">排序</label>
@@ -198,15 +216,16 @@ button,select,input{font-family:inherit;}
 </main>
 
 <footer class="pt-foot">
-  <nav aria-label="门户快捷入口"><a href="#">可信数据空间</a><a href="#">模型广场</a><a href="#">算力广场</a><a href="#">文档中心</a></nav>
-  <p><a href="#">广州市政府采购中心</a><span>粤ICP备2025473350号-1</span></p>
+  <nav aria-label="门户快捷入口"><a href="portal-home.html?board=data">可信数据空间</a><a href="portal-home.html?board=model">模型广场</a><a href="portal-home.html?board=compute">算力广场</a><a href="help-center.html?s=docs">服务中心</a></nav>
+  <p><span>广州市政府采购中心</span><span>粤ICP备2025473350号-1</span></p>
 </footer>
 
 <script>
 (function(){
   var M = window.CYMarket, $ = function(s){ return document.querySelector(s); };
   var params = new URLSearchParams(location.search);
-  var state = { zone: params.get('zone') === 'soe' ? 'soe' : 'gov', func: 'all', role: 'all', stage: 'all', src: 'all', sort: 'usage', q: '' };
+  var state = { zone: params.get('zone') === 'soe' ? 'soe' : 'gov', func: 'all', role: 'all', stage: 'all', src: 'all', sort: 'usage', q: params.get('q') || '', fav: false };
+  if (state.q) $('#q').value = state.q;
 
   function list(){
     var q = state.q.trim().toLowerCase();
@@ -216,6 +235,7 @@ button,select,input{font-family:inherit;}
         (state.role === 'all' || x.roles.indexOf(state.role) > -1) &&
         (state.stage === 'all' || x.stages.indexOf(state.stage) > -1) &&
         (state.src === 'all' || M.source(x) === state.src) &&
+        (!state.fav || M.isFav(x.id)) &&
         (!q || M.searchText(x).indexOf(q) > -1);
     });
     var up = function(v){ return v === null ? Infinity : v; }, down = function(v){ return v === null ? -1 : v; };
@@ -227,7 +247,13 @@ button,select,input{font-family:inherit;}
     return a;
   }
   function press(sel, attr, val, aria){ document.querySelectorAll(sel).forEach(function(b){ b.setAttribute(aria || 'aria-pressed', String(b.getAttribute(attr) === val)); }); }
-  function favText(){ $('#favLink').textContent = '☆ 我的收藏 ' + M.favCount(); }
+  // 结果栏「只看收藏」：数量为当前专区已收藏的智能体
+  function favUpdate(){
+    var n = M.agents.filter(function(x){ return x.zones.indexOf(state.zone) > -1 && M.isFav(x.id); }).length;
+    $('#favN').textContent = n;
+    $('#favOnly').setAttribute('aria-pressed', String(state.fav));
+    $('#favStar').textContent = state.fav ? '★' : '☆';
+  }
   function render(){
     var zoneName = state.zone === 'gov' ? '政府采购专区' : '国企采购专区';
     $('#zoneTitle').textContent = zoneName + ' · 智能体广场';
@@ -237,11 +263,12 @@ button,select,input{font-family:inherit;}
     press('[data-role]', 'data-role', state.role);
     press('[data-stage]', 'data-stage', state.stage);
     $('#src').value = state.src; $('#sort').value = state.sort;
-    favText(); $('#favLink').href = 'agent-list.html?zone=' + state.zone;
+    favUpdate();
     var a = list();
     $('#count').textContent = a.length;
-    $('#grid').innerHTML = a.length ? a.map(M.card).join('') :
-      '<div class="cy-empty-box"><strong>暂时没有找到匹配的智能体</strong>试试更换关键词，或调整角色、阶段和任务类型<br><button type="button" class="mbtn mbtn-primary" data-reset>清空条件</button></div>';
+    $('#grid').innerHTML = a.length ? a.map(M.card).join('') : (state.fav
+      ? '<div class="cy-empty-box"><strong>这个专区还没有收藏的智能体</strong>点智能体卡片右上角的 ☆ 即可收藏<br><button type="button" class="mbtn mbtn-primary" data-reset>查看全部智能体</button></div>'
+      : '<div class="cy-empty-box"><strong>暂时没有找到匹配的智能体</strong>试试更换关键词，或调整角色、阶段和任务类型<br><button type="button" class="mbtn mbtn-primary" data-reset>清空条件</button></div>');
   }
   function suggest(){
     var q = $('#q').value.trim().toLowerCase(), box = $('#suggest');
@@ -252,7 +279,7 @@ button,select,input{font-family:inherit;}
     }).join('') : '<button type="button" disabled><span>没有匹配结果<small>试试“审文件”“查企业”“投标”</small></span></button>';
     box.classList.add('show');
   }
-  function resetAll(){ state.func = 'all'; state.role = 'all'; state.stage = 'all'; state.src = 'all'; state.sort = 'usage'; state.q = ''; $('#q').value = ''; render(); }
+  function resetAll(){ state.fav = false; state.func = 'all'; state.role = 'all'; state.stage = 'all'; state.src = 'all'; state.sort = 'usage'; state.q = ''; $('#q').value = ''; render(); }
   function closeSuggest(){ $('#suggest').classList.remove('show'); }
 
   document.addEventListener('click', function(e){
@@ -266,6 +293,7 @@ button,select,input{font-family:inherit;}
     else if (t.hasAttribute('data-reset') || t.id === 'reset') resetAll();
     else if (t.hasAttribute('data-pick')) { var a = M.agents.filter(function(x){ return x.id === t.getAttribute('data-pick'); })[0]; $('#q').value = state.q = a.name; closeSuggest(); render(); }
     else if (t.id === 'qBtn') { state.q = $('#q').value; closeSuggest(); render(); }
+    else if (t.id === 'favOnly') { state.fav = !state.fav; render(); }
   });
   $('#q').addEventListener('input', function(){ suggest(); if (!this.value.trim()) { state.q = ''; render(); } });
   $('#q').addEventListener('keydown', function(e){ if (e.key === 'Enter') { state.q = this.value; closeSuggest(); render(); } });
@@ -274,7 +302,7 @@ button,select,input{font-family:inherit;}
   M.bindGrid($('#grid'), function(a){
     var btn = document.querySelector('.mkt-card[data-id="' + a.id + '"] .fav-btn'), on = M.isFav(a.id);
     btn.classList.toggle('on', on); btn.textContent = on ? '★' : '☆'; btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '取消收藏' : '加入我的收藏';
-    favText();
+    if (state.fav) render(); else favUpdate();
   });
   // 与门户定价页共享登录态（caiyi.portal.auth）
   var AUTH_KEY = 'caiyi.portal.auth';
@@ -284,11 +312,13 @@ button,select,input{font-family:inherit;}
     dev: { av: '乎', name: '杭州阳光采购管理咨询有限公司', role: '开发者', wb: '../developer/index.html' }
   };
   function syncAuth(){
-    var cur = 'org';
-    try { cur = sessionStorage.getItem(AUTH_KEY) || 'org'; } catch (_) {}
+    var cur = 'guest';
+    try { cur = sessionStorage.getItem(AUTH_KEY) || 'guest'; } catch (_) {}
     var guest = cur === 'guest' || !PROFILES[cur];
-    $('#favLink').style.display = guest ? 'none' : '';
+    $('#favOnly').hidden = guest;
+    if (guest && state.fav) { state.fav = false; render(); }
     $('#wbBtn').style.display = guest ? 'none' : '';
+    $('#wbSep').style.display = guest ? 'none' : '';
     $('#ptAcct').style.display = guest ? 'none' : '';
     $('#loginBtn').style.display = guest ? '' : 'none';
     if (!guest) {
@@ -305,14 +335,24 @@ button,select,input{font-family:inherit;}
     b.addEventListener('click', function(){
       try { sessionStorage.setItem(AUTH_KEY, b.getAttribute('data-pauth')); } catch (_) {}
       $('#ptAcct').classList.remove('open');
-      syncAuth();
+      syncAuth(); render();
     });
   });
   $('#loginBtn').addEventListener('click', function(){
     try { sessionStorage.setItem(AUTH_KEY, 'org'); } catch (_) {}
-    syncAuth();
+    syncAuth(); render();
     M.toast('已登录：示例科技有限公司（采购单位）');
   });
+  // 套餐赠送的智能体次数（企业 / 个人身份各自独立）
+  M.setGiftTimes(function(id){
+    var cur = 'guest';
+    try { cur = sessionStorage.getItem(AUTH_KEY) || 'guest'; } catch (_) {}
+    return (cur === 'org' || cur === 'personal') && window.BeanPlan ? BeanPlan.agentGiftTimes(id, cur) : 0;
+  });
+  if (window.ServiceCenter) {
+    ServiceCenter.mountMenu(document.getElementById('scMenuHost'));
+    M.setManualCheck(function(id){ return ServiceCenter.manualAvailable(id); });
+  }
   syncAuth();
   render();
 })();

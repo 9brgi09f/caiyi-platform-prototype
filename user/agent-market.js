@@ -65,7 +65,12 @@
     if (a.stages.length === 3) return '全阶段';
     return a.stages.map(function (s) { return lbl('stages', s); }).join(' / ');
   }
+  var giftTimesFn = null; // 由页面注入：当前身份下该智能体剩余的套餐赠送次数
+  var manualFn = null;    // 由页面注入：该智能体是否有可展示的使用手册（服务中心数据）
+  function hasManual(a) { return manualFn ? !!manualFn(a.id) : !!a.manual; }
   function trialBadge(a) {
+    var g = giftTimesFn ? giftTimesFn(a.id) : 0;
+    if (g > 0) return '<span class="free-use">套餐赠送剩余 ' + g + ' 次</span>';
     if (a.trial === undefined) return '';
     if (a.trial === 0) return '<span class="free-use done">免费体验已用完 · 按计费规则扣费</span>';
     return '<span class="free-use' + (a.trial <= 3 ? ' warn' : '') + '">新用户体验剩余 ' + a.trial + ' 次</span>';
@@ -79,7 +84,7 @@
     var price = a.pv === null
       ? '<span class="mkt-price other">单独计价</span>'
       : '<span class="mkt-price">' + a.price + ' <small>· ' + a.bill + '</small></span>';
-    var opsL = (a.manual ? '<button type="button" class="mbtn mbtn-icon" data-act="manual" data-id="' + a.id + '">📖 手册</button>' : '') +
+    var opsL = (hasManual(a) ? '<button type="button" class="mbtn mbtn-icon" data-act="manual" data-id="' + a.id + '">📖 手册</button>' : '') +
       (a.video ? '<button type="button" class="mbtn mbtn-icon" data-act="video" data-id="' + a.id + '">▶ 视频</button>' : '') +
       '<button type="button" class="mbtn mbtn-match" data-act="match" data-id="' + a.id + '" title="撮合即将上线">🤝 撮合</button>';
     return '<article class="mkt-card" data-id="' + a.id + '">' +
@@ -132,7 +137,12 @@
         saveFavs();
         onFavChange && onFavChange(a);
       } else if (act === 'video') videoModal(a);
-      else if (act === 'manual') toast('打开《' + a.name + '》操作手册');
+      else if (act === 'manual') {
+        // 服务中心 · 帮助文档：门户内当前页打开，工作台内新标签页打开
+        var url = 'help-center.html?s=docs&id=manual-' + encodeURIComponent(a.id);
+        if (document.querySelector('.sidebar.user')) window.open(url, '_blank', 'noopener');
+        else location.href = url;
+      }
       else if (act === 'match') toast('撮合功能即将上线，敬请期待');
     });
   }
@@ -141,6 +151,8 @@
   window.CYMarket = {
     agents: AGENTS, card: card, source: source, searchText: searchText, bindGrid: bindGrid, toast: toast,
     isFav: function (id) { return !!favs[id]; }, favAt: function (id) { return favs[id] || 0; },
-    favCount: function () { return Object.keys(favs).length; }
+    favCount: function () { return Object.keys(favs).length; },
+    setGiftTimes: function (fn) { giftTimesFn = typeof fn === 'function' ? fn : null; },
+    setManualCheck: function (fn) { manualFn = typeof fn === 'function' ? fn : null; }
   };
 })();

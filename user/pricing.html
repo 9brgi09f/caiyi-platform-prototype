@@ -6,6 +6,8 @@
 <title>定价 · 彩翼公共采购智能体协同管理平台</title>
 <link href="bean-plan.css" rel="stylesheet"/>
 <script src="bean-plan.js"></script>
+<script src="service-center-content.js"></script>
+<script src="service-center.js"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -406,7 +408,7 @@
 <body>
 <header class="pt-bar">
   <div class="pt-left">
-    <a class="pt-brand" href="agent-square.html">
+    <a class="pt-brand" href="portal-home.html">
       <img src="../logo.dc57457c.png" alt="彩翼高科"/>
       <span>彩翼公共采购智能体协同管理平台</span>
     </a>
@@ -416,13 +418,14 @@
     </span>
   </div>
   <div class="pt-right">
+    <div id="portalLeadArea" style="display:flex;align-items:center;gap:10px"></div>
     <div class="pt-tools">
       <a class="pt-tool active" href="pricing.html" aria-current="page">定价</a>
-      <span class="pt-vsep hide-sm"></span>
       <button type="button" class="pt-tool hide-sm" id="kfBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
         联系客服
       </button>
+      <span id="scMenuHost"></span>
     </div>
     <div id="portalAuthArea" style="display:flex;align-items:center;gap:10px"></div>
   </div>
@@ -431,12 +434,12 @@
 <div class="portal-hero-band">
   <nav class="portal-pills-wrap" aria-label="平台产品板块">
     <div class="portal-pills">
-      <a class="portal-pill" href="agent-square.html">智能体广场</a>
-      <button type="button" class="portal-pill" data-sec="智慧解决方案">智慧解决方案</button>
-      <button type="button" class="portal-pill" data-sec="SaaS服务">SaaS服务</button>
-      <button type="button" class="portal-pill" data-sec="模型广场">模型广场</button>
-      <button type="button" class="portal-pill" data-sec="算力广场">算力广场</button>
-      <button type="button" class="portal-pill" data-sec="可信数据空间">可信数据空间</button>
+      <a class="portal-pill" href="portal-home.html">智能体广场</a>
+      <a class="portal-pill" href="portal-home.html?board=solution">智慧解决方案</a>
+      <a class="portal-pill" href="portal-home.html?board=saas">SaaS服务</a>
+      <a class="portal-pill" href="portal-home.html?board=model">模型广场</a>
+      <a class="portal-pill" href="portal-home.html?board=compute">算力广场</a>
+      <a class="portal-pill" href="portal-home.html?board=data">可信数据空间</a>
     </div>
   </nav>
 </div>
@@ -562,14 +565,8 @@
 </div>
 
 <footer class="pt-foot">
-  <nav aria-label="门户快捷入口">
-    <a href="agent-square.html">智能体广场</a>
-    <a href="pricing.html">定价</a>
-    <a href="recharge-list.html?ws=org">企业工作台</a>
-    <a href="../admin/consult-list.html">咨询管理</a>
-    <a href="../admin/rules-bean-edit.html">运营配置</a>
-  </nav>
-  <p><a href="#">广州市政府采购中心</a><span>粤ICP备2025473350号-1</span></p>
+  <nav aria-label="门户快捷入口"><a href="portal-home.html?board=data">可信数据空间</a><a href="portal-home.html?board=model">模型广场</a><a href="portal-home.html?board=compute">算力广场</a><a href="help-center.html?s=docs">服务中心</a></nav>
+  <p><span>广州市政府采购中心</span><span>粤ICP备2025473350号-1</span></p>
 </footer>
 
 <script>
@@ -607,13 +604,16 @@
     renderAuthBar();
   }
 
+  if (window.ServiceCenter) ServiceCenter.mountMenu(document.getElementById('scMenuHost'));
   var cycle = B.param('cycle') === 'month' ? 'month' : 'year';
   var pendingIntent = null;
 
   function renderAuthBar(){
     var auth = getAuth();
     var box = document.getElementById('portalAuthArea');
+    var lead = document.getElementById('portalLeadArea');
     if (auth === 'guest') {
+      lead.innerHTML = '';
       box.innerHTML = '<button type="button" class="pt-cta-pill" id="loginOpenBtn">登录/注册</button>';
       document.getElementById('loginOpenBtn').addEventListener('click', function(){ openAuthModal(null); });
       return;
@@ -627,8 +627,10 @@
         '<span class="pt-am-dot"></span><span><div class="pt-am-org">' + B.esc(it.name) + '</div><div class="pt-am-sub">' + B.esc(it.role) + '</div></span>' +
         (cur ? '<span class="pt-am-tag">当前</span>' : '') + '</button>';
     };
-    box.innerHTML =
+    lead.innerHTML =
       '<a class="pt-cta-pill" id="wbLink" href="' + p.wb + '">' + gridIc + '进入工作台</a>' +
+      '<span class="pt-vsep hide-sm"></span>';
+    box.innerHTML =
       '<div class="pt-acct" id="ptAcct">' +
         '<button type="button" class="pt-acct-pill" id="ptAcctBtn" aria-expanded="false">' +
           '<span class="pt-acct-av">' + B.esc(p.avatar) + '</span>' +
@@ -824,7 +826,7 @@
       pushText('有效期 ' + vm + ' 个月，到期未使用清零');
       var perks = [
         ck(true, '<b>赠送 ' + B.fmtInt(p.gift) + ' 彩豆</b>（' + unit + '）<small>含基础 ' + B.fmtInt(p.base) + ' 彩豆，一次性到账</small>')
-      ].concat(rawPerks);
+      ].concat(p.giftAgents.length ? [ck(true, '<b>另赠' + B.esc(B.giftAgentText(p.giftAgents)) + '</b><small>与套餐同有效期</small>')] : []).concat(rawPerks);
       return '<article class="plan-card' + (p.hot ? ' hot' : '') + '">' +
         (p.hot ? '<span class="hot-ribbon">热门推荐</span>' : '') +
         '<h3 class="plan-name">' + B.esc(p.name) + '</h3>' +
@@ -888,12 +890,7 @@
     B.openConsult('门户定价页', pre);
   });
   document.getElementById('kfBtn').addEventListener('click', function(){
-    B.toast('<span><b>彩翼专属客服</b><small>服务热线：020-0000 0000（工作日 9:00-18:00）</small></span>');
-  });
-  document.querySelectorAll('[data-sec]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      B.toast('<span><b>' + B.esc(btn.dataset.sec) + '</b><small>可点击「智能体广场」浏览平台智能体服务</small></span>');
-    });
+    ServiceCenter.openContact({ consult: function(){ var p = PROFILES[getAuth()]; B.openConsult('门户 · 联系客服', p ? p.prefill : {}); } });
   });
 
   renderAuthBar();

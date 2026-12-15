@@ -166,6 +166,8 @@
 .bp-modal-body h4{margin:0 0 6px;color:#244cc8;font-size:14px;font-weight:800}
 .bp-modal-body p{margin:6px 0 0;color:#4d5e78;font-size:13px;line-height:1.75}
 .bp-mini-table{width:100%;border-collapse:collapse;font-size:13px}
+.bp-rules-ver{margin-left:8px;font-size:12px;font-weight:600;color:#6b7a96}
+.bp-rules-more{margin:14px 0 0;padding-top:12px;border-top:1px solid #eef2f8;font-size:13px}
 .bp-mini-table th{padding:8px 10px;background:#f2f6ff;color:#3b5bb8;text-align:left;font-weight:700}
 .bp-mini-table td{padding:8px 10px;border-top:1px solid #eef2f8;color:#3e4f6a}
 
@@ -269,7 +271,7 @@
 .bp-lead-grid label.full{grid-column:1/-1}
 .bp-lead-grid label em{color:#e11d48;font-style:normal}
 .bp-lead-grid input,.bp-lead-grid textarea{padding:9px 12px;border:1px solid rgba(148,170,214,.55);border-radius:10px;background:#fff;color:#15213c;font-size:13px;font-family:inherit}
-.bp-lead-grid input:focus,.bp-lead-grid textarea:focus{outline:0;border-color:#4f7dff;box-shadow:0 0 0 3px rgba(53,108,246,.14)}
+.bp-lead-grid input:focus,.bp-lead-grid textarea:focus{outline:0;border-color:#4f7dff}
 .bp-lead-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #eef2f8}
 
 /* 确认弹窗（个人身份购买套餐提醒 / 身份切换提醒） */
@@ -280,3 +282,12 @@
 .bp-confirm-sub{margin:12px 0 0;color:var(--bp-soft);font-size:13px;line-height:1.65}
 .bp-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #eef2f8}
 @media(max-width:640px){.bp-lead-grid{grid-template-columns:1fr}.bp-gov-cta{align-items:flex-start;width:100%}.bp-gov-cta .bp-btn{width:100%}.bp-confirm-actions{flex-direction:column-reverse}.bp-confirm-actions .bp-btn{width:100%}}
+
+/* 输入类控件聚焦：只高亮边框，不加外圈（按钮、链接、复选框保留键盘焦点框） */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #4f7dff !important;
+}

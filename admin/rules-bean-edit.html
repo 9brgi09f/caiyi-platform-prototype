@@ -46,6 +46,10 @@
   .table th, .table td { white-space: nowrap; }
 </style>
 <script src="../user/bean-plan.js"></script>
+<script src="../agent-taxonomy.js"></script>
+<script src="../user/agent-market.js"></script>
+<script src="../user/service-center-content.js"></script>
+<script src="../user/service-center.js"></script>
 <link href="../user/_bento-lite-skin.css" rel="stylesheet"/>
 <link href="../user/_glass-soft-skin.css" rel="stylesheet"/>
 <link href="_glass-admin.css" rel="stylesheet"/>
@@ -134,11 +138,11 @@
     </div>
     <div class="table-wrapper">
       <table class="table">
-        <thead><tr><th>套餐名称</th><th>适用对象</th><th id="priceHead">价格（元 / 年）</th><th>赠送比例</th><th>赠送彩豆</th><th id="totalHead">年度总彩豆</th><th>热门推荐</th><th>在售</th><th>操作</th></tr></thead>
+        <thead><tr><th>套餐名称</th><th>适用对象</th><th id="priceHead">价格（元 / 年）</th><th>赠送比例</th><th>赠送彩豆</th><th id="totalHead">年度总彩豆</th><th>另赠智能体</th><th>热门推荐</th><th>在售</th><th>操作</th></tr></thead>
         <tbody id="planRows"></tbody>
       </table>
     </div>
-    <p class="rule-note">企业购买的套餐彩豆由企业全体成员共用，不限制子账号数量；所有档位均可调用全部智能体。单周期在售最多 <span id="maxPlan"></span> 个，已有订单的套餐仅可停售。赠送彩豆四舍五入取整，不开票、不参与开发者分账；消费时按批次“未分摊实付 ÷ 未使用彩豆”折算。</p>
+    <p class="rule-note">企业购买的套餐彩豆由企业全体成员共用，不限制子账号数量；所有档位均可调用全部智能体。单周期在售最多 <span id="maxPlan"></span> 个，已有订单的套餐仅可停售。赠送彩豆四舍五入取整，不开票、不参与开发者分账；另赠智能体次数随套餐发放，与套餐同有效期；消费时按批次“未分摊实付 ÷ 未使用彩豆”折算。</p>
   </form>
 
   <form class="form-section" novalidate>
@@ -186,6 +190,24 @@
   function $(id){ return document.getElementById(id); }
   function attr(v){ return B.esc(v); }
   function curPlans(){ return editCycle === 'month' ? monthPlans : yearPlans; }
+  // 可赠送的智能体：按彩豆计费的智能体（单独计价的不扣彩豆，不能赠送次数）
+  var GIFT_AGENTS = (window.CYMarket ? CYMarket.agents : []).filter(function(a){ return a.pv !== null; });
+  function giftCell(p){
+    var g = (p.giftAgents || [])[0];
+    return '<div class="inline-field"><select class="input pGa" style="width:150px" aria-label="另赠智能体"><option value="">不赠送</option>' +
+      GIFT_AGENTS.map(function(a){ return '<option value="' + attr(a.id) + '"' + (g && g.agentId === a.id ? ' selected' : '') + '>' + attr(a.name) + '</option>'; }).join('') +
+      '</select><input class="input pGt" style="width:58px" type="number" min="1" max="99" step="1" value="' + (g ? attr(g.times) : '') + '"' + (g ? '' : ' disabled') + ' aria-label="赠送次数"/><span>次</span></div>';
+  }
+  // 比较配置是否有改动：去掉修改记录，按键名排序后序列化（避免字段顺序不同被误判为改动）
+  function cfgKey(c){
+    var x = JSON.parse(JSON.stringify(c)); delete x.history;
+    var norm = function(v){
+      if (Array.isArray(v)) return v.map(norm);
+      if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function(k){ o[k] = norm(v[k]); }); return o; }
+      return v;
+    };
+    return JSON.stringify(norm(x));
+  }
   function validNum(n, min, max){ return typeof n === 'number' && !isNaN(n) && n >= min && n <= max && Math.floor(n) === n; }
   function validItem(p){ return validNum(Number(p.price), 1, 9999999) && validNum(Number(p.ratio), 0, 100); }
 
@@ -266,10 +288,11 @@
         '<td><input class="input pPrice" style="width:104px" type="number" min="1" step="1" value="'+attr(p.price)+'" aria-label="套餐价格"/></td>' +
         '<td><div class="inline-field"><input class="input pRatio" style="width:72px" type="number" min="0" max="100" step="1" value="'+attr(p.ratio)+'" aria-label="赠送比例"/><span>%</span></div></td>' +
         '<td class="pGift"></td><td class="pTotal"></td>' +
+        '<td>'+giftCell(p)+'</td>' +
         '<td><label class="inline-field"><input type="checkbox" class="pHot"'+(p.hot?' checked':'')+' aria-label="热门推荐"/></label></td>' +
         '<td><label class="inline-field"><input type="checkbox" class="pOn"'+(p.on?' checked':'')+' aria-label="在售"/></label></td>' +
         '<td>'+(locked?'<span class="lock-tip">已有订单，仅可停售</span>':'<button class="btn btn-sm btn-outline pDel" type="button">删除</button>')+'</td></tr>';
-    }).join('') : '<tr><td colspan="9" class="empty-cell">暂无该周期套餐</td></tr>';
+    }).join('') : '<tr><td colspan="10" class="empty-cell">暂无该周期套餐</td></tr>';
 
     $('planRows').querySelectorAll('tr[data-pi]').forEach(function(tr){
       var idx = +tr.dataset.pi, p = list[idx];
@@ -284,6 +307,14 @@
         renderPlanSection();
       });
       tr.querySelector('.pOn').addEventListener('change', function(){ p.on = this.checked; });
+      var ga = tr.querySelector('.pGa'), gt = tr.querySelector('.pGt');
+      var syncGift = function(){
+        var a = GIFT_AGENTS.filter(function(x){ return x.id === ga.value; })[0];
+        gt.disabled = !a;
+        p.giftAgents = a ? [{ agentId: a.id, name: a.name, times: Number(gt.value) }] : [];
+      };
+      ga.addEventListener('change', function(){ if (ga.value && !gt.value) gt.value = 1; syncGift(); });
+      gt.addEventListener('input', syncGift);
       var del = tr.querySelector('.pDel');
       if(del) del.addEventListener('click', function(){ list.splice(idx, 1); renderPlanSection(); });
     });
@@ -341,6 +372,8 @@
     if((m = validateList(boosters, '彩豆加油包'))) return err(m);
     if((m = validateList(yearPlans, '年付套餐'))) return err(m);
     if((m = validateList(monthPlans, '月付套餐'))) return err(m);
+    var badGift = yearPlans.concat(monthPlans).filter(function(p){ return (p.giftAgents || []).some(function(g){ return !validNum(Number(g.times), 1, 99); }); })[0];
+    if(badGift) return err('套餐“' + badGift.name + '”的另赠智能体次数须为 1–99 的整数。');
     if(!validNum(cycleMeta.year.validity, 1, 36)) return err('年付套餐有效期须为 1–36 的整数月。');
     if(!validNum(cycleMeta.month.validity, 1, 12)) return err('月付套餐有效期须为 1–12 的整数月。');
     if(!validNum(cycleMeta.year.limit, 1, 12) || !validNum(cycleMeta.month.limit, 1, 12)) return err('周期限购次数须为 1–12 的整数。');
@@ -354,7 +387,7 @@
     });
     var normPlans = function(arr){
       return arr.slice().sort(function(a,b){return a.price-b.price;}).map(function(p){
-        return { tier: p.tier, name: p.name, audience: String(p.audience||'').trim(), price: Number(p.price), ratio: Number(p.ratio), hot: !!p.hot, on: !!p.on, perks: p.perks || [] };
+        return { tier: p.tier, name: p.name, audience: String(p.audience||'').trim(), price: Number(p.price), ratio: Number(p.ratio), hot: !!p.hot, on: !!p.on, perks: p.perks || [], giftAgents: B.normGiftAgents(p.giftAgents) };
       });
     };
     cfg.yearPlans = normPlans(yearPlans);
@@ -365,11 +398,21 @@
     cfg.monthLimitPerNaturalMonth = cycleMeta.month.limit;
     cfg.login = { on: $('lOn').checked, beans: lb, cap: lc };
 
+    var saved = B.loadCfg(), ok = $('saveOk');
+    if (cfgKey(saved) === cfgKey(cfg)) {
+      ok.textContent = '配置没有修改'; ok.hidden = false; setTimeout(function(){ ok.hidden = true; }, 2000);
+      return;
+    }
+    // 规则正文随配置生成：保存前冻结旧版本正文，保存后生成《彩豆与套餐规则》新版本
+    var beforeRules = B.rulesHtml(true);
     var now = new Date(), t = B.TODAY + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-    cfg.history.push({ time: t, item: '彩豆与收费规则', after: B.configSummary(cfg), by: '管理员' });
+    var SC = window.ServiceCenter, nextVer = SC ? SC.nextMinor('bean-plan') : '';
+    cfg.history.push({ time: t, item: '彩豆与收费规则' + (nextVer ? '（规则 ' + nextVer + '）' : ''), after: B.configSummary(cfg), by: '管理员' });
     try { B.saveCfg(cfg); } catch(_) { return err('保存失败，请重试。'); }
+    if (SC) SC.bumpDynamic('bean-plan', beforeRules, '彩豆规则配置调整：' + B.configSummary(cfg));
     fill();
-    var ok = $('saveOk'); ok.hidden = false; setTimeout(function(){ ok.hidden = true; }, 2600);
+    ok.textContent = '已保存，门户定价页与工作台已同步生效' + (nextVer ? '；《彩豆与套餐规则》已更新为 ' + nextVer : '');
+    ok.hidden = false; setTimeout(function(){ ok.hidden = true; }, 3200);
   });
 
   fill();
