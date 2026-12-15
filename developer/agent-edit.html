@@ -186,7 +186,7 @@ document.addEventListener('click',function(e){
 <span class="form-hint">支持 mp4/webm/mov，大小不超过 500MB</span>
 </div>
 <div class="form-item">
-<label class="form-label">使用手册 <span style="color: red;">*</span></label>
+<label class="form-label">使用手册</label>
 <input type="file" id="manualFile" accept=".pdf,.doc,.docx,.pptx" hidden onchange="onManualPick(this)"/>
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn btn-outline" type="button" id="manualBtn" onclick="document.getElementById('manualFile').click()">更换使用手册</button><span id="manualName" style="font-size:13px;color:var(--developer-color);font-weight:600">操作手册.pdf</span></div>
 <span class="form-hint" id="manualHint">支持 pdf/doc/docx/pptx，大小不超过 200MB</span>
@@ -397,7 +397,6 @@ document.addEventListener('DOMContentLoaded', function(){ calcBeanRange(); calcP
 <script>
 /* 使用手册：pdf / doc / docx / pptx，不超过 200MB */
 function checkManualFile(f){
-  if(!f) return '请上传使用手册';
   if(!/\.(pdf|docx?|pptx)$/i.test(f.name)) return '使用手册仅支持 pdf、doc、docx、pptx 格式';
   if(f.size > 200*1024*1024) return '使用手册大小须在 200MB 以内';
   return '';
@@ -415,14 +414,15 @@ if (MANUAL_MISSING) {
   document.getElementById('manualBtn').textContent = '上传使用手册';
   document.getElementById('manualName').hidden = true;
   var h = document.getElementById('manualHint');
-  h.textContent = '平台已于 2026-11-18 提醒补交使用手册；上传后随本次变更提交审核，审核通过后在门户展示';
+  h.textContent = '平台已于 2026-11-18 提醒上传使用手册（选填）；上传后随本次变更提交审核，审核通过后在门户展示';
   h.style.color = 'var(--warning-color)';
   setTimeout(function(){ document.getElementById('manualFile').closest('.form-item').scrollIntoView({ block: 'center' }); }, 80);
 }
 function submitChange(e){
   if (e) e.preventDefault();
-  if (MANUAL_MISSING) {
-    var err = checkManualFile(document.getElementById('manualFile').files[0]);
+  var mFile = document.getElementById('manualFile').files[0];
+  if (mFile) {
+    var err = checkManualFile(mFile);
     if (err) {
       var h = document.getElementById('manualHint'); h.textContent = err; h.style.color = 'var(--danger-color)';
       document.getElementById('manualFile').closest('.form-item').scrollIntoView({ block: 'center', behavior: 'smooth' });

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台服务中心 PRD（V1.0） - 彩翼平台</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台服务中心 PRD（V1.1） - 彩翼平台</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
-</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/portal-home.html" target="_blank">门户首页</a><a href="user/help-center.html?s=faq&amp;bpreset=1" target="_blank">服务中心</a><a href="admin/service-center.html" target="_blank">运营管理</a><a href="docs/服务中心PRD.md">Markdown 源文档</a><a href="docs/服务中心原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 门户统一顶栏与页脚</a><a href="#section-12">6. 服务中心页面</a><a href="#section-13">7. 常见问题</a><a href="#section-16">8. 帮助文档</a><a href="#section-19">9. 规则中心</a><a href="#section-25">10. 运营端「服务中心」</a><a href="#section-32">11. 开发者端：智能体使用手册</a><a href="#section-33">12. 工作台入口</a><a href="#section-34">13. 数据与界面规范</a><a href="#section-35">14. 异常与边界</a><a href="#section-36">15. 埋点与指标</a><a href="#section-37">16. 验收清单</a><a href="#section-38">17. 待确认事项</a><a href="#section-39">18. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台服务中心 PRD（V1.0）</h1>
-<p>版本：V1.0 · 日期：2026-12-14 · 范围：门户（首页、智能体广场、定价页、服务中心）、企业用户端 / 开发者端 / 渠道端顶栏入口、平台运营端「服务中心」、开发者端智能体使用手册。</p>
+</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/portal-home.html" target="_blank">门户首页</a><a href="user/help-center.html?s=faq&amp;bpreset=1" target="_blank">服务中心</a><a href="admin/service-center.html" target="_blank">运营管理</a><a href="docs/服务中心PRD.md">Markdown 源文档</a><a href="docs/服务中心原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 门户统一顶栏与页脚</a><a href="#section-12">6. 服务中心页面</a><a href="#section-13">7. 常见问题</a><a href="#section-16">8. 帮助文档</a><a href="#section-19">9. 规则中心</a><a href="#section-25">10. 运营端「服务中心」</a><a href="#section-32">11. 开发者端：智能体使用手册</a><a href="#section-33">12. 工作台入口</a><a href="#section-34">13. 数据与界面规范</a><a href="#section-35">14. 异常与边界</a><a href="#section-36">15. 埋点与指标</a><a href="#section-37">16. 验收清单</a><a href="#section-38">17. 待确认事项</a><a href="#section-39">18. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台服务中心 PRD（V1.1）</h1>
+<p>版本：V1.1 · 日期：2026-12-15 · 范围：门户（首页、智能体广场、定价页、服务中心）、企业用户端 / 开发者端 / 渠道端顶栏入口、平台运营端「服务中心」、开发者端智能体使用手册。</p>
+<p>V1.1：开发者上传使用手册改为选填（第 2、11 节，SC30、SC31）。</p>
 <p>需求来源：<code>需求内容/彩翼平台：服务中心/</code>（顶栏下拉截图 + 常见问题 Demo）。套餐另赠智能体次数等收费规则见《彩翼平台收费方案 PRD》V2.2。</p>
 <h2 id="section-2">1. 背景与目标</h2>
 <p>门户目前没有集中解答问题、查看规则的地方：价格和彩豆规则散落在定价页和弹窗里，智能体手册按钮只弹提示，用户协议、隐私政策没有正文入口。本期在门户顶栏新增「服务中心」，包含常见问题、帮助文档、规则中心三个板块，并由运营端自行维护。</p>
@@ -10,7 +11,7 @@
 <ol>
 <li>用户自助解决“怎么收费、怎么用、怎么开票、规则是什么”，减少客服咨询。</li>
 <li>规则可追溯：每份规则有版本和生效日期，用户勾选同意时记录版本号，历史版本可查。</li>
-<li>运营不发版即可维护内容；智能体使用手册的缺口可见、可催办。</li>
+<li>运营不发版即可维护内容；智能体使用手册的缺口可见、可提醒。</li>
 <li>门户各页面顶栏、页脚、联系客服一致。</li>
 </ol>
 <p>成功标准：门户任一页面两次点击内进入三个板块；规则发布、下架、删除受规则约束且全程留痕；未上传手册的智能体不出现空入口。</p>
@@ -61,7 +62,7 @@
 </tr>
 <tr>
 <td>开发者端</td>
-<td>新上架智能体必须上传使用手册；存量智能体补交随变更审核生效</td>
+<td>上架或变更智能体时可上传使用手册（选填，不强制）；随审核生效；运营可提醒未上传的开发方</td>
 </tr>
 <tr>
 <td>工作台入口</td>
@@ -83,7 +84,7 @@
 <li>采购人第一次用串围标检查，在智能体卡片点「📖 手册」，直接看到该智能体的使用手册。</li>
 <li>用户支付时点《彩豆与套餐规则》（V2.1），在规则中心查看当前版本和历史版本。</li>
 <li>运营调整套餐价格，《彩豆与套餐规则》自动生成新版本；法务修订《开票规则》，运营发布 V1.2，并设定下月 1 日生效。</li>
-<li>运营发现 7 个智能体没有手册：平台官方的直接上传，生态伙伴的一键提醒开发方补交。</li>
+<li>运营发现 7 个智能体没有手册：平台官方的直接上传，生态伙伴的一键提醒开发方上传。</li>
 <li>监管单位在首页「可信数据空间」板块提交咨询，商务在「咨询管理」跟进。</li>
 </ol>
 <h2 id="section-5">4. 角色权限</h2>
@@ -109,7 +110,7 @@
 </tr>
 <tr>
 <td>开发者</td>
-<td>上架或变更智能体时上传使用手册；接收补交提醒</td>
+<td>上架或变更智能体时可上传使用手册（选填）；接收上传提醒</td>
 </tr>
 </tbody>
 </table></div>
@@ -618,23 +619,23 @@
 <tbody>
 <tr>
 <td>上架智能体</td>
-<td>「使用手册」必填；pdf / doc / docx / pptx ≤ 200MB；未上传、格式或大小不符不能提交审核；审核通过后在门户展示</td>
+<td>「使用手册」选填，不强制上传；如上传须为 pdf / doc / docx / pptx 且 ≤ 200MB，格式或大小不符不能提交；审核通过后在门户展示</td>
 </tr>
 <tr>
 <td>编辑（变更）</td>
-<td>可更换手册；从补交提醒进入时提示“平台已于 X 提醒补交使用手册，上传后随本次变更提交审核”，未上传不能提交</td>
+<td>可上传或更换手册（选填）；从提醒进入时提示“平台已于 X 提醒上传使用手册，上传后随本次变更提交审核”，不上传也可提交变更</td>
 </tr>
 <tr>
 <td>智能体列表 / 详情</td>
-<td>缺少手册的已上架智能体显示提示与「补交手册」；详情页手册显示“未上传 · 去补交”</td>
+<td>收到提醒的已上架智能体显示“未上传使用手册”提示与「上传手册」；详情页手册显示“未上传 · 去上传”</td>
 </tr>
 <tr>
 <td>通知</td>
-<td>运营提醒生成站内信“请补交智能体使用手册”，「去补交」进入编辑页</td>
+<td>运营提醒生成站内信“建议上传智能体使用手册”，「去上传」进入编辑页</td>
 </tr>
 </tbody>
 </table></div>
-<p>全平台统一称“使用手册”（运营端审核页、编辑页同步）。</p>
+<p>是否上传不影响智能体上架；未上传的智能体门户不显示手册入口，直接访问显示兜底页（8.2）。全平台统一称“使用手册”（运营端审核页、编辑页同步）。</p>
 <h2 id="section-33">12. 工作台入口</h2>
 <ul>
 <li>企业用户端、开发者端、渠道端顶栏通知铃铛左侧「服务中心」，新标签页打开（窄屏只显示图标）。</li>
@@ -858,12 +859,12 @@
 <tr>
 <td>SC30</td>
 <td>开发者上架</td>
-<td>未上传手册、格式或大小不符不能提交审核</td>
+<td>不上传手册可正常提交审核；上传的文件格式或大小不符时不能提交</td>
 </tr>
 <tr>
 <td>SC31</td>
-<td>开发者补交</td>
-<td>列表、详情、通知均有入口；编辑页未上传不能提交变更；上传后提交成功</td>
+<td>开发者上传</td>
+<td>收到提醒后列表、详情、通知均有上传入口；编辑页不上传也可提交变更，上传后随变更审核</td>
 </tr>
 <tr>
 <td>SC32</td>
@@ -920,7 +921,7 @@
 <tr>
 <td>Q6</td>
 <td>提醒开发方的短信模板与通道</td>
-<td>复用平台现有短信通道，模板含智能体名称与补交入口</td>
+<td>复用平台现有短信通道，模板含智能体名称与上传入口</td>
 </tr>
 </tbody>
 </table></div>
@@ -955,12 +956,12 @@
 <td><code>admin/service-center.html</code></td>
 </tr>
 <tr>
-<td>开发者补交手册</td>
-<td><code>developer/agent-list.html</code> →「补交手册」</td>
+<td>开发者上传手册</td>
+<td><code>developer/agent-list.html</code> →「上传手册」</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>原型边界</strong>：内容存于浏览器 <code>localStorage</code>（<code>caiyi.servicecenter.v1</code>），业务日期固定 2026-11-18 用于判断规则生效；手册在线查看、下载与提醒的站内信、短信为提示；开发者端补交演示固定使用“合规监测智能体”；正文过滤为前端简化实现，生产须在服务端白名单过滤。</p>
+<p><strong>原型边界</strong>：内容存于浏览器 <code>localStorage</code>（<code>caiyi.servicecenter.v1</code>），业务日期固定 2026-11-18 用于判断规则生效；手册在线查看、下载与提醒的站内信、短信为提示；开发者端上传演示固定使用“合规监测智能体”；正文过滤为前端简化实现，生产须在服务端白名单过滤。</p>
 <p><strong>验证</strong>：单元测试 <code>tests/service-center.test.cjs</code>（17 项）覆盖内容数量、常见问题修正、占位符、规则版本与发布 / 撤回 / 删除 / 下架约束、自动版本、正文过滤、分组与条目校验、搜索、手册覆盖率 / 提醒 / 上传；浏览器端到端覆盖第 16 节主要场景。</p>
 <p><strong>实施顺序</strong>：内容与版本数据模型 → 门户统一顶栏、页脚、联系客服 → 服务中心页面与搜索 → 规则中心与同意版本记录（支付、注册、登录）→ 运营端内容管理 → 使用手册（开发者上传、运营覆盖率与提醒）→ 门户首页板块 → 埋点。</p>
 <p>原型改动说明见《服务中心原型说明》（<code>docs/服务中心原型说明.md</code>）。</p></article></main></body></html>

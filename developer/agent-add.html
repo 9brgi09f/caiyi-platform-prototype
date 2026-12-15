@@ -182,10 +182,10 @@ document.addEventListener('click',function(e){
 <span class="form-hint">支持 mp4/webm/mov，大小不超过 500MB</span>
 </div>
 <div class="form-item">
-<label class="form-label">使用手册 <span style="color: red;">*</span></label>
+<label class="form-label">使用手册</label>
 <input type="file" id="manualFile" accept=".pdf,.doc,.docx,.pptx" hidden onchange="onManualPick(this)"/>
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn btn-outline" type="button" onclick="document.getElementById('manualFile').click()">上传使用手册</button><span id="manualName" style="font-size:13px;color:var(--developer-color);font-weight:600" hidden></span></div>
-<span class="form-hint" id="manualHint">支持 pdf/doc/docx/pptx，大小不超过 200MB；审核通过后在门户服务中心和智能体卡片「📖 手册」展示</span>
+<span class="form-hint" id="manualHint">选填，建议上传；支持 pdf/doc/docx/pptx，大小不超过 200MB，审核通过后在门户服务中心和智能体卡片「📖 手册」展示</span>
 </div>
 <div class="form-item full-width">
 <label class="form-label">产品描述 <span style="color: red;">*</span></label>
@@ -348,7 +348,7 @@ function showChargeError(msg){
   setTimeout(function(){ e.style.display = 'none'; }, 2600);
 }
 function validateCharge(){
-  var mErr = checkManualFile(document.getElementById('manualFile').files[0]);
+  var mFile = document.getElementById('manualFile').files[0], mErr = mFile ? checkManualFile(mFile) : '';
   if(mErr){ showChargeError(mErr); var h = document.getElementById('manualHint'); h.textContent = mErr; h.style.color = 'var(--danger-color)'; document.getElementById('manualFile').closest('.form-item').scrollIntoView({block:'center',behavior:'smooth'}); return false; }
   var paid = document.querySelector('input[name="charge"][value="paid"]').checked;
   if(!paid) return true;
@@ -375,7 +375,6 @@ function validateCharge(){
 <script>
 /* 使用手册：pdf / doc / docx / pptx，不超过 200MB */
 function checkManualFile(f){
-  if(!f) return '请上传使用手册';
   if(!/\.(pdf|docx?|pptx)$/i.test(f.name)) return '使用手册仅支持 pdf、doc、docx、pptx 格式';
   if(f.size > 200*1024*1024) return '使用手册大小须在 200MB 以内';
   return '';
