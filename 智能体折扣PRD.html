@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台智能体限时折扣 PRD（V1.0） - 彩翼平台</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>彩翼平台智能体限时折扣 PRD（V1.1） - 彩翼平台</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
-</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/agent-square.html" target="_blank">智能体广场</a><a href="developer/agent-add.html" target="_blank">开发者发布</a><a href="admin/agent-discount.html?bpreset=1" target="_blank">运营审核</a><a href="docs/智能体折扣PRD.md">Markdown 源文档</a><a href="docs/智能体折扣原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 折扣规则</a><a href="#section-13">6. 开发者端</a><a href="#section-17">7. 平台运营端「限时折扣管理」</a><a href="#section-23">8. 门户展示</a><a href="#section-28">9. 扣费、结算与开票</a><a href="#section-29">10. 消费记录</a><a href="#section-30">11. 通知</a><a href="#section-31">12. 数据</a><a href="#section-32">13. 异常与边界</a><a href="#section-33">14. 埋点与指标</a><a href="#section-34">15. 验收清单</a><a href="#section-35">16. 待确认事项</a><a href="#section-36">17. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台智能体限时折扣 PRD（V1.0）</h1>
-<p>版本：V1.0 · 日期：2026-12-15 · 范围：开发者端（发布、编辑、列表）、平台运营端「限时折扣管理」、门户（智能体广场、智能体详情、调用前提示）、企业用户端消费记录。</p>
+</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="user/agent-square.html" target="_blank">智能体广场</a><a href="developer/agent-add.html" target="_blank">开发者发布</a><a href="admin/agent-discount.html?bpreset=1" target="_blank">运营审核</a><a href="docs/智能体折扣PRD.md">Markdown 源文档</a><a href="docs/智能体折扣原型说明.md">原型说明</a></nav></header><main><aside aria-label="文档目录"><a href="#section-2">1. 背景与目标</a><a href="#section-3">2. 范围</a><a href="#section-4">3. 用户与场景</a><a href="#section-5">4. 角色权限</a><a href="#section-6">5. 折扣规则</a><a href="#section-13">6. 开发者端</a><a href="#section-17">7. 平台运营端「限时折扣管理」</a><a href="#section-23">8. 门户展示</a><a href="#section-28">9. 扣费、结算与开票</a><a href="#section-29">10. 消费记录</a><a href="#section-30">11. 通知</a><a href="#section-31">12. 数据</a><a href="#section-32">13. 异常与边界</a><a href="#section-33">14. 埋点与指标</a><a href="#section-34">15. 验收清单</a><a href="#section-35">16. 交付与接入</a></aside><article><h1 id="section-1">彩翼平台智能体限时折扣 PRD（V1.1）</h1>
+<p>版本：V1.1 · 日期：2026-12-15 · 范围：开发者端（发布、编辑、列表）、平台运营端「限时折扣管理」、门户（智能体广场、智能体详情、调用前提示）、企业用户端消费记录。</p>
+<p>V1.1：V1.0 的待确认事项均不纳入本期。成本底线沿用开发者发布页现有的 80% 测算口径，平台官方智能体同口径；不设改价后限制期、审核时效、同类价格参考；终止通知只发站内信（第 5.4、11、13 节）。</p>
 <p>关联规则：计费方式与算力成本见《智能体双模式计费与新用户免费体验产品方案》；彩豆扣减顺序、本金分摊、开票与分账见《彩翼平台收费方案 PRD》V2.2；分佣比例见《分佣按开发者配置》方案。</p>
 <h2 id="section-2">1. 背景与目标</h2>
 <p>开发者目前只能直接改价，没有“限时优惠”的手段：降价后用户看不出是优惠，到期还要手动改回；平台也没有统一的促销审核和展示规则。本期支持智能体限时折扣：开发者发布或编辑智能体时自行设定折扣，平台审核后生效，门户同时展示原价与折后价，到期自动恢复原价。</p>
@@ -131,10 +132,10 @@
 <h3 id="section-10">5.4 成本底线</h3>
 <p>折扣不能让每次调用亏损：</p>
 <ul>
-<li>按次计费：折后价 × 开发者分成比例 ≥ 单次预估算力成本（单次预估 token ÷ 1,000 × 算力成本单价）。</li>
-<li>按 Token 计费：折后换算率 × 开发者分成比例 ≥ 算力成本单价（当前 0.1 彩豆 / 千 token）。</li>
+<li>按次计费：折后价 × 80% ≥ 单次预估算力成本（单次预估 token ÷ 1,000 × 算力成本单价）。</li>
+<li>按 Token 计费：折后换算率 × 80% ≥ 算力成本单价（当前 0.1 彩豆 / 千 token）。</li>
 </ul>
-<p>开发者分成比例取该开发者生效中的分佣配置。原型沿用开发者发布页现有口径（80%）演示，见 Q1。不满足时开发者端实时提示且不能提交，运营审核时重新校验，不满足不能通过。算力成本单价、分成比例变化后，已生效的折扣不受影响，新提交和待审核的按新值校验。</p>
+<p>80% 沿用开发者发布页现有的成本测算口径，平台官方智能体同样按此校验。不满足时开发者端实时提示且不能提交，运营审核时重新校验，不满足不能通过。算力成本单价变化后，已生效的折扣不受影响，新提交和待审核的按新值校验。</p>
 <h3 id="section-11">5.5 状态</h3>
 <div class="table-scroll"><table>
 <thead>
@@ -288,7 +289,7 @@
 <tr>
 <td>折扣被终止（含原因）</td>
 <td>开发方</td>
-<td>站内信 + 短信</td>
+<td>站内信</td>
 </tr>
 <tr>
 <td>折扣到期前 3 天</td>
@@ -334,11 +335,10 @@
 <li>并发：同一智能体两人同时提交折扣，后提交的提示“该智能体已有待审核的折扣”；审核时以服务端校验为准。</li>
 <li>新上架被驳回或撤回：随附的折扣申请自动失效（原因“智能体上架未通过”）；折扣先于上架审核通过的，上架后才对外展示。</li>
 <li>智能体下架：进行中、待生效的折扣自动提前结束；重新上架需重新申请。</li>
-<li>审核超时：结束日期已过仍未审核的申请自动失效，不再进入审核。</li>
 <li>修改计费方式或原价：须先提前结束或撤回折扣；变更审核期间不能提交新折扣。</li>
 <li>门户缓存：折扣开始、结束、终止后，卡片与详情刷新即更新；调用扣费以服务端实时价格为准，与页面展示不一致时以调用前提示为准，并提示“价格已更新”。</li>
 <li>精度：按 Token 折后换算率保留 3 位小数，预估区间显示 1 位小数；实扣按现有计费精度。</li>
-<li>成本参数调整：算力成本单价或分成比例变化不影响已生效折扣（5.4）。</li>
+<li>成本参数调整：算力成本单价变化不影响已生效折扣（5.4）。</li>
 </ol>
 <h2 id="section-33">14. 埋点与指标</h2>
 <p>事件：discount_submit（智能体、计费方式、折扣、天数、是否新上架、是否续期）、discount_review（结果、原因）、discount_terminate、discount_end_early、discount_tag_view（广场曝光）、discount_card_click、discount_detail_view、discount_call（实扣、原价）。</p>
@@ -361,7 +361,7 @@
 <tr>
 <td>DC02</td>
 <td>发布 · 按 Token</td>
-<td>填 5 折，显示折后换算率与预估区间；0.1–9.9 折以外或两位小数不能提交；折后换算率 × 分成比例 &lt; 0.1 时不能提交</td>
+<td>填 5 折，显示折后换算率与预估区间；0.1–9.9 折以外或两位小数不能提交；折后换算率 × 80% &lt; 0.1 时不能提交</td>
 </tr>
 <tr>
 <td>DC03</td>
@@ -460,49 +460,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-35">16. 待确认事项</h2>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>编号</th>
-<th>事项</th>
-<th>建议</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Q1</td>
-<td>成本底线用的分成比例：开发者发布页现按 80% 测算，分佣方案平台默认为开发者 70%</td>
-<td>统一取该开发者生效中的分佣比例；同时修正发布页的 80% 文案</td>
-</tr>
-<tr>
-<td>Q2</td>
-<td>平台官方智能体的成本底线</td>
-<td>平台不分成，建议放宽为“折后价 ≥ 单次预估算力成本”；原型暂与开发者同口径</td>
-</tr>
-<tr>
-<td>Q3</td>
-<td>防止“先涨价再打折”</td>
-<td>原价调整生效后 30 天内不能申请折扣（新上架除外，由审核核对原价）</td>
-</tr>
-<tr>
-<td>Q4</td>
-<td>审核时效</td>
-<td>2 个工作日内审核；结束日期已过自动失效（第 13 节）</td>
-</tr>
-<tr>
-<td>Q5</td>
-<td>审核时的同类价格参考</td>
-<td>审核弹窗展示同功能类型智能体的价格区间，辅助判断虚标原价</td>
-</tr>
-<tr>
-<td>Q6</td>
-<td>到期提醒与终止通知的短信模板</td>
-<td>复用平台现有短信通道，模板含智能体名称、折扣与截止日期</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="section-36">17. 交付与接入</h2>
+<h2 id="section-35">16. 交付与接入</h2>
 <p><strong>原型入口</strong>（运营端 <code>bpreset=1</code> 重置折扣演示数据）：</p>
 <div class="table-scroll"><table>
 <thead>
@@ -534,7 +492,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>原型边界</strong>：折扣数据存于浏览器 <code>localStorage</code>（<code>caiyi.discount.v1</code>），业务日期固定 2026-11-18；开发者端演示智能体与门户广场为两套数据，编辑页固定演示“合规监测智能体”；消费记录只在一条演示记录上展示折扣快照；通知、下架联动、审核超时未在原型演示。</p>
+<p><strong>原型边界</strong>：折扣数据存于浏览器 <code>localStorage</code>（<code>caiyi.discount.v1</code>），业务日期固定 2026-11-18；开发者端演示智能体与门户广场为两套数据，编辑页固定演示“合规监测智能体”；消费记录只在一条演示记录上展示折扣快照；通知、下架联动未在原型演示。</p>
 <p><strong>验证</strong>：单元测试 <code>tests/agent-discount.test.cjs</code>（6 项）覆盖状态计算、门户价格展示与排序值、成本底线、日期与重叠校验、审核 / 驳回 / 终止 / 价格锁定、官方折扣、新上架、续期、提前结束与撤回；浏览器端到端覆盖第 15 节主要场景。</p>
 <p><strong>实施顺序</strong>：折扣单数据模型与状态计算 → 计费服务按调用时刻取价、消费单折扣快照 → 开发者端设置与编辑 → 运营端审核、终止、官方折扣 → 门户广场、详情、调用前提示 → 消费记录与结算明细 → 通知与埋点。</p>
 <p>原型说明见《智能体折扣原型说明》（<code>docs/智能体折扣原型说明.md</code>）。</p></article></main></body></html>
