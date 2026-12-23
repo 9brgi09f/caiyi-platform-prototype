@@ -61,7 +61,7 @@ test('规则版本：现行取已生效的最高版本，待生效单独提示�
   const { SC } = env();
   assert.equal(SC.currentVersion('developer').version, 'V1.0');
   assert.equal(SC.pendingVersion('developer').version, 'V1.1');
-  assert.equal(SC.currentVersion('invoice').version, 'V1.1');
+  assert.equal(SC.currentVersion('invoice').version, 'V1.2');
   assert.deepEqual(json(SC.versionRange('invoice', 'V1.0')), { from: '2026-08-27', to: '2026-11-09' });
   assert.equal(SC.nextMinor('billing'), 'V1.2');
 });
@@ -92,20 +92,23 @@ test('正文过滤：去掉脚本、事件属性与 javascript 链接', () => {
 
 test('彩豆规则配置保存后自动升版本：旧版本冻结快照，新版本随配置渲染，订单记录同意的版本', () => {
   const { SC, B } = env('personal');
-  assert.equal(B.rulesVersion(), 'V2.0');
+  assert.equal(B.rulesVersion(), 'V2.1');
   const before = B.rulesHtml(true);
   const cfg = B.loadCfg();
   cfg.yearPlans[0].giftAgents = [{ agentId: 'credit', name: '企业信用报告查询', times: 2 }];
   B.saveCfg(cfg);
   const v = SC.bumpDynamic('bean-plan', before, '配置调整');
-  assert.equal(v.version, 'V2.1');
-  assert.equal(B.rulesVersion(), 'V2.1');
-  const old = SC.versions('bean-plan').find(x => x.version === 'V2.0');
+  assert.equal(v.version, 'V2.2');
+  assert.equal(B.rulesVersion(), 'V2.2');
+  const old = SC.versions('bean-plan').find(x => x.version === 'V2.1');
   assert.equal(old.html, before);
+  const v20 = SC.versions('bean-plan').find(x => x.version === 'V2.0');
+  assert.match(v20.html, /预付卡发票/); // 切换前版本保留原文
+  assert.doesNotMatch(before, /预付卡|消费发票/);
   assert.doesNotMatch(old.html, /企业信用报告查询 2 次/);
   assert.match(SC.versionHtml('bean-plan', SC.currentVersion('bean-plan')), /企业信用报告查询 2 次/);
   const o = B.createPlan('year', 'pro', '微信支付');
-  assert.equal(o.rulesVersion, 'V2.1');
+  assert.equal(o.rulesVersion, 'V2.2');
 });
 
 test('套餐另赠智能体：年付专业版购买后赠送 1 次，与套餐同有效期，企业与个人分开', () => {

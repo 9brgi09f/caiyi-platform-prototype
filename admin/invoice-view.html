@@ -63,27 +63,43 @@
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <div>
 <h2>发票详情</h2>
-<p>申请编号：INV20260514002</p>
+<p>申请编号：<span data-inv="id">INV20261118002</span></p>
 </div>
-<span class="badge badge-warning" style="font-size: 14px; padding: 8px 16px;">◐ 待审核</span>
+<span class="badge badge-warning" id="invBadge" style="font-size: 14px; padding: 8px 16px;"><span data-inv="status">待审核</span></span>
 </div>
 </div>
 <div class="info-grid">
 <div class="info-card">
-<div class="info-label">发票金额</div>
-<div class="info-value" style="color: var(--admin-color);">¥50.00</div>
+<div class="info-label">价税合计</div>
+<div class="info-value" data-inv="amount" style="color: var(--admin-color);">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">不含税金额</div>
+<div class="info-value" data-inv="net">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">税额</div>
+<div class="info-value" data-inv="tax">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">税率</div>
+<div class="info-value" data-inv="rate">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">发票类型</div>
-<div class="info-value">充值发票</div>
+<div class="info-value" data-inv="type">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">发票内容</div>
+<div class="info-value" data-inv="content">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">用户</div>
-<div class="info-value">北京科技有限公司</div>
+<div class="info-value" data-inv="user">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">申请时间</div>
-<div class="info-value">2026-05-14 16:00</div>
+<div class="info-value" data-inv="time">—</div>
 </div>
 </div>
 <div class="content-card">
@@ -91,19 +107,19 @@
 <div class="info-grid">
 <div class="info-card">
 <div class="info-label">发票抬头</div>
-<div class="info-value">北京科技有限公司</div>
+<div class="info-value" data-inv="title">北京科技有限公司</div>
 </div>
 <div class="info-card">
 <div class="info-label">纳税人识别号</div>
-<div class="info-value">91110108MA01XXXX20</div>
+<div class="info-value" data-inv="taxNo">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">开户银行</div>
-<div class="info-value">中国工商银行北京分行</div>
+<div class="info-value" data-inv="bank">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">银行账号</div>
-<div class="info-value">6222021234567890123</div>
+<div class="info-value" data-inv="account">—</div>
 </div>
 </div>
 </div>
@@ -121,17 +137,21 @@
 </div>
 </div>
 <div class="content-card">
+<h3 style="font-size: 16px; font-weight: 600; margin-bottom: var(--spacing-lg);">关联订单</h3>
+<div class="table-wrapper"><table class="table"><thead><tr><th>订单号</th><th>订单内容</th><th>本次开票金额</th></tr></thead><tbody><tr><td data-inv="order">—</td><td data-inv="plan">—</td><td class="amount" data-inv="amount">—</td></tr></tbody></table></div>
+</div>
+<div class="content-card">
 <h3 style="font-size: 16px; font-weight: 600; margin-bottom: var(--spacing-lg);">处理进度</h3>
 <div class="timeline">
 <div class="timeline-item active">
-<div class="timeline-time">2026-05-14 16:00</div>
+<div class="timeline-time" data-inv="time">—</div>
 <div class="timeline-content">提交开票申请</div>
 </div>
 <div class="timeline-item active">
-<div class="timeline-time">等待审核</div>
+<div class="timeline-time" id="tlAudit">等待审核</div>
 <div class="timeline-content">平台审核</div>
 </div>
-<div class="timeline-item">
+<div class="timeline-item" id="tlMaking">
 <div class="timeline-time">-</div>
 <div class="timeline-content">开票中</div>
 </div>
@@ -143,8 +163,23 @@
 </div>
 <div style="display: flex; gap: var(--spacing-md); justify-content: center; margin-top: var(--spacing-lg);">
 <a class="btn btn-outline" href="invoice-list.html">返回列表</a>
-<a class="btn btn-primary" href="invoice-review.html">审核</a>
+<a class="btn btn-primary" id="goReview" href="invoice-review.html">审核</a>
 </div>
 </main>
+<script src="invoice-data.js"></script>
+<script>
+(function () {
+  var go = document.getElementById('goReview'), items = document.querySelectorAll('.timeline .timeline-item');
+  go.href = 'invoice-review.html?id=' + INV.id;
+  document.getElementById('invBadge').className = 'badge badge-' + { '待审核': 'warning', '开票中': 'info', '已开票': 'success', '已驳回': 'danger' }[INV.status];
+  if (INV.status === '待审核') return;
+  go.style.display = 'none';
+  document.getElementById('tlAudit').textContent = INV.status === '已驳回' ? '已驳回' : '已通过';
+  if (INV.status === '已驳回') { items[2].remove(); items[3].remove(); return; }
+  items[2].classList.add('active');
+  if (INV.status === '已开票') items[3].classList.add('active');
+})();
+</script>
+
 </body>
 </html>

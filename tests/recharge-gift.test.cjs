@@ -64,7 +64,7 @@ test('限购与跨周期叠加：企业本自然年已购年付不可再购年�
   assert.equal(b1.paid, 400);
   assert.equal(b1.gift, 40);
   assert.equal(B.buckets().recharge - before, 880);
-  const inv = B.submitInvoice('recharge', [b1.orderNo, b2.orderNo], { title: '示例科技有限公司', titleType: 'company', taxNo: '91440000000000000X' });
+  const inv = B.submitInvoice([b1.orderNo, b2.orderNo], { title: '示例科技有限公司', titleType: 'company', taxNo: '91440000000000000X' });
   assert.equal(inv.amount, 800);
 });
 
@@ -127,21 +127,18 @@ test('套餐升级本期不开放', () => {
   assert.equal(B.createUpgrade(), null);
 });
 
-test('演示数据：个人跨中额包(5%)与大额包(10%)两批次消费，可开票 80 + 100 = 180 元', () => {
+test('演示数据：个人跨中额包(5%)与大额包(10%)两批次消费，分账基数 80 + 100 = 180 元', () => {
   const B = workspace('personal');
-  const row = B.invoiceableConsumptions().find(r => r.flow.orderNo === 'USE20261117143026');
+  const row = B.consumptions().find(r => r.flow.orderNo === 'USE20261117143026');
   assert.equal(-row.delta, 204);
-  assert.deepEqual(Array.from(B.invoiceLines(row.flow), x => x.amount), [80, 100]);
-  assert.equal(B.invoiceBase(row.flow), 180);
-  assert.equal(B.submitInvoice('consumption', ['USE20261117143026'], { title: '张敏' }).amount, 180);
+  assert.deepEqual(Array.from(B.principalLines(row.flow), x => x.amount), [80, 100]);
+  assert.equal(B.principalBase(row.flow), 180);
 });
 
-test('年付套餐消费按本金分摊开票，企业演示数据 1,045.6 彩豆可开 804.31 元', () => {
+test('年付套餐消费按本金分摊，企业演示数据 1,045.6 彩豆的分账基数为 804.31 元', () => {
   const B = workspace('org');
-  const row = B.invoiceableConsumptions().find(r => r.flow.orderNo === 'USE20261012140522');
-  assert.equal(B.invoiceBase(row.flow), 804.31);
-  const inv = B.submitInvoice('consumption', ['USE20261012140522', 'USE20260815110531'], { title: '示例科技有限公司', titleType: 'company', taxNo: '91440000000000000X' });
-  assert.equal(inv.amount, 884.46);
+  const row = B.consumptions().find(r => r.flow.orderNo === 'USE20261012140522');
+  assert.equal(B.principalBase(row.flow), 804.31);
 });
 
 test('监管 / 区域版定制留资校验手机号并落库，支持独立咨询管理多状态跟进与待跟进计数', () => {

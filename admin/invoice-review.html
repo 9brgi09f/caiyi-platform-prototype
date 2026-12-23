@@ -71,23 +71,39 @@
 <div class="info-grid">
 <div class="info-card">
 <div class="info-label">用户</div>
-<div class="info-value">北京科技有限公司</div>
-</div>
-<div class="info-card">
-<div class="info-label">发票金额</div>
-<div class="info-value" style="color: var(--admin-color);">¥50.00</div>
+<div class="info-value" data-inv="user">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">发票抬头</div>
-<div class="info-value">北京科技有限公司</div>
-</div>
-<div class="info-card">
-<div class="info-label">发票类别</div>
-<div class="info-value">充值发票</div>
+<div class="info-value" data-inv="title">—</div>
 </div>
 <div class="info-card">
 <div class="info-label">发票类型</div>
-<div class="info-value">预付卡发票（0税率）</div>
+<div class="info-value" data-inv="type">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">价税合计</div>
+<div class="info-value" data-inv="amount" style="color: var(--admin-color);">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">不含税金额</div>
+<div class="info-value" data-inv="net">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">税额</div>
+<div class="info-value" data-inv="tax">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">税率</div>
+<div class="info-value" data-inv="rate">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">关联订单</div>
+<div class="info-value" data-inv="order">—</div>
+</div>
+<div class="info-card">
+<div class="info-label">订单内容</div>
+<div class="info-value" data-inv="plan">—</div>
 </div>
 </div>
 <form class="form-section">
@@ -114,6 +130,8 @@
 <a class="btn btn-outline" href="invoice-list.html">取消</a>
 <button class="btn btn-primary" onclick="submitReview()">确认审核</button>
 </div></main>
+<script src="invoice-data.js"></script>
+
 <script>
         function submitReview() {
             const approved = document.querySelector('input[name="result"]:checked').value === 'approve';

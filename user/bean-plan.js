@@ -293,19 +293,19 @@
       flows: [
         f('2026-08-05 09:12:30', 'booster', { who: '李用户', title: '大额包', boosterCode: 'large', orderNo: 'RB20260805091230', channel: '机构对公账户', recharge: 440, gift: 40, paid: 400 }),
         f('2026-08-08 15:26:12', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20260808152612', recharge: -109.24, meta: cm('Token 计费', 'API', 'done') }),
-        f('2026-08-12 09:42:06', 'consume', { who: '张敏', title: '智能体内容助手', orderNo: 'USE20260812094206', recharge: -30, meta: cm('按次计费', 'Web', 'eligible') }),
+        f('2026-08-12 09:42:06', 'consume', { who: '张敏', title: '智能体内容助手', orderNo: 'USE20260812094206', recharge: -30, meta: cm('按次计费', 'Web', 'none') }),
         f('2026-08-12 11:07:26', 'booster', { who: '张敏', title: '中额包', boosterCode: 'medium', orderNo: 'RB20260812110726', channel: '微信支付（个人支付）', recharge: 105, gift: 5, paid: 100 }),
         f('2026-08-13 14:52:08', 'consume', { who: '王晨', title: '采购需求分析智能体', orderNo: 'USE20260813145208', recharge: -195.6, meta: cm('Token 计费', 'API', 'pending') }),
         f('2026-08-14 16:06:31', 'booster', { who: '李用户', title: '大额包', boosterCode: 'large', orderNo: 'RB20260814160631', channel: '机构对公账户', recharge: 440, gift: 40, paid: 400 }),
-        f('2026-08-15 11:05:31', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20260815110531', recharge: -80.15, meta: cm('Token 计费', 'Web', 'eligible') }),
+        f('2026-08-15 11:05:31', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20260815110531', recharge: -80.15, meta: cm('Token 计费', 'Web', 'none') }),
         f('2026-08-16 10:22:05', 'consume', { who: '陈晓', title: '合规监测智能体', orderNo: 'USE20260816102205', meta: cm('Token 计费', 'Web', 'none', '失败') }),
-        f('2026-08-18 14:36:21', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20260818143621', recharge: -10.4, meta: cm('Token 计费', 'Web', 'eligible') }),
+        f('2026-08-18 14:36:21', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20260818143621', recharge: -10.4, meta: cm('Token 计费', 'Web', 'none') }),
         f('2026-09-01 10:20:15', 'plan', { who: '李用户', title: '基础版', cycle: 'year', orderNo: P, channel: '机构对公账户', planId: P, plan: 7774, gift: 1794, paid: 5980 }),
         f('2026-09-05 15:12:40', 'consume', { who: '王晨', title: '采购需求分析智能体', orderNo: 'USE20260905151240', planId: P, plan: -320, meta: cm('Token 计费', 'Web', 'done') }),
         f('2026-09-18 10:31:08', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20260918103108', planId: P, plan: -860, meta: cm('按次计费', 'Web', 'pending') }),
-        f('2026-10-12 14:05:22', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20261012140522', planId: P, plan: -1045.6, meta: cm('Token 计费', 'API', 'eligible') }),
-        f('2026-10-26 16:40:11', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20261026164011', planId: P, plan: -210.4, meta: cm('Token 计费', 'Web', 'eligible') }),
-        f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: Object.assign(cm('Token 计费', 'Web', 'eligible'), { discount: { orig: 24, fold: '5 折', start: '2026-11-01', end: '2026-11-30' } }) })
+        f('2026-10-12 14:05:22', 'consume', { who: '李用户', title: '政府采购数据分析智能体', orderNo: 'USE20261012140522', planId: P, plan: -1045.6, meta: cm('Token 计费', 'API', 'none') }),
+        f('2026-10-26 16:40:11', 'consume', { who: '王晨', title: '合规监测智能体', orderNo: 'USE20261026164011', planId: P, plan: -210.4, meta: cm('Token 计费', 'Web', 'none') }),
+        f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: Object.assign(cm('Token 计费', 'Web', 'none'), { discount: { orig: 24, fold: '5 折', start: '2026-11-01', end: '2026-11-30' } }) })
       ],
       plans: [
         { id: P, cycle: 'year', tier: 'basic', name: '基础版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, upgrades: [] }
@@ -332,13 +332,13 @@
     // 今日(11-18)进入自动 +5 免费 → 免费余额 5，登录累计 40/50
     var flows = [
       f('2026-10-09 20:16:42', 'booster', { who: '张敏', title: '小额包', boosterCode: 'small', orderNo: 'RB20261009201642', channel: '微信支付', recharge: 40, gift: 0, paid: 40 }),
-      f('2026-10-16 15:02:19', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261016150219', free: -20, recharge: -40, meta: cm('Token 计费', 'Web', 'eligible') }),
+      f('2026-10-16 15:02:19', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261016150219', free: -20, recharge: -40, meta: cm('Token 计费', 'Web', 'none') }),
       f('2026-10-31 23:59:59', 'expire', { title: '10 月免费彩豆', free: -10 }),
       f('2026-11-02 19:40:05', 'booster', { who: '张敏', title: '中额包', boosterCode: 'medium', orderNo: 'RB20261102194005', channel: '支付宝', recharge: 105, gift: 5, paid: 100 }),
-      f('2026-11-10 14:22:37', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20261110142237', free: -25, recharge: -21, meta: cm('Token 计费', 'Web', 'eligible') }),
+      f('2026-11-10 14:22:37', 'consume', { who: '张敏', title: '合规监测智能体', orderNo: 'USE20261110142237', free: -25, recharge: -21, meta: cm('Token 计费', 'Web', 'none') }),
       f('2026-11-16 10:05:12', 'booster', { who: '张敏', title: '大额包', boosterCode: 'large', orderNo: 'RB20261116100512', channel: '微信支付', recharge: 440, gift: 40, paid: 400 }),
-      // 跨批次：10 免费 + 84 来自中额包（余 80 元/84 豆，全部用完 → 80 元）+ 110 来自大额包（110 × 400 ÷ 440 = 100 元）→ 可开票 180 元！
-      f('2026-11-17 14:30:26', 'consume', { who: '张敏', title: '政府采购数据分析智能体', orderNo: 'USE20261117143026', free: -10, recharge: -194, meta: cm('Token 计费', 'Web', 'eligible') })
+      // 跨批次：10 免费 + 84 来自中额包（余 80 元/84 豆，全部用完 → 80 元）+ 110 来自大额包（110 × 400 ÷ 440 = 100 元）→ 本金分摊 180 元
+      f('2026-11-17 14:30:26', 'consume', { who: '张敏', title: '政府采购数据分析智能体', orderNo: 'USE20261117143026', free: -10, recharge: -194, meta: cm('Token 计费', 'Web', 'none') })
     ].concat(logins);
     return {
       flows: flows,
@@ -352,7 +352,7 @@
     };
   }
 
-  function seed() { return { version: 10, org: seedOrg(), personal: seedPersonal() }; }
+  function seed() { return { version: 11, org: seedOrg(), personal: seedPersonal() }; }
 
   // ---------- 状态 ----------
   var memoryState = null;
@@ -362,7 +362,7 @@
       var raw = localStorage.getItem(STATE_KEY);
       if (raw) {
         var s = JSON.parse(raw);
-        if (s && s.version === 10 && s.org && s.personal) { memoryState = s; return s; }
+        if (s && s.version === 11 && s.org && s.personal) { memoryState = s; return s; }
       }
     } catch (_) { /* 重新初始化 */ }
     if (memoryState) return memoryState;
@@ -505,7 +505,7 @@
     return withFailed ? rows : rows.filter(function (r) { return !isFailed(r.flow); });
   }
 
-  // ---------- 本金分摊（开票与开发者分账共用） ----------
+  // ---------- 本金分摊（开发者分账基数） ----------
   // 每份年付/月付套餐、每笔加油包各为一个批次，记“未分摊实付（分）”与“未使用彩豆”。
   // 每笔消费的分摊金额 = 消费彩豆 × 未分摊实付 ÷ 未使用彩豆，四舍五入到分并扣减；
   // 用完批次最后一笔取全部剩余未分摊实付，确保批次用完时合计精确等于实付。
@@ -556,7 +556,7 @@
     });
     return out;
   }
-  function invoiceLines(fl) {
+  function principalLines(fl) {
     if (fl.kind !== 'consume' || isFailed(fl)) return [];
     var lines = allocations().lines[fl.orderNo] || [], plain = null, out = [];
     lines.forEach(function (l) {
@@ -567,8 +567,8 @@
     });
     return out;
   }
-  function invoiceBase(fl) {
-    return round2(invoiceLines(fl).reduce(function (n, x) { return n + x.amount; }, 0));
+  function principalBase(fl) {
+    return round2(principalLines(fl).reduce(function (n, x) { return n + x.amount; }, 0));
   }
   function consumptions(ws) {
     return ledger(ws, true).filter(function (r) { return r.flow.kind === 'consume'; });
@@ -697,34 +697,52 @@
   }
   function createUpgrade() { return null; }
 
-  // ---------- 开票 ----------
+  // ---------- 开票（只对订阅订单：年付 / 月付套餐、加油包；消费不开票） ----------
+  var TAX_RATE = 0.06, INVOICE_SWITCH = '2026-11-15', INVOICE_CONTENT = '信息技术服务费';
+  var INVOICE_TYPES = { normal: '增值税普通发票', special: '增值税专用发票' };
+  // 售价含税：不含税金额 = 价税合计 ÷ 1.06，四舍五入到分；税额取差额，保证两者相加等于价税合计
+  function taxSplit(gross) {
+    var net = round2(gross / (1 + TAX_RATE));
+    return { gross: round2(gross), net: net, tax: round2(gross - net) };
+  }
   function invoicesOf(ws) { var a = acct(ws); a.invoices = a.invoices || []; return a.invoices; }
+  // 切换前已随消费开票（含开票中）的金额，按订单汇总；从订单可开金额中扣除，避免重复开票
+  function consumedInvoiced(ws) {
+    var lines = allocations(ws).lines, out = {};
+    acct(ws).flows.forEach(function (fl) {
+      if (fl.kind !== 'consume' || !fl.meta || (fl.meta.invoice !== 'pending' && fl.meta.invoice !== 'done')) return;
+      (lines[fl.orderNo] || []).forEach(function (l) { if (l.orderNo) out[l.orderNo] = round2((out[l.orderNo] || 0) + l.amount); });
+    });
+    return out;
+  }
+  function orderInvoice(o, ws, map) {
+    var used = (map || consumedInvoiced(ws))[o.orderNo] || 0;
+    return { paid: o.paid, invoiced: used, amount: round2(Math.max(0, o.paid - used)) };
+  }
   function invoiceableOrders(ws) {
-    return acct(ws).orders.filter(function (o) { return o.invoice === 'pending'; }).sort(function (x, y) { return x.time < y.time ? 1 : -1; });
+    var map = consumedInvoiced(ws);
+    return acct(ws).orders.filter(function (o) { return o.invoice === 'pending' && orderInvoice(o, ws, map).amount > 0; })
+      .sort(function (x, y) { return x.time < y.time ? 1 : -1; });
   }
-  function invoiceableConsumptions(ws) {
-    return consumptions(ws).filter(function (r) { return r.flow.meta && r.flow.meta.invoice === 'eligible' && invoiceBase(r.flow) > 0; });
-  }
-  function submitInvoice(kind, ids, details) {
-    if (kind !== 'recharge' && kind !== 'consumption') throw new Error('开票来源无效');
-    if (!ids || !ids.length) throw new Error('请至少选择一条记录');
-    if (new Set(ids).size !== ids.length) throw new Error('请勿重复选择同一条记录');
+  function submitInvoice(ids, details) {
+    if (!ids || !ids.length) throw new Error('请至少选择一笔订单');
+    if (new Set(ids).size !== ids.length) throw new Error('请勿重复选择同一笔订单');
     var title = (details.title || '').trim();
     var taxNo = (details.taxNo || '').trim();
+    var type = details.invoiceType || 'normal';
+    if (!INVOICE_TYPES[type]) throw new Error('发票类型无效');
     if (!title) throw new Error('请填写发票抬头');
-    if (details.titleType === 'company' && !taxNo) throw new Error('请填写企业抬头的纳税人识别号');
+    var ws = getWs();
+    if (type === 'special' && (ws === 'personal' || details.titleType !== 'company')) throw new Error('增值税专用发票仅支持企业身份使用企业抬头开具');
+    if ((details.titleType === 'company' || type === 'special') && !taxNo) throw new Error('请填写企业抬头的纳税人识别号');
 
-    var ws = getWs(), a = loadState(true)[ws], amount = 0, targets = [];
+    var a = loadState(true)[ws], map = consumedInvoiced(ws), amount = 0, targets = [], items = [];
     ids.forEach(function (id) {
-      if (kind === 'recharge') {
-        var o = a.orders.filter(function (x) { return x.orderNo === id; })[0];
-        if (!o || o.invoice !== 'pending') throw new Error('订单 ' + id + ' 当前不可开票，请刷新后重试');
-        amount += o.paid; targets.push(o);
-      } else {
-        var fl = a.flows.filter(function (x) { return x.kind === 'consume' && x.orderNo === id; })[0];
-        if (!fl || !fl.meta || fl.meta.invoice !== 'eligible' || invoiceBase(fl) <= 0) throw new Error('消费单 ' + id + ' 当前不可开票，请刷新后重试');
-        amount += invoiceBase(fl); targets.push(fl);
-      }
+      var o = a.orders.filter(function (x) { return x.orderNo === id; })[0];
+      var q = o && orderInvoice(o, ws, map);
+      if (!o || o.invoice !== 'pending' || q.amount <= 0) throw new Error('订单 ' + id + ' 当前不可开票，请刷新后重试');
+      amount += q.amount; targets.push(o);
+      items.push({ no: id, title: o.title, paid: q.paid, invoiced: q.invoiced, amount: q.amount });
     });
     var original = clone(loadState());
     var taken = (original.org.invoices || []).concat(original.personal.invoices || []);
@@ -732,12 +750,14 @@
     do {
       no = prefix + String(seq++).padStart(3, '0');
     } while (taken.some(function (item) { return item.id === no; }));
+    var tax = taxSplit(amount);
     var req = {
-      id: no, kind: kind, amount: round2(amount), title: title, taxNo: taxNo,
+      id: no, kind: 'order', type: type, rate: TAX_RATE, amount: tax.gross, net: tax.net, tax: tax.tax, content: INVOICE_CONTENT,
+      title: title, taxNo: taxNo, applicant: who(ws),
       receiptPhone: details.receiptPhone || '', receiptEmail: details.receiptEmail || '',
-      time: stamp().slice(0, 16), status: 'pending', ids: ids.slice()
+      time: stamp().slice(0, 16), status: 'pending', ids: ids.slice(), items: items
     };
-    targets.forEach(function (t) { if (kind === 'recharge') t.invoice = 'processing'; else t.meta.invoice = 'pending'; });
+    targets.forEach(function (o) { o.invoice = 'processing'; });
     invoicesOf(ws).unshift(req);
     if (!saveState()) {
       memoryState = original;
@@ -745,7 +765,45 @@
     }
     return req;
   }
-  function findInvoice(id) { return invoicesOf().find(function (r) { return r.id === id; }) || null; }
+  // 已有开票记录：order = 订阅订单（6%）；recharge / consumption = 切换前的历史发票，只读
+  function h(id, kind, amount, time, status, number, items, extra) {
+    var o = kind === 'order', t = o ? taxSplit(amount) : null;
+    return Object.assign({
+      id: id, kind: kind, type: 'normal', rate: o ? TAX_RATE : kind === 'recharge' ? 0 : null, amount: amount,
+      net: t ? t.net : null, tax: t ? t.tax : null, content: INVOICE_CONTENT, time: time, status: status, number: number || '',
+      applicant: '张敏', receiptEmail: 'finance@example.com', items: items
+    }, extra || {});
+  }
+  function it(no, amount, title) { return { no: no, title: title || '', paid: amount, invoiced: 0, amount: amount }; }
+  var HISTORY = {
+    org: [
+      h('FP20261117001', 'order', 400, '2026-11-17 10:12', 'processing', '', [it('RB20260805091230', 400, '大额包（加油包）')]),
+      h('FP20261116001', 'order', 400, '2026-11-16 14:05', 'done', '26442000000031857204', [it('RB20260728101502', 400, '大额包（加油包）')], { type: 'special', applicant: '李用户' }),
+      h('FP20260919001', 'consumption', 661.54, '2026-09-19 09:30', 'processing', '', [it('USE20260918103108', 661.54)]),
+      h('FP20260906001', 'consumption', 246.15, '2026-09-06 11:20', 'done', '031001600221', [it('USE20260905151240', 246.15)]),
+      h('FP20260819001', 'consumption', 195.6, '2026-08-19 09:41', 'pending', '', [it('USE20260813145208', 195.6)]),
+      h('FP20260816003', 'consumption', 80.15, '2026-08-16 10:06', 'rejected', '', [it('USE20260815110531', 80.15)], { applicant: '王晨' }),
+      h('FP20260815001', 'consumption', 268.4, '2026-08-15 15:22', 'done', '031001600218', [it('USE20260814102033', 268.4)]),
+      h('FP20260812001', 'recharge', 1000, '2026-08-12 16:44', 'done', '031001600213', [it('RC20260811093000', 1000)]),
+      h('FP20260809001', 'consumption', 109.24, '2026-08-09 10:16', 'done', '031001600215', [it('USE20260808152612', 109.24)], { applicant: '李用户' }),
+      h('FP20260802001', 'consumption', 45.6, '2026-08-02 11:05', 'done', '031001600209', [it('USE20260731165240', 45.6)]),
+      h('FP20260730002', 'recharge', 300, '2026-07-30 10:26', 'rejected', '', [it('RC20260729151802', 300)]),
+      h('FP20260725001', 'consumption', 152.8, '2026-07-25 14:52', 'done', '031001600206', [it('USE20260722090831', 152.8)]),
+      h('FP20260723001', 'recharge', 500, '2026-07-23 09:30', 'done', '031001600208', [it('RC20260722143010', 500)]),
+      h('FP20260718001', 'recharge', 800, '2026-07-18 09:12', 'done', '031001600203', [it('RC20260712084627', 800)]),
+      h('FP20260710001', 'consumption', 96.3, '2026-07-10 16:38', 'done', '031001600199', [it('USE20260709112230', 96.3)])
+    ],
+    personal: [
+      h('FP20261010001', 'recharge', 40, '2026-10-10 09:20', 'done', '031001600226', [it('RB20261009201642', 40, '小额包（加油包）')])
+    ]
+  };
+  function allInvoices(ws) {
+    return invoicesOf(ws).concat(HISTORY[ws || getWs()] || []).sort(function (x, y) { return x.time < y.time ? 1 : -1; });
+  }
+  function invoiceTypeText(r) {
+    return r.kind === 'recharge' ? '预付卡发票' : INVOICE_TYPES[r.type || 'normal'];
+  }
+  function findInvoice(id) { return allInvoices().find(function (r) { return r.id === id; }) || null; }
 
   // 个人身份每日首次登录发放登录赠豆（已移除月度固定赠豆）
   function claimLogin() {
@@ -837,7 +895,8 @@
       (bSale.length ? '<section><h4>彩豆加油包</h4>' + boostTable + '<p>永久有效、不过期，不限购买次数与时间，可与任意套餐叠加使用。</p></section>' : '') +
       (personal && cfg.login && cfg.login.on ? '<section><h4>免费彩豆（仅个人身份）</h4><p>每日首次登录赠送 ' + cfg.login.beans + ' 彩豆，每月最多 ' + cfg.login.cap + ' 彩豆，当月有效、月底清零；可用于全部智能体，已购套餐的个人用户同样享有；企业身份不赠豆。</p></section>' : '') +
       '<section><h4>扣减顺序</h4><p>' + (personal ? '免费彩豆 → ' : '') + '套餐彩豆（月付 / 年付按先到期先扣）→ 加油包彩豆（按入账先后）。调用智能体时优先使用该智能体的套餐赠送次数（与套餐同有效期），其次是新用户免费体验次数，二者都不扣彩豆。</p></section>' +
-      '<section><h4>开票与分账</h4><p>套餐和加油包订单均按实付金额开具预付卡发票，赠送彩豆' + (personal ? '和免费彩豆' : '') + '不开票、不参与开发者分账。消费套餐彩豆或加油包彩豆均可申请消费发票，按来源批次“未分摊实付 ÷ 未使用彩豆”逐笔折算，批次用完时合计等于实付。</p></section>' +
+      '<section><h4>开票</h4><p>只对购买套餐和加油包的订单开票：按实付金额开具税率 6% 的增值税发票，售价已含税，发票内容为“信息技术服务费”。赠送彩豆' + (personal ? '和免费彩豆' : '') + '不计入开票金额，消费彩豆不再开票。</p></section>' +
+      '<section><h4>开发者分账</h4><p>消费套餐彩豆或加油包彩豆时，按来源批次“未分摊实付 ÷ 未使用彩豆”逐笔折算分账基数；赠送彩豆' + (personal ? '和免费彩豆' : '') + '不参与分账。</p></section>' +
       '<section><h4>退款与账户归属</h4><p>套餐彩豆与加油包彩豆一经支付生效后，不支持退款、提现或转入其他账户。企业身份购买的彩豆全员共用；个人身份购买的彩豆仅限个人账户使用，无法与企业成员共享。</p></section>';
   }
 
@@ -1010,11 +1069,12 @@
     planDef: planDef, planView: planView, salePlans: salePlans, cheapestPlan: cheapestPlan, maxRatio: maxRatio,
     boosterDef: boosterDef, boosterView: boosterView, saleBoosters: saleBoosters, soldKeys: soldKeys,
     getWs: getWs, setWs: setWs, isPersonal: isPersonal, walletName: walletName, acct: acct,
-    buckets: buckets, ledger: ledger, consumptions: consumptions, invoiceBase: invoiceBase, invoiceLines: invoiceLines,
+    buckets: buckets, ledger: ledger, consumptions: consumptions, principalBase: principalBase, principalLines: principalLines,
     allocations: allocations, isFailed: isFailed, monthStats: monthStats, activePlans: activePlans, currentPlan: currentPlan,
     planLimitState: planLimitState, createPlan: createPlan, createBooster: createBooster, createUpgrade: createUpgrade,
     claimLogin: claimLogin, findOrder: findOrder,
-    invoicesOf: invoicesOf, invoiceableOrders: invoiceableOrders, invoiceableConsumptions: invoiceableConsumptions,
+    invoicesOf: invoicesOf, allInvoices: allInvoices, invoiceableOrders: invoiceableOrders, orderInvoice: orderInvoice, taxSplit: taxSplit,
+    TAX_RATE: TAX_RATE, INVOICE_SWITCH: INVOICE_SWITCH, INVOICE_CONTENT: INVOICE_CONTENT, INVOICE_TYPES: INVOICE_TYPES, invoiceTypeText: invoiceTypeText,
     submitInvoice: submitInvoice, findInvoice: findInvoice,
     LEAD_STATUS: LEAD_STATUS, loadLeads: loadLeads, submitLead: submitLead, updateLead: updateLead, markLeadDone: markLeadDone, pendingLeadCount: pendingLeadCount,
     flowTitle: flowTitle, partsText: partsText, toast: toast, openRules: openRules, openConsult: openConsult, resetAll: resetAll,

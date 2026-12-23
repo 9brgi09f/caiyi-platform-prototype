@@ -46,8 +46,7 @@
     <h2>发票管理</h2>
   </div>
   <div class="wk-head-aside">
-    <a class="wk-cta-ghost" href="invoice-add.html">充值开票</a>
-    <a class="wk-cta" href="invoice-add-from-consumption.html">消费开票</a>
+    <a class="wk-cta" href="invoice-add.html">申请开票</a>
   </div>
 </div>
 <section class="panel">
@@ -61,11 +60,11 @@
         <option value="rejected">已驳回</option>
       </select>
     </label>
-    <label>来源类型
+    <label>开票来源
       <select class="input filter-control" id="sourceFilter">
         <option value="all">全部</option>
-        <option value="recharge">充值</option>
-        <option value="consumption">智能体消费</option>
+        <option value="order">订阅订单</option>
+        <option value="history">历史发票</option>
       </select>
     </label>
     <div class="date-filter">
@@ -87,9 +86,10 @@
         <tr>
           <th class="invoice-column">申请单号</th>
           <th>发票号码</th>
-          <th>来源类型</th>
-          <th>发票类型</th>
-          <th>发票金额</th>
+          <th>开票来源</th>
+            <th>发票类型</th>
+            <th>价税合计</th>
+            <th>税额</th>
           <th>申请时间</th>
           <th>状态</th>
           <th>操作</th>
@@ -97,140 +97,6 @@
       </thead>
       <tbody id="rows"></tbody>
     </table>
-    <template id="orgHistory">
-      <table><tbody>
-        <tr data-status="pending" data-source="consumption" data-date="2026-08-19" data-search="fp20260819001 use20260813145208">
-          <td><span class="invoice">FP20260819001</span></td>
-          <td>—</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥195.60</td>
-          <td>2026-08-19 09:41</td>
-          <td><span class="badge pending">待审核</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260819001&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="processing" data-source="recharge" data-date="2026-08-06" data-search="fp20260806001 rc20260805091230">
-          <td><span class="invoice">FP20260806001</span></td>
-          <td>—</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥500.00</td>
-          <td>2026-08-06 10:12</td>
-          <td><span class="badge processing">开票中</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260806001&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="consumption" data-date="2026-08-09" data-search="fp20260809001 use20260808152612 031001600215">
-          <td><span class="invoice">FP20260809001</span></td>
-          <td>031001600215</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥109.24</td>
-          <td>2026-08-09 10:16</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260809001&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="rejected" data-source="consumption" data-date="2026-08-16" data-search="fp20260816003 use20260815110531">
-          <td><span class="invoice">FP20260816003</span></td>
-          <td>—</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥80.15</td>
-          <td>2026-08-16 10:06</td>
-          <td><span class="badge rejected">已驳回</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260816003&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="recharge" data-date="2026-07-29" data-search="fp20260729001 rc20260728101502 031001600211">
-          <td><span class="invoice">FP20260729001</span></td>
-          <td>031001600211</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥2,000.00</td>
-          <td>2026-07-29 14:05</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260729001&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="recharge" data-date="2026-07-23" data-search="fp20260723001 rc20260722143010 031001600208">
-          <td><span class="invoice">FP20260723001</span></td>
-          <td>031001600208</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥500.00</td>
-          <td>2026-07-23 09:30</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260723001&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="consumption" data-date="2026-08-15" data-search="fp20260815001 use20260814102033 031001600218">
-          <td><span class="invoice">FP20260815001</span></td>
-          <td>031001600218</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥268.40</td>
-          <td>2026-08-15 15:22</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260815001&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="recharge" data-date="2026-08-12" data-search="fp20260812001 rc20260811093000 031001600213">
-          <td><span class="invoice">FP20260812001</span></td>
-          <td>031001600213</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥1,000.00</td>
-          <td>2026-08-12 16:44</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260812001&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="consumption" data-date="2026-08-02" data-search="fp20260802001 use20260731165240 031001600209">
-          <td><span class="invoice">FP20260802001</span></td>
-          <td>031001600209</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥45.60</td>
-          <td>2026-08-02 11:05</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260802001&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="rejected" data-source="recharge" data-date="2026-07-30" data-search="fp20260730002 rc20260728101502">
-          <td><span class="invoice">FP20260730002</span></td>
-          <td>—</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥300.00</td>
-          <td>2026-07-30 10:26</td>
-          <td><span class="badge rejected">已驳回</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260730002&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="consumption" data-date="2026-07-25" data-search="fp20260725001 use20260722090831 031001600206">
-          <td><span class="invoice">FP20260725001</span></td>
-          <td>031001600206</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥152.80</td>
-          <td>2026-07-25 14:52</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260725001&type=consumption">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="recharge" data-date="2026-07-18" data-search="fp20260718001 rc20260712084627 031001600203">
-          <td><span class="invoice">FP20260718001</span></td>
-          <td>031001600203</td>
-          <td><span class="source enterprise">充值</span></td>
-          <td>预付卡发票（税率 0%）</td>
-          <td>¥800.00</td>
-          <td>2026-07-18 09:12</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260718001&type=recharge">查看</a></td>
-        </tr>
-        <tr data-status="done" data-source="consumption" data-date="2026-07-10" data-search="fp20260710001 use20260709112230 031001600199">
-          <td><span class="invoice">FP20260710001</span></td>
-          <td>031001600199</td>
-          <td><span class="source personal">智能体消费</span></td>
-          <td>增值税普通发票</td>
-          <td>¥96.30</td>
-          <td>2026-07-10 16:38</td>
-          <td><span class="badge done">已开票</span></td>
-          <td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice=FP20260710001&type=consumption">查看</a></td>
-        </tr>
-      </tbody></table>
-    </template>
     <div class="empty" id="empty" style="display:none">暂无符合条件的开票申请</div>
   </div>
   <div class="records-footer"><span id="invCount">共 13 条记录</span><div class="pager"><button id="invPrev" type="button" aria-label="上一页">‹</button><span class="page-current" id="invCur">1</span><button id="invNext" type="button" aria-label="下一页">›</button></div></div>
@@ -238,17 +104,11 @@
 </main><script>
 (function(){
   var B=window.BeanPlan, tb=document.getElementById('rows');
-  if(!B.isPersonal()){
-    var history=document.getElementById('orgHistory').content.querySelector('tbody');
-    Array.from(history.rows).forEach(function(row){tb.appendChild(row.cloneNode(true));});
-  }
-  (function(){
-    var html=B.invoicesOf().map(function(r){
-      var rec=r.kind==='recharge';
-      return '<tr data-status="pending" data-source="'+(rec?'recharge':'consumption')+'" data-date="'+r.time.slice(0,10)+'"><td><span class="invoice">'+B.esc(r.id)+'</span></td><td>—</td><td><span class="source personal">'+(rec?'充值':'智能体消费')+'</span></td><td>'+(rec?'预付卡发票（税率 0%）':'增值税普通发票')+'</td><td>'+B.money(r.amount)+'</td><td>'+B.esc(r.time)+'</td><td><span class="badge pending">待审核</span></td><td><a class="btn btn-sm btn-outline" href="invoice-view.html?request='+encodeURIComponent(r.id)+'">查看</a></td></tr>';
-    }).join('');
-    tb.insertAdjacentHTML('afterbegin',html);
-  })();
+  var ST={pending:'待审核',processing:'开票中',done:'已开票',rejected:'已驳回'}, SRC={order:'订阅订单',recharge:'历史充值',consumption:'历史消费'};
+  tb.innerHTML=B.allInvoices().map(function(r){
+    var order=r.kind==='order';
+    return '<tr data-status="'+r.status+'" data-source="'+(order?'order':'history')+'" data-date="'+r.time.slice(0,10)+'"><td><span class="invoice">'+B.esc(r.id)+'</span></td><td>'+(B.esc(r.number)||'—')+'</td><td><span class="source'+(order?' enterprise':'')+'">'+SRC[r.kind]+'</span></td><td>'+B.invoiceTypeText(r)+(r.rate===null?'':'<span class="sub">税率 '+Math.round(r.rate*100)+'%</span>')+'</td><td>'+B.money(r.amount)+'</td><td>'+(order?B.money(r.tax):r.rate===0?B.money(0):'—')+'</td><td>'+B.esc(r.time)+'</td><td><span class="badge '+r.status+'">'+ST[r.status]+'</span></td><td><a class="btn btn-sm btn-outline" href="invoice-view.html?invoice='+encodeURIComponent(r.id)+'">查看</a></td></tr>';
+  }).join('');
   var rows=[].slice.call(document.querySelectorAll('#rows tr'));
   var statusFilter=document.getElementById('statusFilter');
   var sourceFilter=document.getElementById('sourceFilter');

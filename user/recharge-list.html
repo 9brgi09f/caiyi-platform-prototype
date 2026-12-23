@@ -258,7 +258,7 @@ function renderRecords(){
   document.getElementById('rechargeRecords').innerHTML=rows.slice((rcPage-1)*RC_SIZE,rcPage*RC_SIZE).map(function(o){
     return '<tr><td class="id-cell">'+B.esc(o.orderNo)+'</td><td>'+o.time+'</td><td><span class="mem">'+B.esc(o.who)+'</span></td><td><span class="bp-type '+(o.type==='plan'?'plan':'recharge')+'">'+B.esc(o.title)+'</span></td>'+
       '<td class="amount-cell">'+B.money(o.paid)+'</td><td>'+B.fmt(o.base+o.gift)+'</td><td>'+(o.gift?B.fmt(o.gift):'—')+'</td><td>'+(o.expireAt||'永久有效')+'</td><td>'+B.esc(o.channel)+'</td>'+
-      '<td><span class="status-badge '+INV[o.invoice][1]+'">'+INV[o.invoice][0]+'</span></td></tr>';
+      '<td><span class="status-badge '+INV[o.invoice][1]+'">'+INV[o.invoice][0]+'</span>'+(o.invoice==='pending'&&B.orderInvoice(o).invoiced?'<div style="margin-top:4px;font-size:11px;color:#92a0b0">可开 '+B.money(B.orderInvoice(o).amount)+'</div>':'')+'</td></tr>';
   }).join('');
   document.getElementById('recordCount').textContent='共 '+rows.length+' 条记录';
   document.getElementById('recordEmpty').classList.toggle('hide',rows.length!==0);

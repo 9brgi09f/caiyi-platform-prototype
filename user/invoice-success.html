@@ -10,10 +10,10 @@
 </section>
 <section class="panel">
   <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:22px"><div style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;background:#ecfdf5;color:#047857;font-size:22px;font-weight:800">✓</div><div><h3 style="margin:0 0 5px">开票申请提交成功</h3><p style="margin:0;color:var(--muted);font-size:13px">审核通过后将进入开票流程，电子发票可在发票管理中查看。</p></div></div>
-  <div class="detail-grid"><div class="detail-item"><span class="label">发票申请单号</span><span class="value" id="invoiceNo">FP20260827002</span></div><div class="detail-item"><span class="label">申请金额</span><span class="value" id="amount">¥3.77</span></div><div class="detail-item"><span class="label">来源类型</span><span class="value" id="sourceType">智能体消费</span></div><div class="detail-item"><span class="label" id="applicantLabel">申请人</span><span class="value" id="applicant">张敏</span></div></div>
-  <div class="notice" style="margin-top:18px"><b>开票范围已锁定</b><span id="noticeText">本次申请占用所选消费订单的开票资格，同一订单不可重复申请。</span></div>
+  <div class="detail-grid"><div class="detail-item"><span class="label">发票申请单号</span><span class="value" id="invoiceNo">—</span></div><div class="detail-item"><span class="label">价税合计</span><span class="value" id="amount">—</span></div><div class="detail-item"><span class="label">发票类型</span><span class="value" id="invoiceType">—</span></div><div class="detail-item"><span class="label">发票抬头</span><span class="value" id="titleName">—</span></div></div>
+  <div class="notice" style="margin-top:18px"><span id="noticeText"></span></div>
 </section>
-<div class="form-actions"><a class="btn btn-outline" href="invoice-list.html">查看申请列表</a><a class="btn btn-primary" id="backLink" href="consumption-list.html">返回消费记录</a></div>
+<div class="form-actions"><a class="btn btn-outline" href="invoice-list.html">查看申请列表</a><a class="btn btn-primary" href="recharge-list.html">返回账户充值</a></div>
 </main><script>
 (function(){
   var query=new URLSearchParams(location.search);
@@ -23,15 +23,10 @@
     document.querySelector('main').innerHTML='<section class="page-head"><div><a class="back" href="invoice-list.html">← 返回发票管理</a><h2>未找到开票申请</h2></div></section>';
     return;
   }
-  var recharge=req.kind==='recharge';
-  document.title='开票申请提交成功 - 用户端';
   document.getElementById('invoiceNo').textContent=req.id;
   document.getElementById('amount').textContent=B.money(req.amount);
-  document.getElementById('sourceType').textContent=recharge?'充值':'智能体消费';
-  document.getElementById('applicantLabel').textContent='发票抬头';
-  document.getElementById('applicant').textContent=req.title||'—';
-  document.getElementById('noticeText').textContent=recharge?'本次申请仅占用已选择的订单，按实付金额开票，赠送彩豆不开票，后续不可重复申请。':'本次申请占用所选消费订单的开票资格，同一订单不可重复申请。';
-  var backLink=document.getElementById('backLink');
-  if(recharge){backLink.href='recharge-list.html';backLink.textContent='返回账户充值';}
+  document.getElementById('invoiceType').textContent=B.invoiceTypeText(req)+'（6%）';
+  document.getElementById('titleName').textContent=req.title||'—';
+  document.getElementById('noticeText').textContent='不含税金额 '+B.money(req.net)+'，税额 '+B.money(req.tax)+'。所选订单不可重复申请。';
 })();
 </script></body></html>

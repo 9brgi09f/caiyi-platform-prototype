@@ -33,7 +33,7 @@
   function seed() {
     var d = window.SC_DEFAULT;
     if (!d) throw new Error('服务中心默认内容未加载');
-    var st = { version: 1, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
+    var st = { version: 2, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
     ['faq', 'docs', 'rules'].forEach(function (s) {
       st[s].groups.forEach(function (g, i) { g.order = i + 1; });
       st[s].items.forEach(function (it, i) {
@@ -52,7 +52,7 @@
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var st = JSON.parse(raw);
-        if (st && st.version === 1 && st.faq && st.docs && st.rules) { memory = st; return memory; }
+        if (st && st.version === 2 && st.faq && st.docs && st.rules) { memory = st; return memory; }
       }
     } catch (_) { /* 使用默认内容 */ }
     memory = seed();

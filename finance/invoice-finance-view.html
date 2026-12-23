@@ -74,7 +74,7 @@
 <div class="page-header">
 <a href="invoice-list.html" style="color: white; margin-bottom: var(--spacing-sm); display: inline-block;">← 返回发票列表</a>
 <h2>发票详情</h2>
-<p>申请单号：INV20260514001 | 状态：开票中</p>
+<p>申请单号：<span data-inv="id">—</span> | 状态：<span data-inv="status">—</span></p>
 </div>
 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--spacing-lg);">
 <div>
@@ -84,15 +84,15 @@
 <div class="detail-grid">
 <div class="detail-item">
 <span class="detail-label">申请单号</span>
-<span class="detail-value">INV20260514001</span>
+<span class="detail-value" data-inv="id">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">申请时间</span>
-<span class="detail-value">2026-05-14 10:00</span>
+<span class="detail-value" data-inv="time">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">用户名称</span>
-<span class="detail-value">北京科技有限公司</span>
+<span class="detail-value" data-inv="user">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">联系电话</span>
@@ -105,71 +105,68 @@
 <h3 class="detail-section-title">发票信息</h3>
 <div class="detail-grid">
 <div class="detail-item">
-<span class="detail-label">发票类型</span>
-<span class="detail-value">增值税普通发票</span>
+<span class="detail-label">价税合计</span>
+<span class="detail-value" data-inv="amount" style="color: var(--finance-color); font-size: 20px; font-weight: 700;">—</span>
 </div>
 <div class="detail-item">
-<span class="detail-label">发票金额</span>
-<span class="detail-value" style="color: var(--finance-color); font-size: 20px; font-weight: 700;">¥4.50</span>
+<span class="detail-label">发票类型</span>
+<span class="detail-value" data-inv="type">—</span>
+</div>
+<div class="detail-item">
+<span class="detail-label">不含税金额</span>
+<span class="detail-value" data-inv="net">—</span>
+</div>
+<div class="detail-item">
+<span class="detail-label">税额（6%）</span>
+<span class="detail-value" data-inv="tax">—</span>
+</div>
+<div class="detail-item">
+<span class="detail-label">发票内容</span>
+<span class="detail-value">信息技术服务费</span>
+</div>
+<div class="detail-item">
+<span class="detail-label">发票号码</span>
+<span class="detail-value" data-inv="number">—</span>
 </div>
 <div class="detail-item full-width">
 <span class="detail-label">发票抬头</span>
-<span class="detail-value">北京科技有限公司</span>
+<span class="detail-value" data-inv="user">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">纳税人识别号</span>
-<span class="detail-value">91110108MA01XXXX20</span>
+<span class="detail-value" data-inv="taxNo">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">开户银行</span>
-<span class="detail-value">中国工商银行北京分行</span>
+<span class="detail-value" data-inv="bank">—</span>
 </div>
 <div class="detail-item">
 <span class="detail-label">银行账号</span>
-<span class="detail-value">6222 **** **** 1234</span>
+<span class="detail-value" data-inv="account">—</span>
 </div>
 </div>
 </div>
-<!-- 关联消费记录 -->
+<!-- 关联订单 -->
 <div class="detail-section">
-<h3 class="detail-section-title">关联消费记录</h3>
+<h3 class="detail-section-title">关联订单</h3>
 <div class="table-wrapper">
 <table class="table">
 <thead>
 <tr>
 <th>订单号</th>
-<th>智能体</th>
-<th>消费金额</th>
-<th>消费时间</th>
+<th>订单内容</th>
+<th>支付时间</th>
+<th>本次开票金额</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>XF20260514153201</td>
-<td>合规监测智能体</td>
-<td class="amount">¥0.50</td>
-<td>2026-05-14 15:32</td>
-</tr>
-<tr>
-<td>XF20260514141830</td>
-<td>数据分析智能体</td>
-<td class="amount">¥3.00</td>
-<td>2026-05-14 14:18</td>
-</tr>
-<tr>
-<td>XF20260513162230</td>
-<td>合规监测智能体</td>
-<td class="amount">¥1.00</td>
-<td>2026-05-13 16:22</td>
+<td data-inv="order">—</td>
+<td data-inv="plan">—</td>
+<td data-inv="paidAt">—</td>
+<td class="amount" data-inv="amount">—</td>
 </tr>
 </tbody>
-<tfoot>
-<tr>
-<td colspan="2" style="text-align: right; font-weight: 600;">合计</td>
-<td class="amount positive" style="font-weight: 700;">¥4.50</td>
-<td></td>
-</tr>
-</tfoot>
 </table>
 </div>
 </div>
@@ -178,39 +175,30 @@
 <!-- 处理进度 -->
 <div class="detail-section">
 <h3 class="detail-section-title">处理进度</h3>
-<div class="timeline">
-<div class="timeline-item">
-<div class="timeline-dot completed">✓</div>
-<div class="timeline-content">
-<div class="timeline-title">用户提交申请</div>
-<div class="timeline-time">2026-05-14 10:00</div>
-</div>
-</div>
-<div class="timeline-item">
-<div class="timeline-dot completed">✓</div>
-<div class="timeline-content">
-<div class="timeline-title">平台审核通过</div>
-<div class="timeline-time">2026-05-14 14:00</div>
-</div>
-</div>
-<div class="timeline-item">
-<div class="timeline-dot active">3</div>
-<div class="timeline-content">
-<div class="timeline-title">开票处理中</div>
-<div class="timeline-time">审核通过后已自动提交开票</div>
-</div>
-</div>
-<div class="timeline-item">
-<div class="timeline-dot">4</div>
-<div class="timeline-content">
-<div class="timeline-title">已开票</div>
-<div class="timeline-time">-</div>
-</div>
-</div>
-</div>
+<div class="timeline" id="tl"></div>
 </div>
 </div>
 </div>
 </main>
+<script>
+(function () {
+  var D = {
+    INV20261116001: { status: '开票中', time: '2026-11-16 10:00', audit: '2026-11-16 14:00', user: '北京科技有限公司', type: '增值税专用发票', amount: '¥39,800.00', net: '¥37,547.17', tax: '¥2,252.83', number: '-', taxNo: '91110108MA01XXXX20', bank: '中国工商银行北京分行', account: '6222 **** **** 1234', order: 'PK20261115101825', plan: '专业版 · 年付套餐', paidAt: '2026-11-15 10:18' },
+    INV20261117001: { status: '开票中', time: '2026-11-17 09:15', audit: '2026-11-17 11:00', user: '深圳市数睿信息技术有限公司', type: '增值税普通发票', amount: '¥400.00', net: '¥377.36', tax: '¥22.64', number: '-', taxNo: '91440300XXXXXXXX', bank: '-', account: '-', order: 'RB20261116201533', plan: '大额包（加油包）', paidAt: '2026-11-16 20:15' },
+    INV20261116004: { status: '已开票', time: '2026-11-16 15:20', audit: '2026-11-16 17:00', done: '2026-11-17 09:30', user: '成都软件集团', type: '增值税普通发票', amount: '¥598.00', net: '¥564.15', tax: '¥33.85', number: '26442000000031862017', taxNo: '91510100XXXXXXXX', bank: '-', account: '-', order: 'PK20261116110843', plan: '基础版 · 月付套餐', paidAt: '2026-11-16 11:08' },
+    INV20261115002: { status: '已驳回', time: '2026-11-15 10:00', audit: '2026-11-15 14:00', user: '南京信息科技', type: '增值税专用发票', amount: '¥100.00', net: '¥94.34', tax: '¥5.66', number: '-', taxNo: '未填写', bank: '-', account: '-', order: 'RB20261115094127', plan: '中额包（加油包）', paidAt: '2026-11-15 09:41' }
+  };
+  var id = new URLSearchParams(location.search).get('id'); if (!D[id]) id = 'INV20261116001';
+  var d = D[id]; d.id = id;
+  document.querySelectorAll('[data-inv]').forEach(function (el) { el.textContent = d[el.dataset.inv] || '-'; });
+  var steps = d.status === '已驳回'
+    ? [['用户提交申请', d.time, 'completed'], ['平台审核驳回', d.audit + ' · 发票信息不完整，请补充税号', 'completed']]
+    : [['用户提交申请', d.time, 'completed'], ['平台审核通过', d.audit, 'completed'], ['开票处理中', '已推送金蝶开票', d.done ? 'completed' : 'active'], ['已开票', d.done || '-', d.done ? 'completed' : '']];
+  document.getElementById('tl').innerHTML = steps.map(function (x, i) {
+    return '<div class="timeline-item"><div class="timeline-dot ' + x[2] + '">' + (x[2] === 'completed' ? '✓' : i + 1) + '</div><div class="timeline-content"><div class="timeline-title">' + x[0] + '</div><div class="timeline-time">' + x[1] + '</div></div></div>';
+  }).join('');
+})();
+</script>
+
 </body>
 </html>

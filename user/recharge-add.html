@@ -183,7 +183,7 @@ function build(){
       row('有效期','永久有效','不限购买次数，可与套餐叠加')+
       row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
       row('到账后'+wallet,B.fmt(b.total+bo.total)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(bo.price,0)+' 开具预付卡发票'+(bo.gift?'，赠送彩豆不开票、不参与开发者分账':'')+'。</p>';
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(bo.price,0)+' 开具税率 6% 的增值税发票，售价已含税'+(bo.gift?'，赠送彩豆不开票、不参与开发者分账':'')+'。</p>';
   } else if(type==='plan'){
     var p=B.planDef(cycle,tier,cfg);
     if(!p||!p.on) return fail('该套餐暂不可购买，请返回重新选择。');
@@ -204,7 +204,7 @@ function build(){
       row('限购与叠加','本'+(cycle==='year'?'自然年':'自然月')+'限购 1 次','可与'+(cycle==='year'?'月付':'年付')+'套餐、加油包叠加')+
       row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
       row('购买后'+wallet,B.fmt(b.total+p.total)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开具预付卡发票，赠送彩豆不开票、不参与开发者分账；消费时按本金分摊金额开消费发票。</p>';
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开具税率 6% 的增值税发票，售价已含税，赠送彩豆不开票、不参与开发者分账。</p>';
   } else if(type==='upgrade'){
     return fail('套餐升级暂未开放。如需更多彩豆，可叠加购买另一周期套餐或彩豆加油包。');
   } else {
