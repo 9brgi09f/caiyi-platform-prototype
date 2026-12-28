@@ -228,6 +228,7 @@ const Navigation = {
     // 初始化导航
     init() {
         this.injectUserInvitations();
+        this.injectAdminAnalyticsNav();
         this.injectAdminConsultNav();
         this.injectAdminServiceNav();
         this.highlightCurrentNav();
@@ -235,6 +236,24 @@ const Navigation = {
         this.injectTopbarNotify();
         this.injectTopbarHelp();
         this.injectSidebarIcons();
+    },
+
+    // 平台运营端一级菜单「数据看板」（位于「概览」之后）
+    injectAdminAnalyticsNav() {
+        const sidebar = document.querySelector('.sidebar.admin');
+        if (!sidebar || sidebar.querySelector('a[href="statistics.html"]')) return;
+        const sec = sidebar.querySelector('.sidebar-section');
+        if (!sec) return;
+        const current = location.pathname.split('/').pop().replace(/\.html$/, '');
+        const link = document.createElement('a');
+        link.href = 'statistics.html';
+        link.className = 'sidebar-link' + (current === 'statistics' ? ' active' : '');
+        if (current === 'statistics') link.setAttribute('aria-current', 'page');
+        link.innerHTML = '<span class="icon"></span><span>数据看板</span>';
+        const overview = sec.querySelector('a[href="index.html"]');
+        if (overview && overview.nextSibling) sec.insertBefore(link, overview.nextSibling);
+        else if (overview) sec.appendChild(link);
+        else sec.insertBefore(link, sec.firstChild);
     },
 
     // 平台运营端一级菜单「服务中心」（常见问题 / 帮助文档 / 规则中心内容管理），位于「咨询管理」之后
@@ -320,6 +339,7 @@ const Navigation = {
             '智能体管理': S + '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>' + E,
             '智能体市场': S + '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>' + E,
             '收入看板': S + '<path d="M18 20V10M12 20V4M6 20v-6"/>' + E,
+            '数据看板': S + '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>' + E,
             '数据统计': S + '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>' + E,
             '结算单': S + '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>' + E,
             '结算管理': S + '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>' + E,
