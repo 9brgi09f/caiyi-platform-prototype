@@ -33,7 +33,7 @@
   function seed() {
     var d = window.SC_DEFAULT;
     if (!d) throw new Error('服务中心默认内容未加载');
-    var st = { version: 2, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
+    var st = { version: 2, trialUpdate: 3, contactPair: true, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
     ['faq', 'docs', 'rules'].forEach(function (s) {
       st[s].groups.forEach(function (g, i) { g.order = i + 1; });
       st[s].items.forEach(function (it, i) {
@@ -52,7 +52,37 @@
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var st = JSON.parse(raw);
-        if (st && st.version === 2 && st.faq && st.docs && st.rules) { memory = st; return memory; }
+        if (st && st.version === 2 && st.faq && st.docs && st.rules) {
+          if (st.trialUpdate !== 3) {
+            const defaults = seed();
+            const find = (o, section, id) => o[section].items.find(x => x.id === id);
+            if (!find(st,'docs','subscription')) st.docs.items.unshift(find(defaults,'docs','subscription'));
+            for (const [section,id] of [['faq','contact'],['faq','pricing'],['docs','start']]) {
+              const old = find(st,section,id);
+              if (old && old.updatedAt === '2026-11-10 10:00') old.html = find(defaults,section,id).html;
+            }
+            const rule = find(st,'rules','billing');
+            const guide = find(st,'docs','subscription');
+            if (guide?.updatedAt === '2026-11-10 10:00') guide.html = find(defaults,'docs','subscription').html;
+            const draft = find(defaults,'rules','billing').versions.find(v => v.version === 'V1.2');
+            const saved = rule?.versions.find(v => v.version === 'V1.2');
+            if (rule && !saved) rule.versions.push(draft);
+            else if (saved && saved.publishedAt === draft.publishedAt && saved.note === draft.note) saved.html = draft.html;
+            st.trialUpdate = 3;
+            memory = st;
+            save();
+          }
+          if (!st.contactPair) {
+            const contact = st.faq.items.find(it => it.id === 'contact');
+            if (contact && contact.updatedAt === '2026-11-10 10:00') {
+              contact.html = window.SC_DEFAULT.faq.items.find(it => it.id === 'contact').html;
+            }
+            st.contactPair = true;
+            memory = st;
+            save();
+          }
+          memory = st; return memory;
+        }
       }
     } catch (_) { /* 使用默认内容 */ }
     memory = seed();
@@ -208,13 +238,17 @@
       }).join('') + '</tbody></table></div>';
   }
   var IMGS = {
-    'qr-wx': { src: 'assets/help/qr-wx.png', alt: '客服微信二维码' },
     'qr-mp': { src: 'assets/help/qr-mp.jpg', alt: '彩翼官方公众号二维码' }
   };
   function render(html, opts) {
     opts = opts || {};
     var B = window.BeanPlan, base = opts.assetBase || '';
     return String(html || '').replace(/\{\{\s*([\w-]+)(?::([\w-]+))?\s*\}\}/g, function (m, k, arg) {
+      if (k === 'trial') {
+        const count = window.Trial ? Trial.rules().count : 3;
+        return count ? '每个按彩豆计费的智能体可体验 ' + count + ' 次，7 天内有效' : '暂未开放新用户免费体验';
+      }
+      if (k === 'img' && arg === 'qr-wx') return contactCodes(base);
       if (k === 'img' && IMGS[arg]) return '<img class="qr-img" src="' + base + IMGS[arg].src + '" alt="' + IMGS[arg].alt + '" width="220" height="220" loading="lazy"/>';
       if (!B) return '';
       var cfg = B.loadCfg();
@@ -561,11 +595,11 @@
   }
 
   // ---------- 门户「联系客服」弹窗（首页、智能体广场、定价、服务中心共用） ----------
-  var HOTLINE = '020-0000 0000', HOTLINE_TIME = '工作日 9:00–18:00';
+  var HOTLINE = '020-87150270', HOTLINE_TIME = '工作日 8:30–17:30';
   var CONTACT_CSS = '' +
-    '.sc-ct{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:20px}' +
+    '.sc-ct{grid-template-columns:minmax(0,1fr);position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:20px}' +
     '.sc-ct-mask{position:absolute;inset:0;background:rgba(15,28,56,.36);backdrop-filter:blur(4px)}' +
-    '.sc-ct-card{position:relative;width:min(100%,440px);border-radius:18px;background:#fff;border:1px solid #dbe5f6;box-shadow:0 24px 60px rgba(20,42,92,.22);overflow:hidden;font-family:inherit}' +
+    '.sc-ct-card{position:relative;width:min(100%,460px);max-height:calc(100dvh - 40px);overflow-y:auto;border-radius:18px;background:#fff;border:1px solid #dbe5f6;box-shadow:0 24px 60px rgba(20,42,92,.22);overflow-x:hidden;font-family:inherit}' +
     '.sc-ct-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #eef2f8}' +
     '.sc-ct-hd h3{margin:0;font-size:17px;color:#172544}' +
     '.sc-ct-x{border:0;background:transparent;font-size:22px;line-height:1;color:#64748b;cursor:pointer;padding:2px 6px}' +
@@ -574,18 +608,25 @@
     '.sc-ct-row b{display:block;font-size:13px;color:#6b7a96;font-weight:600}' +
     '.sc-ct-row span{display:block;margin-top:2px;font-size:19px;font-weight:750;color:#172544;letter-spacing:.01em}' +
     '.sc-ct-row small{display:block;margin-top:2px;font-size:12px;color:#7b8aa6}' +
-    '.sc-ct-qr{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid #e3ecfb}' +
-    '.sc-ct-qr img{width:112px;height:112px;border-radius:10px;border:1px solid #e3eaf6;flex-shrink:0;object-fit:contain;background:#fff}' +
-    '.sc-ct-qr p{margin:4px 0 0;font-size:13px;line-height:1.7;color:#52627c}' +
-    '.sc-ct-qr strong{font-size:14px;color:#172544}' +
+    '.sc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:418px}' +
+    '.sc-pair a{display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid #e3eaf6;border-radius:14px;padding:10px 6px;background:white;color:#304569;text-decoration:none;font-size:14px;font-weight:600;cursor:zoom-in}' +
+    '.sc-pair a:hover{border-color:#809fff}' +
+    '.sc-pair a img{display:block;width:100%;height:auto;max-width:176px;aspect-ratio:1;object-fit:contain;margin:0;border:0;border-radius:0}' +
+    '@media(max-width:480px){.sc-ct{padding:10px}.sc-ct-card{max-height:calc(100dvh - 20px)}.sc-ct-bd{padding:12px;gap:10px}.sc-pair{gap:8px}}' +
     '.sc-ct-ft{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}' +
     '.sc-ct-ft a,.sc-ct-ft button{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid #c9dbfc;background:#fff;color:#2456d4}' +
     '.sc-ct-ft .solid{border-color:transparent;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff}';
-  function openContact(opts) {
-    opts = opts || {};
-    if (!document.getElementById('scContactStyle')) {
+  function contactCodes(base) {
+    if (typeof document !== 'undefined' && document.head && !document.getElementById('scContactStyle')) {
       var st = document.createElement('style'); st.id = 'scContactStyle'; st.textContent = CONTACT_CSS; document.head.appendChild(st);
     }
+    return '<span class="sc-pair">' + [1, 2].map(function (n) {
+      var src = esc(base) + 'assets/help/qr-service-' + n + '.png';
+      return '<a href="' + src + '" target="_blank" rel="noopener" title="查看原图"><img src="' + src + '" alt="客服 ' + n + ' 企业微信二维码"/>客服 ' + n + '</a>';
+    }).join('') + '</span>';
+  }
+  function openContact(opts) {
+    opts = opts || {};
     var old = document.getElementById('scContact'); if (old) old.remove();
     var base = opts.base || '', help = opts.helpUrl || 'help-center.html';
     var wrap = document.createElement('div');
@@ -595,7 +636,8 @@
       '<div class="sc-ct-hd"><h3 id="scCtTitle">联系客服</h3><button type="button" class="sc-ct-x" aria-label="关闭" data-close>×</button></div>' +
       '<div class="sc-ct-bd">' +
       '<div class="sc-ct-row"><div><b>客服热线</b><span>' + HOTLINE + '</span><small>' + HOTLINE_TIME + '</small></div></div>' +
-      '<div class="sc-ct-qr"><img src="' + base + 'assets/help/qr-wx.png" alt="客服微信二维码"/><div><strong>扫码添加客服微信</strong><p>技术支持、售前咨询都可以找我们。涉及项目文件的，请按客服指引提交，不要直接在微信里发送。</p></div></div>' +
+      '<div class="sc-ct-row"><div><b>官方邮箱</b><span style="font-size:16px;overflow-wrap:anywhere"><a style="color:#2456d4" href="mailto:zfcgzxcxb@gz.gov.cn">zfcgzxcxb@gz.gov.cn</a></span></div></div>' +
+      '<div><div style="margin:0 0 8px;font-size:14px;font-weight:600">扫码添加企业微信</div>' + contactCodes(base) + '</div>' +
       '<div class="sc-ct-ft"><a href="' + help + '?s=faq&id=contact">更多联系方式</a>' + (opts.consult ? '<button type="button" class="solid" data-ct-consult>提交定制咨询</button>' : '') + '</div>' +
       '</div></div>';
     document.body.appendChild(wrap);

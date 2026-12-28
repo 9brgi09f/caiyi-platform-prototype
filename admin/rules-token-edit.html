@@ -74,13 +74,13 @@
 </form>
 <form class="form-section">
 <h3 class="form-section-title">免费使用次数</h3>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;">
-<span>每位新注册用户对每个智能体免费使用</span>
-<input class="input rate-input" id="freeUsageCount" min="0" style="width:80px;" type="number" value="20"/>
-<span>次</span>
-</div>
-<p style="font-size:13px;color:var(--text-muted);margin-top:var(--spacing-sm);">新注册用户获得一次性免费权益；每个智能体的免费次数用完后，按该智能体已生效的计费方式扣费，不再重置。填 0 表示不提供免费次数。免费调用期间的算力成本由平台承担，适用于按 Token 与按次计费智能体。</p>
-<div style="background:var(--bg-light);border-radius:var(--radius-md);padding:var(--spacing-md);margin-top:var(--spacing-md);font-size:13px;color:var(--text-secondary);">统计口径：按“平台个人账号 × 智能体”独立累计，用户注册时初始化免费次数；规则调整仅适用于调整后新注册用户，已注册用户保留注册时获得的免费次数，并保留修改记录。</div>
+<div style="border-left:3px solid #356cff;background:#f5f8ff;padding:14px 18px">
+<small>当前生效配置</small>
+<div style="margin-top:6px;font-weight:600" id="trialCurrent"></div></div>
+<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;margin:22px 0 16px;flex-wrap:wrap">
+<strong>编辑下月生效配置</strong><span id="trialSchedule" style="font-size:13px;color:#526985"></span></div>
+<label>每位新注册用户对每个智能体免费使用 <input class="input rate-input" id="freeUsageCount" min="0" step="1" required style="width:100px" type="number"/> 次</label>
+<p style="margin:14px 0 0;color:#516884;font-size:13px;line-height:1.9">首次审核通过后 7 天内有效，同一手机号的全部身份共用。次数按智能体独立扣减，到期清零。填 0 表示停发并关闭重置。免费调用不扣彩豆，算力成本由提供算力的一方承担。<br>生效后，新用户、单个智能体试用申请获批及账号手动重置均按新配置发放。<a href="org-type-list.html?tab=account">前往账号管理</a></p>
 </form>
 <form class="form-section">
 <h3 class="form-section-title">修改记录</h3>
@@ -96,7 +96,7 @@
 </form>
 <div style="display: flex; gap: var(--spacing-md); justify-content: center;">
 <a class="btn btn-outline" href="rules-list.html">取消</a>
-<button class="btn btn-primary" onclick="showToast('计费规则已保存，将应用于后续新注册用户（已生成修改记录）')" type="button">保存配置</button>
+<button class="btn btn-primary" id="saveRules" type="button">保存配置</button>
 </div>
 </main>
 <div id="toast"></div>
@@ -109,5 +109,31 @@ function showToast(msg, icon){
   t._timer = setTimeout(function(){ t.style.display = 'none'; }, 2400);
 }
 </script>
-</body>
+<script src="../user/trial.js"></script>
+<script>
+(function(){
+  const field=document.getElementById('freeUsageCount');
+  function paint(){
+    const s=Trial.rules();
+    document.getElementById('trialCurrent').textContent='新用户每个智能体 '+s.count+' 次 · 7 天有效';
+    field.value=s.pending ? s.pending.count : s.count;
+    document.getElementById('trialSchedule').textContent=(s.pending?'待生效 '+s.pending.count+' 次，':'保存后将于 ')+Trial.stamp(Trial.nextMonth(Date.now())).slice(0,10)+' 生效';
+    document.querySelectorAll('.trial-change').forEach(el=>el.remove());
+    const body=document.querySelector('table tbody');
+    s.changes.forEach(c=>{
+      const row=body.insertRow(-1); row.className='trial-change';
+      [c.time,'免费次数调整为 '+c.count+' 次，'+c.date+' 生效','管理员'].forEach(t=>row.insertCell().textContent=t);
+    });
+  }
+  function save(e){
+    e.preventDefault();
+    if(!field.reportValidity())return;
+    try {Trial.schedule(field.value); paint(); showToast('已保存，次月 1 日生效');}
+    catch(e){showToast(e.message,'!');}
+  }
+  field.form.onsubmit=save;
+  document.getElementById('saveRules').onclick=save;
+  paint();
+})();
+</script></body>
 </html>

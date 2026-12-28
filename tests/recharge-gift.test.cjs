@@ -166,3 +166,13 @@ test('套餐到期日：对应日前一天；目标月无对应日时取目标�
   assert.equal(B.addMonths('2028-02-29', 12), '2029-02-28');
   assert.equal(B.addMonths('2026-12-31', 1), '2027-01-30');
 });
+
+test('套餐另赠次数独立于体验次数，按身份使用，扣完不透支',()=>{
+  const ls=storage(), b=workspace('personal',ls);
+  assert.ok(b.createPlan('year','pro','微信支付'));
+  assert.equal(b.useAgentGift('report','org'),false);
+  assert.equal(b.agentGiftTimes('report','personal'),1);
+  assert.equal(b.useAgentGift('report','personal'),true);
+  assert.equal(workspace('personal',ls).agentGiftTimes('report','personal'),0);
+  assert.equal(b.useAgentGift('report','personal'),false);
+});

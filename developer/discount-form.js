@@ -42,7 +42,7 @@
       '<label class="dc-switch"><input type="checkbox" id="dcOn"/><b>设置限时折扣</b><span>选填 · 最长 ' + AD.MAX_DAYS + ' 天，到期自动恢复原价</span></label>' +
       '<div id="dcFields" hidden>' +
         '<div class="dc-grid">' +
-          '<div class="form-item" id="dcPerCallItem"><label class="form-label">折后价<span style="color:red;">*</span></label><div class="dc-inline"><input class="input" id="dcPrice" type="number" min="1" step="1" style="width:120px" placeholder="如 1000"/> 彩豆/次</div><span class="form-hint" id="dcPriceHint">须低于原价</span></div>' +
+          '<div class="form-item" id="dcPerCallItem"><label class="form-label">折后价<span style="color:red;">*</span></label><div class="dc-inline"><input class="input" id="dcPrice" type="number" min="0.01" max="99999" step="0.01" style="width:120px" placeholder="如 1000"/> 彩豆/次</div><span class="form-hint" id="dcPriceHint">须低于原价</span></div>' +
           '<div class="form-item" id="dcTokenItem"><label class="form-label">折扣<span style="color:red;">*</span></label><div class="dc-inline"><input class="input" id="dcRate" type="number" min="0.1" max="9.9" step="0.1" style="width:90px" placeholder="如 5"/> 折</div><span class="form-hint">0.1–9.9 折，换算率与预估区间按比例折算</span></div>' +
           '<div class="form-item"><label class="form-label">开始日期<span style="color:red;">*</span></label><input class="input" id="dcStart" type="date"/></div>' +
           '<div class="form-item"><label class="form-label">结束日期<span style="color:red;">*</span></label><input class="input" id="dcEnd" type="date"/></div>' +

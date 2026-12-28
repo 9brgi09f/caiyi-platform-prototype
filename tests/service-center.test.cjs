@@ -23,11 +23,11 @@ function env(ws = 'org', localStorage = storage()) {
 }
 const json = v => JSON.parse(JSON.stringify(v));
 
-test('默认内容：常见问题 3 组 7 条，帮助文档 6 篇指南 + 11 份手册，规则 7 份', () => {
+test('默认内容：常见问题 3 组 7 条，帮助文档 7 篇指南 + 11 份手册，规则 7 份', () => {
   const { SC } = env();
   assert.deepEqual(json(SC.groups('faq').map(g => g.name)), ['入门了解', '订阅与费用', '技术支持']);
   assert.equal(SC.items('faq').length, 7);
-  assert.equal(SC.items('docs').length, 6);
+  assert.equal(SC.items('docs').length, 7);
   assert.equal(SC.manuals().length, 11);
   assert.equal(SC.items('rules').length, 7);
 });
@@ -54,7 +54,12 @@ test('占位符随彩豆规则配置渲染', () => {
   cfg.login = { on: true, beans: 8, cap: 80 };
   B.saveCfg(cfg);
   assert.equal(SC.render('{{login}}'), '每天首次登录赠送 8 彩豆，每月最多 80 彩豆');
-  assert.match(SC.render('{{img:qr-wx}}'), /assets\/help\/qr-wx\.png/);
+  const contact = SC.render(SC.find('faq','contact').html);
+  for (const n of [1,2]) {
+    assert.ok(contact.includes('src="assets/help/qr-service-' + n + '.png"'));
+    assert.ok(contact.includes('客服 ' + n + ' 企业微信二维码'));
+  }
+  assert.ok(contact.includes('assets/help/qr-mp.jpg'));
 });
 
 test('规则版本：现行取已生效的最高版本，待生效单独提示，历史版本有有效区间', () => {
@@ -63,7 +68,7 @@ test('规则版本：现行取已生效的最高版本，待生效单独提示�
   assert.equal(SC.pendingVersion('developer').version, 'V1.1');
   assert.equal(SC.currentVersion('invoice').version, 'V1.2');
   assert.deepEqual(json(SC.versionRange('invoice', 'V1.0')), { from: '2026-08-27', to: '2026-11-09' });
-  assert.equal(SC.nextMinor('billing'), 'V1.2');
+  assert.equal(SC.nextMinor('billing'), 'V1.3');
 });
 
 test('发布规则：版本号须递增、生效日不早于今天、已有待生效版本时不能再发布，撤回后可以', () => {
@@ -71,8 +76,8 @@ test('发布规则：版本号须递增、生效日不早于今天、已有待�
   const base = { effectiveDate: '2026-11-18', note: '调整', html: '<p>正文</p>' };
   assert.throws(() => SC.publishRule('billing', { ...base, version: '1.2' }), /版本号格式/);
   assert.throws(() => SC.publishRule('billing', { ...base, version: 'V1.1' }), /须高于/);
-  assert.throws(() => SC.publishRule('billing', { ...base, version: 'V1.2', effectiveDate: '2026-11-17' }), /不能早于今天/);
-  assert.throws(() => SC.publishRule('billing', { ...base, version: 'V1.2', note: ' ' }), /修订说明/);
+  assert.throws(() => SC.publishRule('billing', { ...base, version: 'V1.3', effectiveDate: '2026-11-17' }), /不能早于今天/);
+  assert.throws(() => SC.publishRule('billing', { ...base, version: 'V1.3', note: ' ' }), /修订说明/);
   assert.throws(() => SC.publishRule('developer', { ...base, version: 'V1.2' }), /待生效版本/);
   assert.throws(() => SC.publishRule('bean-plan', { ...base, version: 'V3.0' }), /自动生成/);
   SC.withdrawPending('developer');

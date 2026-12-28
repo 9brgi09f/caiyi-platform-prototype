@@ -114,17 +114,20 @@
     return input.billMode === 'perCall' ? input.base.tokens / 1000 * COST_RATE : COST_RATE; // 按次：单次预估；按 Token：每千 token
   }
   // 返回折后价格与成本校验结果；按次填折后价，按 Token 填折扣率（0.01–0.99）
+  function validPrice(v) {
+    return /^(?:\d+|\d*\.\d{1,2})$/.test(String(v)) && +v > 0 && +v <= 99999;
+  }
   function quote(input) {
     var b = input.base || {};
     if (input.billMode === 'perCall') {
       var price = Number(input.price);
-      if (!(b.price > 0)) return { ok: false, msg: '请先设定原价（每次价格）' };
-      if (!(price >= 1) || Math.floor(price) !== price) return { ok: false, msg: '折后价须为不小于 1 的整数彩豆' };
+      if (!validPrice(b.price)) return { ok: false, msg: '请先设定原价（每次价格）' };
+      if (!validPrice(input.price)) return { ok: false, msg: '折后价须为 0.01～99,999 彩豆，最多两位小数' };
       if (price >= b.price) return { ok: false, msg: '折后价须低于原价 ' + b.price + ' 彩豆' };
       var rate = price / b.price;
       if (rate < 0.01) return { ok: false, msg: '折扣不能低于 0.1 折' };
       var cost = unitCost(input), income = price * DEV_SHARE;
-      var ok = income >= cost;
+      var ok = income + 1e-10 >= cost;
       return { ok: ok, rate: rate, price: price, cost: cost, income: income, fold: fold(rate),
         msg: ok ? '折后 ' + price + ' 彩豆/次（' + fold(rate) + '）；折后价 × 80% = ' + num(income) + ' 彩豆，不低于单次预估算力成本 ' + num(cost) + ' 彩豆'
           : '折后价 × 80%（' + num(income) + ' 彩豆）低于单次预估算力成本（' + num(cost) + ' 彩豆），每次调用将亏损，不能提交' };
@@ -242,7 +245,7 @@
   window.AgentDiscount = {
     TODAY: TODAY, MAX_DAYS: MAX_DAYS, COST_RATE: COST_RATE, DEV_SHARE: DEV_SHARE, STATE: STATE,
     load: load, reset: reset, items: items, find: find, forAgent: forAgent, openFor: openFor, openList: openList, activeFor: activeFor, priceLocked: priceLocked,
-    state: state, quote: quote, validate: validate, submit: submit, approve: approve, reject: reject, terminate: terminate,
+    state: state, validPrice: validPrice, quote: quote, validate: validate, submit: submit, approve: approve, reject: reject, terminate: terminate,
     endEarly: endEarly, renewDraft: renewDraft, priceView: priceView, effectivePv: effectivePv, fold: fold, num: num, esc: esc,
     days: days, addDays: addDays, logs: function () { return load().log.slice(); }
   };

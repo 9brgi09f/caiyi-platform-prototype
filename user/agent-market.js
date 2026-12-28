@@ -4,10 +4,10 @@
  */
 (function () {
   var AGENTS = [
-    { id: 'compliance', name: '采购文件合规检测智能体', desc: '检查采购文件中的合规风险，定位问题条款，辅助生成审查报告。', icon: 'shield', tone: 'blue', app: 'hosted', zones: ['gov', 'soe'], roles: ['buyer', 'agency', 'supplier', 'regulator'], stages: ['pre', 'mid'], funcs: ['check'], users: 147, price: '约 1~5 彩豆/次', pv: 1, bill: '按 Token', trial: 16, manual: true, video: true, kw: '审文件 文件审核 招标文件 条款检查 合规' },
-    { id: 'credit', name: '企业信用报告查询', desc: '查询企业工商、信用与风险信息，生成来源可核对的企业信用报告。', icon: 'search', tone: 'indigo', app: 'hosted', zones: ['gov', 'soe'], roles: ['agency', 'buyer', 'regulator', 'supplier'], stages: ['pre', 'mid', 'post'], funcs: ['query'], users: 21, price: '约 1~2 彩豆/次', pv: 1, bill: '按 Token', trial: 2, manual: true, kw: '查企业 工商信息 信用查询 企业风险' },
+    { id: 'compliance', name: '采购文件合规检测智能体', desc: '检查采购文件中的合规风险，定位问题条款，辅助生成审查报告。', icon: 'shield', tone: 'blue', app: 'hosted', zones: ['gov', 'soe'], roles: ['buyer', 'agency', 'supplier', 'regulator'], stages: ['pre', 'mid'], funcs: ['check'], users: 147, price: '约 1~5 彩豆/次', pv: 1, bill: '按 Token', manual: true, video: true, kw: '审文件 文件审核 招标文件 条款检查 合规' },
+    { id: 'credit', name: '企业信用报告查询', desc: '查询企业工商、信用与风险信息，生成来源可核对的企业信用报告。', icon: 'search', tone: 'indigo', app: 'hosted', zones: ['gov', 'soe'], roles: ['agency', 'buyer', 'regulator', 'supplier'], stages: ['pre', 'mid', 'post'], funcs: ['query'], users: 21, price: '约 1~2 彩豆/次', pv: 1, bill: '按 Token', manual: true, kw: '查企业 工商信息 信用查询 企业风险' },
     { id: 'relation', name: '企业关系穿透分析', desc: '分析企业投资、股东和人员关联，清晰呈现企业关系图谱与风险线索。', icon: 'link', tone: 'violet', app: 'hosted', zones: ['gov', 'soe'], roles: ['agency', 'buyer', 'regulator', 'supplier'], stages: ['pre', 'mid', 'post'], funcs: ['query', 'consult'], users: 24, price: '约 1~2 彩豆/次', pv: 1, bill: '按 Token', manual: true, kw: '股东关系 关联企业 企业关系' },
-    { id: 'consult', name: '采购智能咨询助手', desc: '解答采购流程、法规适用和文件编制问题，提供贴合业务场景的咨询建议。', icon: 'chat', tone: 'amber', app: 'hosted', zones: ['gov', 'soe'], roles: ['buyer', 'supplier'], stages: ['pre', 'mid', 'post'], funcs: ['consult'], users: 47, price: '约 1~2 彩豆/次', pv: 1, bill: '按 Token', trial: 0, manual: true, video: true, kw: '采购咨询 采购法规 流程问答' },
+    { id: 'consult', name: '采购智能咨询助手', desc: '解答采购流程、法规适用和文件编制问题，提供贴合业务场景的咨询建议。', icon: 'chat', tone: 'amber', app: 'hosted', zones: ['gov', 'soe'], roles: ['buyer', 'supplier'], stages: ['pre', 'mid', 'post'], funcs: ['consult'], users: 47, price: '约 1~2 彩豆/次', pv: 1, bill: '按 Token', manual: true, video: true, kw: '采购咨询 采购法规 流程问答' },
     { id: 'reply', name: '质疑回复智能体', desc: '结合质疑内容、项目信息与法规依据，辅助生成规范的答复建议。', icon: 'reply', tone: 'green', app: 'hosted', zones: ['gov'], roles: ['buyer', 'agency', 'supplier', 'regulator'], stages: ['post'], funcs: ['gen'], users: 27, price: '约 5~20 彩豆/次', pv: 5, bill: '按 Token', manual: true, kw: '投诉回复 答复质疑 质疑处理' },
     { id: 'notice', name: '政府采购公告查询', desc: '集中检索政府采购公告与原文，支持按地区、品目和时间快速定位。', icon: 'search', tone: 'pink', app: 'protocol', zones: ['gov'], roles: ['buyer', 'supplier', 'agency', 'regulator'], stages: ['pre', 'mid'], funcs: ['query'], users: 10, price: '约 1 彩豆/次', pv: 1, bill: '按 Token', manual: false, kw: '采购公告 中标公告 公告检索' },
     { id: 'collusion', name: '串围标检查', desc: '分析企业关联、投标文件与报价行为，辅助发现异常关联和串围标风险线索。', icon: 'link', tone: 'violet', app: 'hosted', zones: ['gov', 'soe'], roles: ['buyer', 'agency', 'supplier', 'regulator'], stages: ['mid'], funcs: ['check'], users: 14, price: '约 100~3000 彩豆/次', pv: 100, bill: '按 Token', manual: true, video: true, kw: '围标串标 投标异常 串标检查' },
@@ -68,12 +68,27 @@
   var giftTimesFn = null; // 由页面注入：当前身份下该智能体剩余的套餐赠送次数
   var manualFn = null;    // 由页面注入：该智能体是否有可展示的使用手册（服务中心数据）
   function hasManual(a) { return manualFn ? !!manualFn(a.id) : !!a.manual; }
+  function trialAction(id, guest) {
+    const status = guest ? (Trial.rules().count ? 'guest' : 'closed') : Trial.eligibility(id);
+    if (status === 'closed') return '';
+    const disabled = status === 'active' || status === 'pending';
+    return '<button type="button" class="trial-apply" data-apply-agent="'+id+'"'+(disabled?' disabled':'')+'>'
+      +(status === 'pending' ? '试用申请审核中' : '免费试用申请')+'</button>';
+  }
   function trialBadge(a) {
-    var g = giftTimesFn ? giftTimesFn(a.id) : 0;
-    if (g > 0) return '<span class="free-use">套餐赠送剩余 ' + g + ' 次</span>';
-    if (a.trial === undefined) return '';
-    if (a.trial === 0) return '<span class="free-use done">免费体验已用完 · 按计费规则扣费</span>';
-    return '<span class="free-use' + (a.trial <= 3 ? ' warn' : '') + '">新用户体验剩余 ' + a.trial + ' 次</span>';
+    if (!window.Trial || a.pv === null) return '';
+    const g = giftTimesFn ? giftTimesFn(a.id) : 0;
+    const guest = !/^(org|personal|dev)$/.test(sessionStorage.getItem('caiyi.portal.auth')) && !location.pathname.endsWith('agent-list.html');
+    let badge = '';
+    if (g > 0) badge = '<span class="free-use">套餐赠送剩余 ' + g + ' 次</span>';
+    else if (guest) badge = Trial.rules().count ? '<span class="free-use">新用户免费体验 ' + Trial.rules().count + ' 次 · 7 天有效</span>' : '';
+    else {
+      const t = Trial.balance(a.id);
+      if (t.left) badge = '<span class="free-use">体验剩余 ' + t.left + ' 次 · ' + t.until.slice(5,10) + ' 到期</span>';
+      else if (t.total) badge = '<span class="free-use done">免费体验已' + (t.expired ? '到期' : '用完') + '</span>';
+    }
+    if (!location.pathname.includes('agent-square')) return badge;
+    return '<div class="trial-row">'+badge+trialAction(a.id,guest)+'</div>';
   }
 
   function card(a) {
@@ -91,7 +106,7 @@
     var opsL = (hasManual(a) ? '<button type="button" class="mbtn mbtn-icon" data-act="manual" data-id="' + a.id + '">📖 手册</button>' : '') +
       (a.video ? '<button type="button" class="mbtn mbtn-icon" data-act="video" data-id="' + a.id + '">▶ 视频</button>' : '') +
       '<button type="button" class="mbtn mbtn-match" data-act="match" data-id="' + a.id + '" title="撮合即将上线">🤝 撮合</button>';
-    return '<article class="mkt-card" data-id="' + a.id + '">' +
+    return '<article class="mkt-card" id="trial-' + a.id + '" data-id="' + a.id + '">' +
       '<div class="mkt-top">' +
       (src === 'official' ? '<img class="gz-logo" src="../gz-procurement-logo.png" alt="广州市政府采购中心" title="广州市政府采购中心"/>' : '') + icon(a) +
       '<div class="mkt-head"><h3 class="mkt-name" title="' + a.name + '">' + a.name + '</h3>' +
@@ -154,7 +169,7 @@
   function byId(id) { return AGENTS.filter(function (a) { return a.id === id; })[0]; }
 
   window.CYMarket = {
-    agents: AGENTS, card: card, source: source, searchText: searchText, bindGrid: bindGrid, toast: toast,
+    agents: AGENTS, trialAction: trialAction, card: card, source: source, searchText: searchText, bindGrid: bindGrid, toast: toast,
     isFav: function (id) { return !!favs[id]; }, favAt: function (id) { return favs[id] || 0; },
     favCount: function () { return Object.keys(favs).length; },
     setGiftTimes: function (fn) { giftTimesFn = typeof fn === 'function' ? fn : null; },

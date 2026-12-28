@@ -11,6 +11,8 @@
 <script src="../app.js"></script>
 <script src="../agent-taxonomy.js"></script>
 <script src="agent-discount.js"></script>
+<script src="bean-plan.js"></script><script src="trial.js"></script>
+<link rel="stylesheet" href="agent-market.css"/>
 <script src="agent-market.js"></script>
 <style>
         .agent-icon { width: 80px; height: 80px; border-radius: var(--radius-lg); overflow: hidden; }
@@ -27,6 +29,8 @@
         .free-benefit{margin-top:var(--spacing-lg);padding:14px 15px;border:1px solid #A7F3D0;border-radius:var(--radius-md);background:#ECFDF5;color:#065F46;}
         .free-benefit.warn{border-color:#FDE68A;background:#FFFBEB;color:#92400E;}
         .free-benefit.done{border-color:var(--border-light);background:var(--bg-light);color:var(--text-secondary);}
+        .trial-apply{margin-top:8px;padding:4px 0;background:none;border:none;font:inherit;font-weight:600;font-size:14px;color:#215bda;cursor:pointer}
+        .trial-apply:disabled{color:#687d95;cursor:default}
         .free-benefit-title{font-size:13px;font-weight:650;margin-bottom:5px;}.free-benefit-text{font-size:12.5px;line-height:1.7;}
         .call-feedback{display:none;margin-top:var(--spacing-md);padding:10px 12px;border-radius:var(--radius-md);background:#EFF4FF;color:#1D4ED8;font-size:13px;line-height:1.6;}
     </style>
@@ -134,7 +138,7 @@ document.addEventListener('click',function(e){
 <li>彩豆余额不足时将无法使用，系统会提示充值；扣费明细可在“消费记录”中查询</li>
 <li>市场展示为<strong>典型区间参考</strong>，实际以本次真实消耗结算，输入较多时可能高于上限</li>
 </ul>
-<div class="free-benefit" id="freeBenefit"><div class="free-benefit-title" id="freeBenefitTitle">新用户体验权益</div><div class="free-benefit-text" id="freeBenefitText"></div></div>
+<div class="free-benefit" id="freeBenefit"><div class="free-benefit-title" id="freeBenefitTitle">新用户体验权益</div><div class="free-benefit-text" id="freeBenefitText"></div><div id="trialAction"></div></div>
 </div>
 <!-- 计费方式 -->
 <div class="content-card">
@@ -186,15 +190,15 @@ var ICON = {
 };
 var DATA = {
   compliance: { name:'合规监测智能体', cat:'合规审查', status:'使用中', dev:'张开发者', usage:'1,256 家在用',
-    grad:['#0EA5E9','#2563EB'], icon:'shield', tkMin:10000, tkMax:150000, freeLeft:16, freeTotal:20,
+    grad:['#0EA5E9','#2563EB'], icon:'shield', tkMin:10000, tkMax:150000,
     desc:'合规监测智能体是一款专业的文档合规性检查工具，帮助企业自动化检查各类文档是否符合内部规范和外部法规要求。支持自定义规则库、智能识别敏感信息、自动生成合规报告等功能。',
     month:'本月累计调用 4 次，消耗 250 彩豆' },
   data: { name:'政府采购数据分析与可视化洞察决策辅助智能体', cat:'数据分析', status:'', dev:'数擎科技', usage:'892 家在用',
-    grad:['#6366F1','#4F46E5'], icon:'bars', billMode:'perCall', price:30, tkMin:120000, tkMax:500000, freeLeft:2, freeTotal:20,
+    grad:['#6366F1','#4F46E5'], icon:'bars', billMode:'perCall', price:30, tkMin:120000, tkMax:500000,
     desc:'数据分析智能体支持上传数据一键生成可视化报表与洞察结论，覆盖多维透视、趋势预测与异常识别，帮助采购单位快速读懂数据、辅助决策。',
     month:'本月累计调用 2 次，消耗 600 彩豆' },
   copy: { name:'文案生成智能体', cat:'内容创作', status:'', dev:'灵犀工场', usage:'2,103 家在用',
-    grad:['#8B5CF6','#7C3AED'], icon:'pen', tkMin:40000, tkMax:150000, freeLeft:0, freeTotal:20,
+    grad:['#8B5CF6','#7C3AED'], icon:'pen', tkMin:40000, tkMax:150000,
     desc:'文案生成智能体覆盖营销、公文、方案等多种场景，输入要点即可秒出成稿，支持多轮润色与风格切换，显著提升文档撰写效率。',
     month:'本月累计调用 6 次，消耗 480 彩豆' },
   image: { name:'图片处理智能体', cat:'图像处理', status:'', dev:'像素智能', usage:'1,567 家在用',
@@ -219,14 +223,15 @@ if (mk) {
   var lbl = function(k, v){ return T ? T.label(k, v) : v; };
   var range = (/约?\s*([\d.]+)(?:\s*~\s*([\d.]+))?/.exec(mk.price) || []);
   d = { name: mk.name, cat: lbl('funcs', mk.funcs[0]), status: '', dev: M.source(mk) === 'official' ? '平台官方' : '生态伙伴', usage: mk.users + ' 家在用',
-    desc: mk.desc, month: '本月暂无调用记录', freeLeft: mk.trial, freeTotal: mk.trial === undefined ? undefined : 20,
+    desc: mk.desc, month: '本月暂无调用记录',
     billMode: mk.bill === '按次' ? 'perCall' : (mk.pv === null ? 'separate' : 'token'), price: mk.pv,
     bMin: Number(range[1]) || 0, bMax: Number(range[2] || range[1]) || 0 };
   dv = AD ? AD.priceView(mk) : null;
   var iconHtml = M.card(mk).match(/<div class="mkt-icon">([\s\S]*?<\/svg>)<\/div>/);
   mkIcon = iconHtml ? iconHtml[1] : '';
 }
-if (typeof d.freeTotal === 'undefined') { d.freeTotal = 20; d.freeLeft = 20; }
+var scope = sessionStorage.getItem('caiyi.portal.auth');
+if (!['org','personal'].includes(scope)) scope = BeanPlan.getWs();
 function paidRule(){
   if (dv) return dv.disc + '（限时 ' + dv.fold + '，' + dv.endShort + ' 截止，原价 ' + dv.orig + '）';
   return d.billMode === 'perCall' ? d.price + ' 彩豆/次' : d.billMode === 'separate' ? '服务方单独计价' : '按实际 Token 用量计费';
@@ -236,19 +241,26 @@ function renderFreeBenefit(){
   var title = document.getElementById('freeBenefitTitle');
   var text = document.getElementById('freeBenefitText');
   box.className = 'free-benefit';
-  if (d.freeLeft > 2) {
-    title.textContent = '新用户体验权益 · 剩余 ' + d.freeLeft + ' / ' + d.freeTotal + ' 次';
-    text.textContent = '本次调用将优先使用 1 次免费体验；免费次数用完后，按 ' + paidRule() + ' 扣费。';
-  } else if (d.freeLeft > 0) {
-    box.classList.add('warn');
-    title.textContent = '新用户体验权益 · 仅剩 ' + d.freeLeft + ' 次';
-    text.textContent = '本次将使用' + (d.freeLeft === 1 ? '最后 1 次' : ' 1 次') + '免费体验；次数用完后按 ' + paidRule() + ' 扣费。';
+  if (d.billMode === 'separate') {box.style.display='none'; return;}
+  const gift=BeanPlan.agentGiftTimes(id,scope), t=Trial.balance(id);
+  document.getElementById('trialAction').innerHTML = mk ? M.trialAction(mk.id,false) : '';
+  clearTimeout(renderFreeBenefit.timer);
+  if(t.left) renderFreeBenefit.timer = setTimeout(renderFreeBenefit,Math.max(1,t.end-Date.now()));
+  if (gift) {
+    title.textContent='套餐赠送剩余 '+gift+' 次';
+    text.textContent='优先使用套餐赠送次数，不扣彩豆。';
+  } else if (t.left) {
+    title.textContent='免费体验剩余 '+t.left+' / '+t.total+' 次';
+    text.textContent='有效至 '+t.until+'。用完或到期后按 '+paidRule()+' 扣费。';
   } else {
     box.classList.add('done');
-    title.textContent = '新用户免费体验已用完';
-    text.textContent = '本次调用将按 ' + paidRule() + ' 扣费。';
+    title.textContent= !t.total ? '按量付费' : t.expired ? '免费体验已到期' : '免费体验已用完';
+    text.textContent='本次调用将按 '+paidRule()+' 扣费。';
   }
 }
+window.addEventListener('trial:changed',renderFreeBenefit);
+window.addEventListener('pageshow',renderFreeBenefit);
+window.addEventListener('storage',renderFreeBenefit);
 document.title = d.name + ' - 用户端';
 document.getElementById('agentBanner').innerHTML = mkIcon ? mkIcon : 
   '<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">'
@@ -305,14 +317,14 @@ if (dv) {
 document.getElementById('useBtn').onclick = function(){
   var feedback = document.getElementById('callFeedback');
   feedback.style.display = 'block';
-  if (d.freeLeft > 0) {
-    d.freeLeft--;
-    feedback.textContent = '已使用 1 次免费体验，' + d.name + ' 剩余 ' + d.freeLeft + ' 次免费体验。';
+  try {
+    if(d.billMode === 'separate') feedback.textContent='服务方单独计价，不扣彩翼彩豆。';
+    else if (BeanPlan.useAgentGift(id,scope)) feedback.textContent='已使用 1 次套餐赠送次数。';
+    else if (Trial.use(id)) feedback.textContent='已使用 1 次免费体验，剩余 '+Trial.balance(id).left+' 次。';
+    else feedback.textContent='本次调用将按 '+paidRule()+' 扣费。';
     renderFreeBenefit();
-  } else {
-    feedback.textContent = '免费体验已用完，本次调用将按 ' + paidRule() + ' 扣费。';
-  }
+  } catch(e){feedback.textContent=e.message;}
 };
 </script>
-</body>
+<script src="trial-ui.js"></script></body>
 </html>

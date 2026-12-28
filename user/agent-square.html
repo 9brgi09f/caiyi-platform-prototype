@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="agent-market.css"/>
 <script src="../agent-taxonomy.js"></script>
 <script src="agent-discount.js"></script>
+<script src="trial.js"></script>
 <script src="agent-market.js"></script>
 <script src="bean-plan.js"></script>
 <script src="service-center-content.js"></script>
@@ -91,6 +92,12 @@ button,select,input{font-family:inherit;}
 .res-head h2{margin:0;font-size:16px;font-weight:600;}
 .res-head h2 b{color:#2563EB;margin:0 4px;}
 .res-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#grid,.mkt-card{scroll-margin-top:100px}
+.trial-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px;width:100%}
+.trial-row .free-use{margin:0}
+.trial-apply{background:none;border:0;color:#245edc;line-height:1.5;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
+.trial-apply:hover:not(:disabled){text-decoration:underline}
+.trial-apply:disabled{color:#7c8ba0;cursor:default}
 .res-tools label{font-size:13px;color:#64748b;}
 .sel{height:34px;border:1px solid #dbe3f0;border-radius:9px;padding:0 34px 0 12px;font-size:13px;color:#334155;cursor:pointer;
   -webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;}
@@ -269,6 +276,12 @@ select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
     favUpdate();
     var a = list();
     $('#count').textContent = a.length;
+    clearTimeout(render.deadline);
+    const account = Trial.rules().accounts[Trial.SELF];
+    if (account) {
+      const next = Math.min(...[account,...Object.values(account.batches || {})].map(b=>b.end).filter(end=>end>Date.now()));
+      if (isFinite(next)) render.deadline = setTimeout(render,Math.max(1,next-Date.now()));
+    }
     $('#grid').innerHTML = a.length ? a.map(M.card).join('') : (state.fav
       ? '<div class="cy-empty-box"><strong>这个专区还没有收藏的智能体</strong>点智能体卡片右上角的 ☆ 即可收藏<br><button type="button" class="mbtn mbtn-primary" data-reset>查看全部智能体</button></div>'
       : '<div class="cy-empty-box"><strong>暂时没有找到匹配的智能体</strong>试试更换关键词，或调整角色、阶段和任务类型<br><button type="button" class="mbtn mbtn-primary" data-reset>清空条件</button></div>');
@@ -358,7 +371,10 @@ select:focus, select:focus-visible, textarea:focus, textarea:focus-visible {
   }
   syncAuth();
   render();
+  window.addEventListener("pageshow",render);
+  window.addEventListener("storage",render);
+  window.addEventListener("trial:changed",render);
 })();
 </script>
-</body>
+<script src="trial-ui.js"></script></body>
 </html>

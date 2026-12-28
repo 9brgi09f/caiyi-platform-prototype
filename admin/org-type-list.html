@@ -572,10 +572,10 @@
               <tr><th>姓名</th><th>身份证号</th><th>手机号</th><th>关联机构身份</th><th>账号状态</th><th>账号来源</th><th>开通时间</th><th>操作</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>杨利江</strong></td><td style="font-family:monospace;">4401**********2038</td><td>137****3298</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 20:05</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=1">查看</a></td></tr>
-              <tr><td><strong>蔡少鹏</strong></td><td style="font-family:monospace;">4451**********7011</td><td>137****6700</td><td>中启智采（广州）数字科技有限公司 · 主账号</td><td><span class="badge badge-success">已激活</span></td><td>身份申请</td><td>2026-11-26 16:29</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=2">查看</a></td></tr>
-              <tr><td><strong>林晓群</strong></td><td style="font-family:monospace;">4415**********115X</td><td>138****1890</td><td>广州采购科技集团 · 子账号</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 16:02</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=3">查看</a></td></tr>
-              <tr><td><strong>赵敏</strong></td><td style="font-family:monospace;">4401**********3612</td><td>136****2088</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td><span class="badge badge-info">运营代录</span></td><td>2026-11-24 10:12</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=4">查看</a></td></tr>
+              <tr><td><strong>杨利江</strong></td><td style="font-family:monospace;">4401**********2038</td><td>137****3298</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 20:05</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=1">查看</a> <button type="button" class="btn btn-sm btn-outline" data-trial="person-1">更多</button></td></tr>
+              <tr><td><strong>蔡少鹏</strong></td><td style="font-family:monospace;">4451**********7011</td><td>137****6700</td><td>中启智采（广州）数字科技有限公司 · 主账号</td><td><span class="badge badge-success">已激活</span></td><td>身份申请</td><td>2026-11-26 16:29</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=2">查看</a> <button type="button" class="btn btn-sm btn-outline" data-trial="person-2">更多</button></td></tr>
+              <tr><td><strong>林晓群</strong></td><td style="font-family:monospace;">4415**********115X</td><td>138****1890</td><td>广州采购科技集团 · 子账号</td><td><span class="badge badge-success">已激活</span></td><td>公开注册</td><td>2026-11-27 16:02</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=3">查看</a> <button type="button" class="btn btn-sm btn-outline" data-trial="person-3">更多</button></td></tr>
+              <tr><td><strong>赵敏</strong></td><td style="font-family:monospace;">4401**********3612</td><td>136****2088</td><td>—</td><td><span class="badge badge-success">已激活</span></td><td><span class="badge badge-info">运营代录</span></td><td>2026-11-24 10:12</td><td><a class="btn btn-sm btn-outline" href="personal-account-view.html?id=4">查看</a> <button type="button" class="btn btn-sm btn-outline" data-trial="person-4">更多</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -807,6 +807,7 @@
         '<td><div class="row-ops">' +
           '<a class="btn btn-sm btn-outline" href="org-view.html?id=' + encodeURIComponent(o.id) + '">查看</a>' +
           '<button class="btn btn-sm btn-outline" type="button" data-reset-pwd="' + S.esc(o.ownerName) + '">重置密码</button>' +
+          '<button type="button" class="btn btn-sm btn-outline" data-trial="' + S.esc(({org_buyer_01:'person-zhang', org_dev_01:'person-2',org_dev_03:'person-chen',org_buyer_02:'person-chen'})[o.id] || o.id) + '">更多</button>' +
         '</div></td>' +
         '</tr>';
     }).join('') : '<tr><td colspan="7" class="empty-cell">暂无匹配的机构账号</td></tr>';
@@ -953,6 +954,7 @@
     if (btn) showToast('已向 ' + btn.dataset.resetPwd + ' 发送重置密码短信');
   });
 
+  window.trialToast = showToast;
   renderOrgList();
   renderAccountTab();
   renderTypeTab();
@@ -964,5 +966,5 @@
   }
 })();
 </script>
-</body>
+<script src="../user/agent-market.js"></script><script src="../user/trial.js"></script><script src="../user/trial-ui.js"></script></body>
 </html>

@@ -49,7 +49,7 @@
 <section class="page-head">
   <div><h2>套餐与充值</h2></div>
   <div class="page-head-actions">
-    <a class="bp-link-btn" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a>
+    <a class="bp-link-btn" id="subscribe" href="pricing.html">订阅套餐 →</a>
     <button type="button" class="bp-link-btn" data-bp-rules>彩豆规则</button>
   </div>
 </section>
@@ -59,7 +59,7 @@
 <section class="panel recharge-panel" id="plans" aria-labelledby="plansTitle">
   <div class="section-heading">
     <div>
-      <h3 id="plansTitle">订阅套餐</h3>
+      <h3 id="plansTitle">套餐选购</h3>
       <p id="plansSub"></p>
     </div>
     <div class="bp-cycle-tabs" role="tablist" aria-label="套餐周期">
@@ -137,6 +137,7 @@
 var B=window.BeanPlan, cycle=B.param('cycle')==='month'?'month':'year', selectedCode=null, invoiceFilter='all', RC_SIZE=6, rcPage=1;
 var INV={pending:['待开票','invoice-pending'],processing:['开票中','invoice-processing'],complete:['已开票','invoice-complete']};
 
+document.getElementById('subscribe').href='pricing.html?auth='+B.getWs();
 function renderCompose(){
   var b=B.buckets(), personal=B.isPersonal();
   var pct=function(v){return b.total>0?(v/b.total*100).toFixed(2)+'%':'0';};

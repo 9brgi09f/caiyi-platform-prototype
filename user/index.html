@@ -166,7 +166,7 @@ function render(){
       '<a class="bp-btn ghost" href="balance.html">查看</a></div>';
   } else {
     var st=B.cheapestPlan('year',cfg), stm=B.cheapestPlan('month',cfg);
-    planCard=st?'<div class="panel bp-card"><div><h4>订阅套餐最高赠 '+B.maxRatio('year',cfg)+'% 彩豆</h4><p>'+(stm?'月付 '+B.money(stm.price,0)+'/月起 · ':'')+'年付 '+B.money(st.price,0)+'/年起，可叠加永久加油包</p></div><a class="bp-btn ghost" href="recharge-list.html#plans">查看套餐</a></div>':'';
+    planCard=st?'<div class="panel bp-card"><div><h4>订阅套餐最高赠 '+B.maxRatio('year',cfg)+'% 彩豆</h4><p>'+(stm?'月付 '+B.money(stm.price,0)+'/月起 · ':'')+'年付 '+B.money(st.price,0)+'/年起，可叠加永久加油包</p></div><a class="bp-btn ghost" href="pricing.html?auth='+B.getWs()+'">订阅套餐</a></div>':'';
   }
   var freeCard;
   if(personal&&cfg.login&&cfg.login.on){

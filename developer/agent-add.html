@@ -233,7 +233,7 @@ document.addEventListener('click',function(e){
 </div>
 </form>
 <form class="form-section">
-<h3 class="form-section-title">计费配置（开发者自主定价）</h3><p class="form-hint" style="margin:-8px 0 var(--spacing-lg);">新用户免费体验次数由平台运营统一配置，免费调用成本由平台承担，开发者无需配置且不产生分成。</p>
+<h3 class="form-section-title">计费配置（开发者自主定价）</h3><p class="form-hint" style="margin:-8px 0 var(--spacing-lg);">新用户体验次数由平台统一配置，免费调用不产生分成。使用平台算力时成本由平台承担，使用自有算力时由开发者承担。</p>
 <div class="form-item" style="margin-bottom: var(--spacing-lg);">
 <label class="form-label">计费方式 <span style="color:red;">*</span></label>
 <div style="display:flex; gap:var(--spacing-lg); align-items:center; flex-wrap:wrap;">
@@ -273,7 +273,7 @@ document.addEventListener('click',function(e){
 <div id="modePerCall" style="display:none;">
 <div style="background:#EFF4FF;border:1px solid #c7d9fb;border-radius:8px;padding:12px 14px;font-size:13px;color:#1D4ED8;line-height:1.9;margin-bottom:var(--spacing-lg);">本智能体<strong>按次计费</strong>：用户每次调用<strong>固定扣除您设定的彩豆数</strong>，与实际 token 消耗无关。请注意：<strong>最终收入仍需扣除平台算力成本</strong>（算力成本按实际消耗 token 计，当前 <strong>每 1,000 token = 0.1 彩豆</strong>），即 <strong>最终收入 = 每次价格 × 80% − 算力成本彩豆</strong>（开发者分成 80% / 平台 20%）。</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--spacing-md);">
-<div class="form-item"><label class="form-label">每次价格（彩豆/次）<span style="color:red;">*</span></label><div style="display:flex;align-items:center;gap:6px;">每次调用扣 <input class="input" id="pcPrice" min="1" oninput="calcPerCall()" step="1" style="width:100px;" type="number" placeholder="如 50"/> 彩豆</div><span class="form-hint">用户每次调用固定扣除的彩豆数，由您定价</span></div>
+<div class="form-item"><label class="form-label">每次价格（彩豆/次）<span style="color:red;">*</span></label><div style="display:flex;align-items:center;gap:6px;">每次调用扣 <input class="input" id="pcPrice" min="0.01" max="99999" oninput="calcPerCall()" step="0.01" style="width:132px;" type="number" placeholder="如 50"/> 彩豆</div><span class="form-hint">0.01～99,999 彩豆，最多两位小数</span></div>
 <div class="form-item"><label class="form-label">单次预估 token<span style="color:red;">*</span></label><input class="input" id="pcTk" min="0" oninput="calcPerCall()" placeholder="如 100000" type="number"/><span class="form-hint">仅用于估算平台算力成本与您的收入，不影响用户扣费</span></div>
 <div class="form-item"><label class="form-label">单次 token 上限（熔断）</label><input class="input" id="pcCap" min="0" placeholder="如 300000" type="number"/><span class="form-hint">单次超过此值将截断并提示，防极端输入</span></div>
 </div>
@@ -330,13 +330,17 @@ function calcPerCall(){
   var price = parseFloat(document.getElementById('pcPrice').value) || 0;
   var tk = parseFloat(document.getElementById('pcTk').value) || 0;
   var ip = document.getElementById('pcIncomePreview');
+  if (!AgentDiscount.validPrice(document.getElementById('pcPrice').value)) {
+    ip.textContent = '请输入 0.01～99,999 彩豆，最多两位小数';
+    return;
+  }
   if (price > 0 && tk > 0) {
     var cost = tk/1000*COST_RATE;
     var income = price*DEV_SHARE - cost;
-    if (income > 0) {
-      ip.innerHTML = '收入测算：用户每次支付 <strong>' + price + ' 彩豆</strong> × 80% − 算力成本 <strong>' + cost.toFixed(1) + ' 彩豆</strong>（预估 ' + tk.toLocaleString() + ' token）→ 您的最终收入 ≈ <strong style="color:var(--developer-color);">' + income.toFixed(1) + ' 彩豆/次</strong>';
+    if (income >= -1e-10) {
+      ip.innerHTML = '收入测算：用户每次支付 <strong>' + price + ' 彩豆</strong> × 80% − 算力成本 <strong>' + Number(cost.toFixed(4)) + ' 彩豆</strong>（预估 ' + tk.toLocaleString() + ' token）→ 您的最终收入 ≈ <strong style="color:var(--developer-color);">' + Number(Math.max(0,income).toFixed(4)) + ' 彩豆/次</strong>';
     } else {
-      ip.innerHTML = '<span style="color:var(--danger-color);">⚠ 每次价格 × 80%（' + (price*DEV_SHARE).toFixed(1) + ' 彩豆）低于预估算力成本（' + cost.toFixed(1) + ' 彩豆），每次调用将亏损，无法提交</span>';
+      ip.innerHTML = '<span style="color:var(--danger-color);">⚠ 每次价格 × 80%（' + Number((price*DEV_SHARE).toFixed(4)) + ' 彩豆）低于预估算力成本（' + Number(cost.toFixed(4)) + ' 彩豆），每次调用将亏损，无法提交</span>';
     }
   } else {
     ip.textContent = '收入测算：填写每次价格与预估 token 后自动测算';
@@ -351,14 +355,14 @@ function validateCharge(){
   var mFile = document.getElementById('manualFile').files[0], mErr = mFile ? checkManualFile(mFile) : '';
   if(mErr){ showChargeError(mErr); var h = document.getElementById('manualHint'); h.textContent = mErr; h.style.color = 'var(--danger-color)'; document.getElementById('manualFile').closest('.form-item').scrollIntoView({block:'center',behavior:'smooth'}); return false; }
   var paid = document.querySelector('input[name="charge"][value="paid"]').checked;
-  if(!paid) return true;
   var mode = document.querySelector('input[name="billMode"]:checked').value;
+  if(!paid && mode === 'token') return true;
   if(mode === 'perCall'){
     var price = parseFloat(document.getElementById('pcPrice').value) || 0;
     var tk = parseFloat(document.getElementById('pcTk').value) || 0;
-    if(!price){ showChargeError('请设定每次价格（彩豆/次）'); return false; }
-    if(!tk){ showChargeError('请填写单次预估 token（用于估算力成本）'); return false; }
-    if(price*DEV_SHARE < tk/1000*COST_RATE){ showChargeError('每次价格 × 80% 低于预估算力成本，每次调用将亏损，无法提交'); return false; }
+    if(!AgentDiscount.validPrice(document.getElementById('pcPrice').value)){ showChargeError('每次价格须为 0.01～99,999 彩豆，最多两位小数'); return false; }
+    if(!(tk>0)){ showChargeError('请填写单次预估 token（用于估算力成本）'); return false; }
+    if(price*DEV_SHARE + 1e-10 < tk/1000*COST_RATE){ showChargeError('每次价格 × 80% 低于预估算力成本，每次调用将亏损，无法提交'); return false; }
     return true;
   }
   var rate = parseFloat(document.getElementById('devRate').value) || 0;

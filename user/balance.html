@@ -56,7 +56,7 @@ function renderTop(){
     '<div class="bp-legend'+(personal?'':' two')+'">'+(personal?'<div><span class="lab"><i class="bp-dot s-free"></i>免费彩豆</span><b>'+B.fmt(b.free)+'</b><em class="'+(b.free>0?'bp-exp':'')+'">'+freeSub+'</em></div>':'')+
     '<div><span class="lab"><i class="bp-dot s-plan"></i>套餐彩豆</span><b>'+B.fmt(b.plan)+'</b><em>'+(b.planExpire?'最早 '+b.planExpire+' 到期':'未购买套餐')+'</em></div>'+
     '<div><span class="lab"><i class="bp-dot s-recharge"></i>加油包彩豆</span><b>'+B.fmt(b.recharge)+'</b><em>永久有效'+(b.rechargeGift?' · 累计获赠 '+B.fmtInt(b.rechargeGift):'')+'</em></div></div>'+
-    '<div class="bp-month"><span>本月入账 <b>+'+B.fmt(s.income)+'</b></span><span>本月消费 <b>−'+B.fmt(s.consume)+'</b></span><span>本月成功调用 <b>'+s.calls+' 次</b></span>'+loginLine+'</div>';
+    '<div class="bp-month"><span>本月入账 <b>+'+B.fmt(s.income)+'</b></span><span>本月消费 <b>−'+B.fmt(s.consume)+'</b></span><span>本月成功调用 <b>'+s.calls+' 次</b></span>'+loginLine+'<a href="help-center.html?s=docs&amp;id=subscription" style="margin-left:auto;font-size:13px;color:#2456d4;text-decoration:none">对扣费有疑问？</a></div>';
   var mini=document.getElementById('bpPlanMini');
   if(acts.length){
     var slots=acts.map(function(p){
@@ -71,11 +71,11 @@ function renderTop(){
       '<div class="bp-plan-stack">'+slots+'</div>'+
       (B.agentGifts().length?'<div class="bp-note" style="margin-top:10px">另赠智能体：'+B.agentGifts().map(function(g){return B.esc(g.name)+' 剩余 '+g.remaining+' 次（'+B.esc(g.expireAt)+' 到期）';}).join('；')+'</div>':'')+
       '<div class="bp-note" style="margin-top:10px">多份套餐按先到期先扣，到期未使用部分清零。</div>'+
-      '<div class="acts"><a class="bp-btn ghost" href="recharge-list.html#plans">套餐与加油包</a></div>';
+      '<div class="acts"><a class="bp-btn ghost" href="pricing.html?auth='+B.getWs()+'">订阅套餐</a></div>';
   } else {
     var st=B.cheapestPlan('year',cfg), stm=B.cheapestPlan('month',cfg);
     var desc=st?'年付最高赠 '+B.maxRatio('year',cfg)+'%（'+B.esc(st.name)+' '+B.money(st.price,0)+'/年起）'+(stm?'；月付 '+B.money(stm.price,0)+'/月起':'')+'，可叠加彩豆加油包。':'暂无在售套餐。';
-    mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag gray">未购买</span></div><p class="bp-empty-plan">'+desc+'</p><div class="acts"><a class="bp-btn" href="recharge-list.html#plans">了解套餐</a></div>';
+    mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag gray">未购买</span></div><p class="bp-empty-plan">'+desc+'</p><div class="acts"><a class="bp-btn" href="pricing.html?auth='+B.getWs()+'">订阅套餐</a></div>';
   }
   document.getElementById('warnText').textContent=b.total<500?'当前余额 '+B.fmt(b.total)+' 彩豆，已低于预警阈值。':'当前余额 '+B.fmt(b.total)+' 彩豆，未触发预警。'+(personal?'':'余额低于阈值时通知机构主账号及具备“彩豆管理”权限的成员。');
 }

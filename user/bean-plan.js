@@ -678,6 +678,15 @@
     return agentGifts(ws).filter(function (g) { return g.agentId === agentId; })
       .reduce(function (n, g) { return n + g.remaining; }, 0);
   }
+  function useAgentGift(agentId, ws) {
+    var a = loadState(true)[ws || getWs()];
+    var next = agentGifts(ws).find(function (g) { return g.agentId === agentId; });
+    if (!next) return false;
+    var gift = a.agentGifts.find(function (g) { return g.agentId === agentId && g.orderNo === next.orderNo; });
+    gift.used = (gift.used || 0) + 1;
+    if (!saveState()) { gift.used--; throw Error('未能保存赠送次数，请重试'); }
+    return true;
+  }
   function createBooster(code, channel) {
     var ws = getWs(), a = loadState(true)[ws], cfg = loadCfg();
     var def = boosterDef(code, cfg);
@@ -1079,7 +1088,7 @@
     LEAD_STATUS: LEAD_STATUS, loadLeads: loadLeads, submitLead: submitLead, updateLead: updateLead, markLeadDone: markLeadDone, pendingLeadCount: pendingLeadCount,
     flowTitle: flowTitle, partsText: partsText, toast: toast, openRules: openRules, openConsult: openConsult, resetAll: resetAll,
     rulesHtml: rulesHtml, helpUrl: helpUrl, normGiftAgents: normGiftAgents, giftAgentText: giftAgentText,
-    agentGifts: agentGifts, agentGiftTimes: agentGiftTimes, rulesVersion: rulesVersion
+    agentGifts: agentGifts, agentGiftTimes: agentGiftTimes, useAgentGift: useAgentGift, rulesVersion: rulesVersion
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

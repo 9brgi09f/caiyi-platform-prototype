@@ -42,7 +42,7 @@ test('成本底线：折后价 × 80% 不低于单次预估算力成本（按次
   assert.equal(D.quote({ billMode: 'perCall', base: { price: 10000, tokens: 2000000 }, price: 1000 }).ok, true);
   assert.equal(D.quote({ billMode: 'perCall', base: { price: 10000, tokens: 10000001 }, price: 1000 }).ok, false);
   assert.match(D.quote({ billMode: 'perCall', base: { price: 30, tokens: 1000 }, price: 30 }).msg, /须低于原价/);
-  assert.match(D.quote({ billMode: 'perCall', base: { price: 30, tokens: 1000 }, price: 1.5 }).msg, /整数/);
+  assert.match(D.quote({ billMode: 'perCall', base: { price: 30, tokens: 1000 }, price: 1.501 }).msg, /两位小数/);
   assert.equal(D.quote({ billMode: 'token', base: { rate: 0.5 }, rate: 0.5 }).ok, true);
   assert.equal(D.quote({ billMode: 'token', base: { rate: 0.15 }, rate: 0.8 }).ok, false);
   assert.match(D.quote({ billMode: 'token', base: { rate: 1 }, rate: 0.555 }).msg, /0\.1 折到 9\.9 折/);
@@ -98,4 +98,11 @@ test('官方智能体由运营设置即生效；新上架可直接带折扣；�
   const w = D.submit({ agentId: 'credit', agentName: '企业信用报告查询', billMode: 'token', base: { rate: 1, tkMin: 1000, tkMax: 2000 }, rate: 0.9, start: '2026-11-20', end: '2026-11-30' }, '开发者');
   D.endEarly(w.id, '开发者');
   assert.equal(D.state(w), 'withdrawn');
+});
+
+test('按次原价和折后价支持两位小数，须大于零且不超 99999', () => {
+  const {D}=env();
+  for (const v of [0,-0.1,'',1.111,'1e2',99999.01]) assert.equal(D.validPrice(v),false);
+  for (const v of [0.01,0.1,5.99,'99999.00']) assert.equal(D.validPrice(v),true);
+  assert.ok(D.quote({billMode:'perCall',base:{price:2.99,tokens:12000},price:1.5}).ok);
 });
