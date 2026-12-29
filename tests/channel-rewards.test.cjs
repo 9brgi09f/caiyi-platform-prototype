@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {runInNewContext}=require('node:vm');
 const {readFileSync}=require('node:fs');
 const R=require('../channel/rewards.js').Rewards;
-const open=(d,k)=>R.review(d,R.apply(d,k).id,true);
+const open=(d,k)=>R.review(d,R.apply(d,k,'面向合作采购单位推广平台服务。').id,true);
 function bind(d,c,id='a',type='personal') {
   const r=R.register(d,c.code,{buyer:id,name:'用户'+id,type});
   return R.activate(d,r.id,true).id;
@@ -15,8 +15,9 @@ function sample(product='refill') {
 }
 test('主账号、子账号、个人各自经审核开通，邀请码独立，驳回可重申且旧申请失效',()=>{
   const d=R.seed(true);
-  const r=R.apply(d,'member');
-  assert.throws(()=>R.apply(d,'member'),/重复/);
+  assert.throws(()=>R.apply(d,'member','   '),/申请说明/);
+  const r=R.apply(d,'member','面向合作供应商与采购人开展推广。');
+  assert.throws(()=>R.apply(d,'member','重复提交说明'),/重复/);
   assert.throws(()=>R.review(d,r.id,false,'  '),/原因/);
   R.review(d,r.id,false,'未提交说明');
   assert.equal(d.notes[0].text.includes('未提交说明'),true);
@@ -26,7 +27,7 @@ test('主账号、子账号、个人各自经审核开通，邀请码独立，�
   assert.equal(cs[0].wallet,cs[1].wallet);
   assert.notEqual(cs[2].wallet,cs[1].wallet);
   assert.notEqual(cs[2].wallet,cs[3].wallet);
-  assert.throws(()=>R.apply(d,'guest'));
+  assert.throws(()=>R.apply(d,'guest','访客测试'));
 });
 test('注册通过才绑定，拒绝自邀和补绑，同一个人和单位分别归因',()=>{
   const d=R.seed(true),a=open(d,'owner'),b=open(d,'me');

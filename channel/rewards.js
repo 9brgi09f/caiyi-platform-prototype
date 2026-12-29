@@ -34,7 +34,8 @@
     const subject = find(subjects,key);
     const old = db.channels.find(x=>x.id===key);
     check(!old || old.status==='rejected','该身份已申请，请勿重复提交');
-    const request = {id:id(db,'SQ'), key, time, remark:remark.trim().slice(0,200), status:'pending'};
+    check(String(remark||'').trim(),'请填写申请说明');
+    const request = {id:id(db,'SQ'), key, time, remark:String(remark).trim().slice(0,200), status:'pending'};
     db.requests.unshift(request);
     const c = old || {...subject};
     Object.assign(c,{request:request.id, code:'',status:'pending',reason:'', time});
@@ -166,7 +167,7 @@
   function seed(fresh=false) {
     const db={seq:86100,channels:[],requests:[],links:[],orders:[],lines:[],spent:[],notes:[]};
     function add(key,day) {
-      review(db,apply(db,key,'',day+' 09:30:00').id,true,'',day+' 10:00:00');
+      review(db,apply(db,key,'通过日常业务合作及采购交流活动推广平台服务。',day+' 09:30:00').id,true,'',day+' 10:00:00');
     }
     if(!fresh) add('member','2026-07-01');
     if(!fresh) add('owner','2026-10-01');

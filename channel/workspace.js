@@ -142,7 +142,7 @@
         </div>
         <div class="notice">${h(scope)}<br/>${h(switchTip)}</div>
         ${current?.reason?'<div class="danger">驳回原因：'+h(current.reason)+'</div>':''}
-        ${selectable?`<label>申请说明（选填）<textarea id="remark" rows="3" maxlength="200" placeholder="可填写计划推广的业务场景"></textarea></label>
+        ${selectable?`<label>申请说明 <span class="danger">*</span><textarea id="remark" required rows="3" maxlength="200" placeholder="请填写计划推广的业务场景或客群资源（最多 200 字）"></textarea></label>
         <label><input id="consent" type="checkbox"> 已阅读并同意 <a href="${rules}" target="_blank">《渠道推广规则》</a></label>`:
         '<div class="notice">申请已提交，审核结果将通过站内信通知。审核通过后，本页将自动解锁您的专属邀请码与推广看板。</div>'}
       </div>
@@ -394,8 +394,10 @@
   const actions={
     close:()=>dlg.close(),
     apply:id=>{
+      const el=document.querySelector('#remark');
+      const text=(el?.value||'').trim();
+      if(!text){ el?.focus(); return tip('请填写申请说明'); }
       if(!document.querySelector('#consent').checked) return tip('请先阅读并同意渠道推广规则');
-      const text=document.querySelector('#remark').value;
       commit(state=>R.apply(state,id,text),'申请已提交，审核通过后将自动解锁推广看板');
     },
     metric:id=>{metric=+id; render();root.querySelector('.metric.selected')?.focus({preventScroll:true});},
