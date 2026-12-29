@@ -16,7 +16,7 @@
       node.querySelector('.notification-time').textContent=x.time;
       const a=node.querySelector('a');
       a.textContent=admin?'去审核':'查看';
-      a.href=admin?'channel-list.html?tab=requests&request='+x.id:'../channel/onboard.html?identity='+c.id;
+      a.href=admin?'channel-list.html?tab=requests&request='+x.id:'channel-promote.html?ws='+(c.role==='个人'?'personal':'org');
       anchor.before(node);
     });
     const [all,unread]=document.querySelectorAll('.tab-nav .tab-btn');

@@ -1,28 +1,15 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>渠道看板 · 彩翼平台</title>
-<link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="../user/_bento-lite-skin.css">
-<link rel="stylesheet" href="../user/_glass-soft-skin.css">
-
-<link rel="stylesheet" href="../channel/rewards.css">
-<script src="../app.js"></script>
-</head><body class="bento-lite">
-<header class="top-bar channel">
-  <div class="top-bar-left">
-    <a class="top-bar-logo" href="../index.html"><img alt="彩翼高科" class="logo-img" src="../logo.dc57457c.png"/></a>
-    <span class="top-bar-title">彩翼公共采购智能体协同管理平台</span>
-  </div>
-  <div class="top-bar-right">
-    <a href="../user/index.html" style="color:#2456d4">用户工作台</a><div class="top-bar-user"><div class="top-bar-avatar">张</div><span>张敏</span></div>
-  </div>
-</header>
-
-
-<main class="cr-wrap dashboard cr" id="rewards" data-view="dashboard"></main>
-<dialog id="rewardDetail" class="cr-dialog"></dialog>
-<script src="../user/vendor/qrcode.js"></script>
-<script src="../channel/rewards.js"></script>
-<script src="../channel/workspace.js"></script>
-</body></html>
+<title>正在跳转至渠道推广 · 彩翼平台</title>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), id=q.get('identity'), role=q.get('role'), tab=q.get('tab');
+  var out=new URLSearchParams();
+  if(id==='me'||id==='memberMe') out.set('ws','personal'); else out.set('ws','org');
+  if(id==='member'||id==='memberMe'||role==='member') out.set('role','member'); else if(role==='owner'||id==='owner'||id==='me') out.set('role','owner');
+  if(tab) out.set('tab',tab);
+  location.replace('../user/channel-promote.html?'+out.toString());
+})();
+</script>
+</head><body><p>正在跳转至工作台「渠道推广」…</p></body></html>

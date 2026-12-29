@@ -227,7 +227,7 @@ const Navigation = {
     
     // 初始化导航
     init() {
-        this.injectUserInvitations();
+        this.injectChannelPromoteNav();
         this.injectAdminAnalyticsNav();
         this.injectAdminConsultNav();
         this.injectAdminServiceNav();
@@ -236,6 +236,21 @@ const Navigation = {
         this.injectTopbarNotify();
         this.injectTopbarHelp();
         this.injectSidebarIcons();
+    },
+
+    // 用户工作台（个人 / 单位使用方）一级菜单「渠道推广」（开发者端不提供）
+    injectChannelPromoteNav() {
+        const sidebar = document.querySelector('.sidebar.user');
+        if (!sidebar || sidebar.querySelector('a[href="channel-promote.html"]')) return;
+        const sec = sidebar.querySelector('.sidebar-section');
+        if (!sec) return;
+        const current = location.pathname.split('/').pop().replace(/\.html$/, '');
+        const link = document.createElement('a');
+        link.href = 'channel-promote.html';
+        link.className = 'sidebar-link' + (current === 'channel-promote' ? ' active' : '');
+        if (current === 'channel-promote') link.setAttribute('aria-current', 'page');
+        link.innerHTML = '<span class="icon"></span><span>渠道推广</span>';
+        sec.appendChild(link);
     },
 
     // 平台运营端一级菜单「数据看板」（位于「概览」之后）
@@ -363,6 +378,7 @@ const Navigation = {
             '推荐确认单': S + '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/>' + E,
             '分成结算': S + '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>' + E,
             '渠道管理': S + '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>' + E,
+            '渠道推广': S + '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>' + E,
             '对账报表': S + '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 13l2 2 4-4"/>' + E,
             '账户对账': S + '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/><path d="M9 19h6"/>' + E,
         };

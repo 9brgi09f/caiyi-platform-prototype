@@ -131,3 +131,13 @@ test('已消费返利发生冲正仅抵扣将来返利，不影响套餐及加�
   assert.equal(B.buckets().total,initial+1);assert.equal(B.buckets().debt,0);
   assert.equal(B.ledger()[0].after,B.buckets().total);
 });
+test('主账号汇总单位全部推广成员业绩，跨成员统计注册、付费与收益准确',()=>{
+  const d=R.seed(false);
+  const o1=R.report(d,'owner','2026-07-01','2026-11-18');
+  const m1=R.report(d,'member','2026-07-01','2026-11-18');
+  const all=R.reportMany(d,['owner','member'],'2026-07-01','2026-11-18');
+  assert.equal(all.links.length, o1.links.length+m1.links.length);
+  assert.equal(all.orders.length, o1.orders.length+m1.orders.length);
+  assert.equal(all.paid, o1.paid+m1.paid);
+  assert.equal(all.reward, o1.reward+m1.reward);
+});

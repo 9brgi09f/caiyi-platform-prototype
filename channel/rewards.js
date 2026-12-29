@@ -9,6 +9,8 @@
     {id:'me', name:'张敏', role:'个人', wallet:'personal', owner:'张敏'},
     {id:'member', name:'王晨', role:'子账号', wallet:'org', owner:org},
     {id:'memberMe', name:'王晨', role:'个人', wallet:'personal:member', owner:'王晨'},
+    {id:'orgNew', name:'陈明', role:'主账号', wallet:'org:new', owner:'广州智采科技有限公司'},
+    {id:'solo', name:'林晓峰', role:'个人', wallet:'outside:solo', owner:'林晓峰'},
     {id:'other', name:'刘一帆', role:'主账号', wallet:'outside', owner:'华南数智科技有限公司'}
   ];
   const products = {
@@ -152,6 +154,15 @@
     const lines=db.lines.filter(x=>inRange(x) && !x.skipped);
     return {links,buyers,orders,lines,paid:sum(orders,'paid'),reward:sum(lines,'reward')};
   }
+  function reportMany(db,channelIds,start='',end=TODAY) {
+    const set=new Set(channelIds);
+    const inRange=(x,field='time')=>set.has(x.channel) && x[field].slice(0,10)>=start && x[field].slice(0,10)<=end;
+    const links=db.links.filter(x=>x.status==='bound' && inRange(x,'decidedAt'));
+    const orders=db.orders.filter(x=>inRange(x));
+    const buyers=[...new Set(orders.map(o=>o.link))].map(key=>find(db.links,key));
+    const lines=db.lines.filter(x=>inRange(x) && !x.skipped);
+    return {links,buyers,orders,lines,paid:sum(orders,'paid'),reward:sum(lines,'reward')};
+  }
   function seed(fresh=false) {
     const db={seq:86100,channels:[],requests:[],links:[],orders:[],lines:[],spent:[],notes:[]};
     function add(key,day) {
@@ -159,6 +170,7 @@
     }
     if(!fresh) add('member','2026-07-01');
     if(!fresh) add('owner','2026-10-01');
+    if(!fresh) add('solo','2026-10-15');
     apply(db,'other','通过采购培训活动分享平台服务。','2026-11-17 15:12:00');
     function invite(key,name,day,type='org') {
       const c=find(db.channels,key);
@@ -189,6 +201,10 @@
       order(e,'refill','2026-11-15',[['2026-11-17',110]]);
       order(a,'refill','2026-11-16',[['2026-11-17',220]]);
       order(f,'annual','2026-11-17');
+      const s1=invite('solo','赵**','2026-11-14','personal');
+      const s2=invite('solo','佛山正信工程咨询有限公司','2026-11-16','org');
+      order(s1,'refill','2026-11-15',[['2026-11-16',110]]);
+      order(s2,'monthly','2026-11-17');
     }
     db.lines.sort((a,b)=>b.time.localeCompare(a.time));
     return db;
@@ -211,5 +227,5 @@
     return result;
   }
   root.Rewards={KEY,TODAY,mine,subjects,statuses,products,read,change,reset,seed,find,apply,review,toggle,byCode,
-    register,activate,pay,consume,reverse,net,balance,spend,report,sum,id};
+    register,activate,pay,consume,reverse,net,balance,spend,report,reportMany,sum,id};
 })(typeof window==='undefined'?module.exports:window);

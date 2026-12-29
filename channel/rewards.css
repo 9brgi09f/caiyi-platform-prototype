@@ -1,16 +1,23 @@
+/* 渠道端外壳：与 .sidebar.user / .sidebar.admin 一致的玻璃拟态侧栏 */
+.bento-lite .sidebar.channel{position:fixed;top:68px;bottom:0;left:0;height:auto;overflow-y:auto;overscroll-behavior:contain;z-index:1;border-top:0!important;background:rgba(255,255,255,.23)!important;border-right:1px solid rgba(255,255,255,.62)!important;backdrop-filter:blur(14px) saturate(112%);-webkit-backdrop-filter:blur(14px) saturate(112%)}
+.bento-lite .sidebar.channel .sidebar-link.active{background:rgba(255,255,255,.64)!important;color:var(--glass-blue-deep)!important}
+.bento-lite .sidebar.channel .icon svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bento-lite .top-bar.channel{border-top:0!important}
+@media(max-width:900px){.bento-lite .sidebar.channel{position:static;height:auto;overflow:visible;background:rgba(255,255,255,.62)!important}}
+
 .cr, .cr-dialog { --ink:#15213c; --muted:#60728f; --blue:#245be5; --line:#e5ebf6; color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif; font-variant-numeric:tabular-nums }
 .cr *, .cr-dialog * {box-sizing:border-box}
 .cr-wrap {position:relative; max-width:1300px; margin:0 auto; padding:104px 34px 60px; z-index:1}
 .cr-wrap.apply {max-width:880px}
 .cr h1,.cr h2,.cr h3,.cr-dialog h3 {margin:0;color:var(--ink);font-weight:700;letter-spacing:-.02em}
-.cr h1,.cr h2{font-size:27px}
-.cr h3,.cr-dialog h3{font-size:18px}
+.cr h1,.cr h2{font-size:26px}
+.cr h3,.cr-dialog h3{font-size:17px}
 .cr p,.cr-dialog p {margin:3px 0;color:var(--muted);overflow-wrap:anywhere}
 .cr a,.cr-dialog a,.cr .link,.cr-dialog .link{color:var(--blue);text-decoration:none}
 .cr a:hover,.cr .link:hover{text-decoration:underline}
 .cr .row,.cr-dialog .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .cr .group,.cr-dialog .group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.cr .box {margin:18px 0; background:rgba(255,255,255,.91);border:1px solid white;box-shadow:0 9px 30px #344f8910; border-radius:19px;padding:24px;min-width:0}
+.cr .box {margin:16px 0; background:rgba(255,255,255,.91);border:1px solid white;box-shadow:0 9px 30px #344f8910; border-radius:19px;padding:24px;min-width:0}
 .cr .head {margin-bottom:17px}
 .cr button,.cr-dialog button {cursor:pointer; font:inherit; border:0; background:none; color:inherit; padding:0}
 .cr :is(.action,.ghost),.cr-dialog :is(.action,.ghost){display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--blue);background:var(--blue);color:white;border-radius:10px;font-weight:600;padding:8px 17px;min-height:39px;white-space:nowrap;text-decoration:none}
@@ -18,11 +25,13 @@
 .cr :is(.ghost,.action):hover,.cr-dialog :is(.ghost,.action):hover{box-shadow:0 3px 12px #3366ef28;text-decoration:none}
 .cr :disabled,.cr-dialog :disabled{opacity:.48;cursor:not-allowed}
 .cr :is(input,select,textarea),.cr-dialog :is(input,select,textarea){color:var(--ink);font:inherit;max-width:100%;min-width:0;min-height:38px;background:#fff;border:1px solid #d3dff2;border-radius:10px;padding:6px 11px}
+.cr #search input[type=search]{width:240px}
 .cr :is(input,select,textarea):focus,.cr :focus-visible,.cr-dialog :focus-visible{outline:2px solid #6c98fe;outline-offset:2px}
 .cr textarea,.cr-dialog textarea{resize:vertical;width:100%;margin-top:6px;display:block}
 .cr input[type=checkbox]{min-height:auto;accent-color:var(--blue)}
-.cr .tag,.cr-dialog .tag {display:inline-block;white-space:nowrap;color:#13664e;background:#e4f8f2;font-size:12px;padding:2px 8px;border-radius:6px}
+.cr .tag,.cr-dialog .tag {display:inline-block;white-space:nowrap;color:#13664e;background:#e4f8f2;font-size:12px;padding:2px 8px;border-radius:6px;font-weight:600}
 .cr .tag.pending{background:#fff4d9;color:#8d5500}
+.cr .tag.info{background:#eaf1ff;color:#2456d4}
 .cr .tag.disabled,.cr .tag.rejected,.cr .tag.unbound{background:#eff2f7;color:#677891}
 .cr small,.cr-dialog small{font-size:12px;display:block;color:var(--muted);font-weight:400}
 .cr .share {padding:22px 25px;background:linear-gradient(112deg,#ffffffed 50%,#f2f8ff);gap:22px}
@@ -59,18 +68,41 @@
 .cr .option{display:flex;gap:13px;align-items:center;border:1px solid #dce5f3;border-radius:12px;padding:15px;cursor:pointer}
 .cr .option:has(:checked){background:#f3f7ff;border-color:#80a4ff}
 .cr .option .tag{margin-left:auto}
-.cr .notice,.cr-dialog .notice{padding:14px 18px;background:#f0f5ff;border-radius:12px;color:#375381;overflow-wrap:anywhere}
-.cr-dialog{position:fixed;margin:auto;inset:0;border:none;padding:24px;border-radius:18px;width:min(500px,93vw);max-height:90dvh;box-shadow:0 18px 80px #1a31562e}
+.cr .notice,.cr-dialog .notice{padding:12px 16px;background:#f0f5ff;border:1px solid #dce7fb;border-radius:12px;color:#324d7d;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.cr .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.cr .steps-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 4px}
+.cr .step-pill{padding:12px 14px;border-radius:12px;background:#f5f8ff;border:1px solid #e1ebfc;font-size:12.5px;color:#475c82;line-height:1.55}
+.cr .step-pill strong{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.cr .promote-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:20px;align-items:start}
+.cr .promote-qr{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;border-radius:16px;background:#f7faff;border:1px solid #dce7fb;text-align:center}
+.cr .promote-qr svg{width:184px;height:184px;display:block;border-radius:10px;background:#fff}
+.cr .code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:#f5f8ff;border:1px solid #d9e6fc;margin:10px 0 14px}
+.cr .code-box code{font-family:inherit;font-size:22px;font-weight:800;letter-spacing:.08em;color:var(--blue)}
+.cr .link-box{padding:11px 14px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;color:#475569;word-break:break-all;margin-bottom:14px}
+.cr .flow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.cr .flow-item{padding:14px 15px;border-radius:14px;background:#f7faff;border:1px solid #e0eafc}
+.cr .flow-item b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:4px}
+.cr .flow-item p{margin:0;font-size:12.5px;line-height:1.6}
+.cr .notice-list{display:grid;gap:10px;margin-top:14px}
+.cr .notice-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 18px;border-radius:14px;background:#f8fbff;border:1px solid #e2ecfc}
+.cr .notice-row b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.cr .notice-row time{font-size:12px;color:var(--muted);white-space:nowrap}
+.cr .apply-layout{max-width:860px}
+.cr .other-id-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cr-dialog{position:fixed;margin:auto;inset:0;border:none;padding:24px;border-radius:18px;width:min(520px,93vw);max-height:90dvh;box-shadow:0 18px 80px #1a31562e}
 .cr-dialog::backdrop{background:#14295655;backdrop-filter:blur(3px)}
 .cr-dialog .info{display:grid;grid-template-columns:auto 1fr;gap:13px 16px;margin:20px 0}
 .cr-dialog dt{color:var(--muted)}
 .cr-dialog dd{margin:0;text-align:right;overflow-wrap:anywhere}
-.cr-dialog .foot,.cr .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;align-items:center}
+.cr-dialog .foot,.cr .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;align-items:center;flex-wrap:wrap}
 .cr-dialog .qr{width:min(236px,100%);margin:16px auto}
 .cr-dialog .qr svg{width:100%}
 .cr-dialog .close-x{font-size:23px;color:#657897}
 .cr-tip{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#1c2c51;color:#fff;padding:11px 20px;border-radius:10px;z-index:1500}
 .cr [hidden],.cr-dialog [hidden]{display:none!important}
+@media(max-width:960px){
+ .cr .promote-grid,.cr .flow-grid,.cr .steps-strip{grid-template-columns:1fr}
+}
 @media(max-width:880px){
  .cr-wrap {padding:88px 16px 34px}.cr .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .cr .divider{display:none}.cr .box{padding:16px}.cr .metric{padding:13px}.cr .share{gap:13px}

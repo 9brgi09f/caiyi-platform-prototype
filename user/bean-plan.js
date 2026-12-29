@@ -1330,22 +1330,14 @@
         '<div class="id-dot ' + (current ? 'active' : 'idle') + '"></div><div class="id-item-body"><div class="id-item-org">' + org + '</div><div class="id-item-type">' + type + '</div></div>' +
         (current ? '<span class="id-item-tag current-tag">当前</span>' : '') + '</a>';
     };
-    var state = rewardState();
     var member = sessionStorage.getItem('userRole')==='member';
-    var mine = member ? ['member','memberMe'] : ['owner','me'];
-    var roleLinks = (state ? state.channels : []).filter(function (c) {
-      return mine.indexOf(c.id)>=0 && c.code;
-    }).map(function (c) {
-      var text = c.role==='个人'?'个人渠道方':'单位渠道方';
-      return '<a class="id-menu-action" href="../channel/index.html?identity='+c.id+'">'+text+' · 渠道看板'+(c.status==='disabled'?'（已停用）':'')+'</a>';
-    }).join('');
     sw.innerHTML = '<div class="id-trigger" tabindex="0" role="button" aria-haspopup="true"><div class="id-avatar">张</div><div class="id-info"><span class="id-org">' +
       (personal ? (member?'王晨':'张敏') : '示例科技有限公司') + '</span><span class="id-type-badge">' + (personal ? '个人用户' : '采购单位') + '</span></div><span class="id-chevron">▾</span></div>' +
       '<div class="id-menu"><div class="id-menu-hd">切换工作台身份</div>' +
       item('org', '示例科技有限公司', '采购单位', !personal) +
       item('personal', member?'王晨':'张敏', '个人用户', personal) +
-      item('', '示例科技有限公司', '开发者', false) + roleLinks +
-      '<div class="id-menu-sep"></div><a class="id-menu-action" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a><a class="id-menu-action" href="help-center.html" target="_blank" rel="noopener">服务中心 ↗</a><a class="id-menu-action" href="../channel/onboard.html">＋ 申请新增身份</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
+      item('', '示例科技有限公司', '开发者', false) +
+      '<div class="id-menu-sep"></div><a class="id-menu-action" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a><a class="id-menu-action" href="help-center.html" target="_blank" rel="noopener">服务中心 ↗</a><a class="id-menu-action" href="register-select.html">＋ 注册新机构类型</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
     if (member) sw.querySelector('.id-avatar').textContent='王';
     if (old) old.replaceWith(sw); else right.appendChild(sw);
     var trig = sw.querySelector('.id-trigger');
