@@ -33,7 +33,7 @@
   function seed() {
     var d = window.SC_DEFAULT;
     if (!d) throw new Error('服务中心默认内容未加载');
-    var st = { version: 2, trialUpdate: 3, contactPair: true, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
+    var st = { version: 2, pricingUpdate: 1, channelUpdate: 1, trialUpdate: 3, contactPair: true, faq: clone(d.faq), docs: clone(d.docs), rules: clone(d.rules), log: [] };
     ['faq', 'docs', 'rules'].forEach(function (s) {
       st[s].groups.forEach(function (g, i) { g.order = i + 1; });
       st[s].items.forEach(function (it, i) {
@@ -53,6 +53,18 @@
       if (raw) {
         var st = JSON.parse(raw);
         if (st && st.version === 2 && st.faq && st.docs && st.rules) {
+          if (!st.channelUpdate) {
+            const old = st.rules.items.find(r => r.id === 'channel');
+            const latest = seed().rules.items.find(r => r.id === 'channel');
+            if (old && !old.versions.some(v=>v.version==='V2.0')) {
+              old.versions.push(latest.versions.find(v=>v.version==='V2.0'));
+              if (old.title==='渠道商合作规则') old.title = old.nav = latest.title;
+            }
+            const beans=st.faq.items.find(r=>r.id==='beans');
+            if (beans?.updatedAt==='2026-11-10 10:00') beans.html=seed().faq.items.find(r=>r.id==='beans').html;
+            st.channelUpdate=1;
+            memory=st; save();
+          }
           if (st.trialUpdate !== 3) {
             const defaults = seed();
             const find = (o, section, id) => o[section].items.find(x => x.id === id);
@@ -80,6 +92,31 @@
             st.contactPair = true;
             memory = st;
             save();
+          }
+          if (!st.pricingUpdate) {
+            const defaults=seed();
+            for(const [section,ids] of [['faq',['pricing','contact']],['docs',['subscription','members','beans','buy']]]){
+              for(const id of ids){
+                const saved=st[section].items.find(x=>x.id===id);
+                if(saved?.updatedAt==='2026-11-10 10:00') saved.html=defaults[section].items.find(x=>x.id===id).html;
+              }
+            }
+            const rule=st.rules.items.find(x=>x.id==='bean-plan');
+            if(rule){
+              const list=defaults.rules.items.find(x=>x.id==='bean-plan').versions;
+              const latest=rule.versions.slice().sort((a,b)=>cmpVer(b.version,a.version))[0];
+              const next=list.find(v=>v.version==='V2.2');
+              if(latest && latest.html==null){
+                latest.html=list.find(v=>v.version==='V2.1').html;
+              }
+              if(latest && cmpVer(latest.version,next.version)>=0){
+                const [major,minor]=parseVer(latest.version);
+                next.version='V'+major+'.'+(minor+1);
+              }
+              rule.versions.push(next);
+            }
+            st.pricingUpdate=1;
+            memory=st;save();
           }
           memory = st; return memory;
         }
@@ -223,19 +260,15 @@
     };
     return '<div class="tbl"><table><thead><tr>' + th + '</tr></thead><tbody>' +
       row(isYear ? '年付价格' : '月付价格', function (p) { return B.money(p.price, 0); }) +
-      row('赠送彩豆', function (p) { return B.fmtInt(p.gift) + '（' + p.ratio + '%）'; }) +
-      row(isYear ? '全年可用彩豆' : '当月可用彩豆', function (p) { return B.fmtInt(p.total); }, true) +
+      row('账号数', function (p) { return p.accounts+' 个'; }) +
+      row('赠送彩豆', function (p) { return B.fmtBeans(p.gift) + '（' + p.ratio + '%）'; }) +
+      row(isYear ? '全年可用彩豆' : '当月可用彩豆', function (p) { return B.fmtBeans(p.total); }, true) +
       (hasGift ? row('另赠智能体', function (p) { return p.giftAgents.length ? esc(B.giftAgentText(p.giftAgents)) : '—'; }) : '') +
       row('适用对象', function (p) { return esc(p.audience || '—'); }) +
       '</tbody></table></div>';
   }
   function boostersTable(B) {
-    var list = B.saleBoosters(B.loadCfg());
-    if (!list.length) return '<p>暂无在售加油包。</p>';
-    return '<div class="tbl"><table><thead><tr><th>档位</th><th>价格</th><th>到账彩豆</th><th>赠送</th></tr></thead><tbody>' +
-      list.map(function (b) {
-        return '<tr><td>' + esc(b.name) + '</td><td>' + B.money(b.price, 0) + '</td><td>' + B.fmtInt(b.total) + '</td><td>' + (b.ratio ? b.ratio + '%' : '—') + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
+    return '<div class="tbl">'+B.boosterTable(B.loadCfg())+'</div>';
   }
   var IMGS = {
     'qr-mp': { src: 'assets/help/qr-mp.jpg', alt: '彩翼官方公众号二维码' }

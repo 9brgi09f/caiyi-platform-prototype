@@ -80,7 +80,8 @@
     const g = giftTimesFn ? giftTimesFn(a.id) : 0;
     const guest = !/^(org|personal|dev)$/.test(sessionStorage.getItem('caiyi.portal.auth')) && !location.pathname.endsWith('agent-list.html');
     let badge = '';
-    if (g > 0) badge = '<span class="free-use">套餐赠送剩余 ' + g + ' 次</span>';
+    if (g === Infinity) badge = '<span class="free-use">套餐有效期内不限量</span>';
+    else if (g > 0) badge = '<span class="free-use">套餐赠送剩余 ' + g + ' 次</span>';
     else if (guest) badge = Trial.rules().count ? '<span class="free-use">新用户免费体验 ' + Trial.rules().count + ' 次 · 7 天有效</span>' : '';
     else {
       const t = Trial.balance(a.id);

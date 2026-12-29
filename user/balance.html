@@ -9,7 +9,7 @@
 <link href="_glass-soft-skin.css" rel="stylesheet"/>
 <script src="../app.js"></script>
 <link href="bean-plan.css" rel="stylesheet"/>
-<script src="bean-plan.js"></script><script src="service-center-content.js"></script><script src="service-center.js"></script>
+<script src="../channel/rewards.js"></script><script src="bean-plan.js"></script><script src="service-center-content.js"></script><script src="service-center.js"></script>
   <style>
     :root{--ink:#172b4d;--blue:#2563eb;--blue-soft:#eff6ff;--bg:#f6f8fc;--line:#e1e9f4;--muted:#708199;--success:#07845b;--warn:#b7791f}.main-content{background:var(--bg);padding:28px 32px 44px}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;padding:24px 27px;border:1px solid #c9dcfb;border-radius:16px;background:linear-gradient(125deg,#fff 0%,#f2f7ff 100%)}.page-head h2{margin:0;color:var(--ink);font-size:24px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px}.panel{border:1px solid var(--line);border-radius:14px;background:#fff}
     .eb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.eb-card{padding:19px;border:1px solid var(--line);border-radius:13px;background:#fff}.eb-card.pool{border-color:#c9dcfb;background:linear-gradient(135deg,#fff,#f1f7ff)}.eb-card .lab{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.eb-card .lab i{width:7px;height:7px;border-radius:50%;background:#93b4f5}.eb-card.pool .lab i{background:#2563eb}.eb-card .num{margin:9px 0 0;color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.5px}.eb-card .num small{font-size:13px;font-weight:600;color:#7d8da2}.eb-card .num.plus{color:#07845b}.eb-card .num.minus{color:#c0392b}.eb-card .foot{margin-top:7px;color:#8494a8;font-size:12px}
@@ -35,7 +35,7 @@
 <div class="warn-body"><div class="warn-state"><span id="warnText"></span></div></div>
 </section>
 <section class="panel ledger-panel">
-<div class="section-head"><h3>彩豆变动明细</h3><div class="ledger-tools"><select id="lgType" aria-label="按业务类型筛选"><option value="all">全部类型</option><option value="plan">套餐购买</option><option value="booster">彩豆加油包</option><option value="gift">免费彩豆</option><option value="consume">智能体消费</option><option value="expire">到期清零</option></select></div></div>
+<div class="section-head"><h3>彩豆变动明细</h3><div class="ledger-tools"><select id="lgType" aria-label="按业务类型筛选"><option value="all">全部类型</option><option value="reward">推广返利与冲正</option><option value="plan">套餐购买</option><option value="booster">彩豆加油包</option><option value="gift">免费彩豆</option><option value="consume">智能体消费</option><option value="expire">到期清零</option></select></div></div>
 <div id="lgRows"></div>
 <div class="lg-empty hide" id="lgEmpty">暂无该类型的变动记录</div>
 <div class="records-footer"><span id="lgCount"></span><div class="pager"><button id="lgPrev" type="button" aria-label="上一页">‹</button><span class="page-current" id="lgCur">1</span><button id="lgNext" type="button" aria-label="下一页">›</button></div></div>
@@ -43,35 +43,52 @@
 </main>
 <script>
 (function(){
-var B=window.BeanPlan, LG_SIZE=6, lgPage=1, lgType='all';
-var GROUP={booster:'booster',recharge:'booster',plan:'plan',login:'gift',consume:'consume',expire:'expire'};
+var B=window.BeanPlan, LG_SIZE=6, lgPage=1, lgType=new URLSearchParams(location.search).get('source')==='reward'?'reward':'all';
+document.getElementById('lgType').value=lgType;
+var GROUP={reward:'reward',booster:'booster',recharge:'booster',plan:'plan',login:'gift',consume:'consume',expire:'expire'};
 function renderTop(){
   var b=B.buckets(), s=B.monthStats(), cfg=B.loadCfg(), personal=B.isPersonal(), acts=B.activePlans();
   var pct=function(v){return b.total>0?(v/b.total*100).toFixed(2)+'%':'0';};
   var freeSub=b.freeExpire+' 到期';
-  var loginLine=personal&&cfg.login&&cfg.login.on?'<span>本月登录赠豆 <b>'+B.fmtInt(s.login)+' / '+cfg.login.cap+'</b></span>':'';
-  document.getElementById('bpBalance').innerHTML='<div class="bp-card-head"><h3>'+B.walletName()+'余额</h3><span class="bp-note">'+(personal?'个人身份专用':'全体成员共用 · 不限子账号数')+'</span></div>'+
+  var loginLine=personal&&cfg.login&&cfg.login.on?'<span>本月登录赠豆 <b>'+B.fmtBeans(s.login)+' / '+cfg.login.cap+'</b></span>':'';
+  document.getElementById('bpBalance').innerHTML='<div class="bp-card-head"><h3>'+B.walletName()+'余额</h3><span class="bp-note">'+(personal?'个人身份专用':'单位账户')+'</span></div>'+
     '<div class="bp-big">'+B.fmt(b.total)+' <small>彩豆</small></div>'+
-    '<div class="bp-bar" aria-hidden="true"><i class="s-free" style="width:'+pct(b.free)+'"></i><i class="s-plan" style="width:'+pct(b.plan)+'"></i><i class="s-recharge" style="width:'+pct(b.recharge)+'"></i></div>'+
+    '<div class="bp-bar" aria-hidden="true"><i class="s-free" style="width:'+pct(b.free)+'"></i><i class="s-plan" style="width:'+pct(b.plan)+'"></i><i class="s-recharge" style="width:'+pct(b.recharge)+'"></i><i class="s-reward" style="width:'+pct(b.reward)+'"></i></div>'+
     '<div class="bp-legend'+(personal?'':' two')+'">'+(personal?'<div><span class="lab"><i class="bp-dot s-free"></i>免费彩豆</span><b>'+B.fmt(b.free)+'</b><em class="'+(b.free>0?'bp-exp':'')+'">'+freeSub+'</em></div>':'')+
     '<div><span class="lab"><i class="bp-dot s-plan"></i>套餐彩豆</span><b>'+B.fmt(b.plan)+'</b><em>'+(b.planExpire?'最早 '+b.planExpire+' 到期':'未购买套餐')+'</em></div>'+
-    '<div><span class="lab"><i class="bp-dot s-recharge"></i>加油包彩豆</span><b>'+B.fmt(b.recharge)+'</b><em>永久有效'+(b.rechargeGift?' · 累计获赠 '+B.fmtInt(b.rechargeGift):'')+'</em></div></div>'+
+    '<div><span class="lab"><i class="bp-dot s-recharge"></i>加油包彩豆</span><b>'+B.fmt(b.recharge)+'</b><em>永久有效'+(b.rechargeGift?' · 累计获赠 '+B.fmtBeans(b.rechargeGift):'')+'</em></div>'+
+    '<div><span class="lab"><i class="bp-dot s-reward"></i>返利彩豆</span><b>'+B.fmt(b.reward)+'</b><em>永久有效 · 最后扣减'+(b.debt?' · 待抵扣 '+B.fmt(b.debt):'')+'</em></div></div>'+
     '<div class="bp-month"><span>本月入账 <b>+'+B.fmt(s.income)+'</b></span><span>本月消费 <b>−'+B.fmt(s.consume)+'</b></span><span>本月成功调用 <b>'+s.calls+' 次</b></span>'+loginLine+'<a href="help-center.html?s=docs&amp;id=subscription" style="margin-left:auto;font-size:13px;color:#2456d4;text-decoration:none">对扣费有疑问？</a></div>';
   var mini=document.getElementById('bpPlanMini');
   if(acts.length){
     var slots=acts.map(function(p){
       return '<div class="bp-plan-slot">'+
-        '<div class="bp-plan-slot-hd"><b>'+B.esc(p.name)+' · '+B.cycleLabel(p.cycle)+'</b><span class="bp-tag'+(p.daysLeft<=30?' warn':'')+'">'+(p.daysLeft<=30?'剩 '+p.daysLeft+' 天':'生效中')+'</span></div>'+
+        '<div class="bp-plan-slot-hd"><b>'+B.esc(p.name)+' · '+B.cycleLabel(p.cycle)+(p.accounts?' · '+p.accounts+' 个账号':'')+'</b><span class="bp-tag'+(p.daysLeft<=30?' warn':'')+'">'+(p.daysLeft<=30?'剩 '+p.daysLeft+' 天':'生效中')+'</span></div>'+
         '<div class="meta">'+p.buyAt+' 至 '+p.expireAt+'</div>'+
-        '<div class="nums"><span>剩余 <b>'+B.fmt(p.remaining)+'</b></span><span>总额 <b>'+B.fmtInt(p.total)+'</b></span></div>'+
+        '<div class="nums"><span>剩余 <b>'+B.fmt(p.remaining)+'</b></span><span>总额 <b>'+B.fmtBeans(p.total)+'</b></span></div>'+
         '<div class="bp-progress"><i style="width:'+Math.max(2,p.remaining/p.total*100).toFixed(1)+'%"></i></div>'+
         '</div>';
     }).join('');
+    var allGifts=B.agentGifts(null,'__all__');
+    var seatBox='';
+    if(!personal){
+      var st=B.seatState('org');
+      var effNames=st.members.filter(function(m){return m.effective;}).map(function(m){return m.name;}).join('、');
+      seatBox='<div class="bp-seat-summary'+(st.overLimit?' warn':'')+'">'+
+        '<div class="bp-seat-summary-hd"><span>套餐使用授权：<b>'+st.used+' / '+st.limit+' 人</b>（含主账号）</span>'+
+        '<button type="button" class="bp-link" id="bpManageSeats">管理授权成员</button></div>'+
+        '<div style="margin-top:4px">'+(st.overLimit
+          ?'已超出当前生效套餐上限 '+st.excessCount+' 人，请移除超席成员后再继续使用。'
+          :'当前生效：'+B.esc(effNames)+'。未授权成员不可使用套餐彩豆及另赠权益。')+'</div></div>';
+    }
     mini.innerHTML='<div class="bp-card-head"><h3>我的套餐</h3><span class="bp-tag">共 '+acts.length+' 份生效</span></div>'+
       '<div class="bp-plan-stack">'+slots+'</div>'+
-      (B.agentGifts().length?'<div class="bp-note" style="margin-top:10px">另赠智能体：'+B.agentGifts().map(function(g){return B.esc(g.name)+' 剩余 '+g.remaining+' 次（'+B.esc(g.expireAt)+' 到期）';}).join('；')+'</div>':'')+
+      seatBox+
+      (allGifts.length?'<div class="bp-note" style="margin-top:10px">另赠智能体：'+allGifts.map(function(g){return B.esc(g.name)+(g.unlimited?' 不限量':' 剩余 '+g.remaining+' 次')+'（'+B.esc(g.expireAt)+' 到期）';}).join('；')+'</div>':'')+
       '<div class="bp-note" style="margin-top:10px">多份套餐按先到期先扣，到期未使用部分清零。</div>'+
-      '<div class="acts"><a class="bp-btn ghost" href="pricing.html?auth='+B.getWs()+'">订阅套餐</a></div>';
+      '<div class="acts"><a class="bp-btn ghost" href="pricing.html?auth='+B.getWs()+'">订阅套餐</a>'+(!personal?'<a class="bp-btn ghost" href="member-list.html">账号管理</a>':'')+'</div>';
+    var seatBtn=document.getElementById('bpManageSeats');
+    if(seatBtn) seatBtn.onclick=function(){B.openSeatModal({onSave:renderAll});};
   } else {
     var st=B.cheapestPlan('year',cfg), stm=B.cheapestPlan('month',cfg);
     var desc=st?'年付最高赠 '+B.maxRatio('year',cfg)+'%（'+B.esc(st.name)+' '+B.money(st.price,0)+'/年起）'+(stm?'；月付 '+B.money(stm.price,0)+'/月起':'')+'，可叠加彩豆加油包。':'暂无在售套餐。';
@@ -86,7 +103,7 @@ function renderLedger(){
     var fl=r.flow,k=B.KIND[fl.kind]||B.KIND.booster,d=r.delta,meta=[fl.time];
     if(fl.orderNo)meta.push('业务单号：'+fl.orderNo);
     if(fl.channel)meta.push(fl.channel);
-    var parts=(fl.kind==='consume'||fl.kind==='expire')?'<div class="lg-parts">'+B.partsText(fl)+'</div>':(fl.kind==='booster'||fl.kind==='plan')&&fl.gift?'<div class="lg-parts">实付 '+B.money(fl.paid,0)+' · 基础 '+B.fmtInt(fl.paid)+' + 赠送 '+B.fmtInt(fl.gift)+' 彩豆</div>':'';
+    var parts=(fl.kind==='consume'||fl.kind==='expire')?'<div class="lg-parts">'+B.partsText(fl)+'</div>':(fl.kind==='booster'||fl.kind==='plan')&&fl.gift?'<div class="lg-parts">实付 '+B.money(fl.paid,0)+' · 基础 '+B.fmtBeans(fl.paid)+' + 赠送 '+B.fmtBeans(fl.gift)+' 彩豆</div>':'';
     return '<div class="lg-row"><div class="lg-icon '+k.cls+'">'+k.icon+'</div><div><div class="lg-title">'+B.esc(B.flowTitle(fl))+'</div><div class="lg-meta">'+B.esc(meta.join(' · '))+'</div>'+parts+
       '<div class="lg-bal">'+B.walletName()+'：<b>'+B.fmt(r.before)+'</b> → <b>'+B.fmt(r.after)+'</b></div></div><div class="lg-amt '+(fl.kind==='expire'?'zero':d>=0?'plus':'minus')+'">'+(d>=0?'+':'−')+B.fmt(Math.abs(d))+' 彩豆</div></div>';
   }).join('');
@@ -102,5 +119,7 @@ document.getElementById('lgNext').onclick=function(){lgPage++;renderLedger();};
 function renderAll(){renderTop();renderLedger();}
 renderAll();
 document.addEventListener('beanplan:change',renderAll);
+window.addEventListener('storage',function(e){if(e.key===Rewards.KEY)renderAll();});
+window.addEventListener('pageshow',function(e){if(e.persisted)renderAll();});
 })();
 </script></body></html>

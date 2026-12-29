@@ -6,6 +6,7 @@
 <title>定价 · 彩翼公共采购智能体协同管理平台</title>
 <link href="bean-plan.css" rel="stylesheet"/>
 <script src="bean-plan.js"></script>
+<script src="topup.js"></script>
 <script src="service-center-content.js"></script>
 <script src="trial.js"></script>
 <script src="service-center.js"></script>
@@ -147,7 +148,7 @@
   .portal-pill:hover{background:rgba(255,255,255,.92);color:#2456d4}
 
   /* 主内容区 */
-  .wrap{flex:1;width:min(1240px,calc(100% - 48px));margin:0 auto;padding:20px 0 60px}
+  .wrap{flex:1;width:min(1340px,calc(100% - 48px));margin:0 auto;padding:20px 0 60px}
 
   .hero{text-align:center;max-width:740px;margin:0 auto 24px}
   .hero-kicker{
@@ -183,11 +184,11 @@
   .cycle-tag{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:750;background:rgba(53,108,246,.12);color:#2456d4}
   .cycle-btn.active .cycle-tag{background:rgba(255,255,255,.22);color:#fff}
 
-  /* 四档套餐网格 */
-  .plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+  /* 套餐对比 */
+  .plans-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch}
   .plan-card{
     position:relative;display:flex;flex-direction:column;
-    padding:24px 22px 22px;border-radius:20px;
+    padding:22px clamp(14px,1.3vw,20px);border-radius:18px;
     background:rgba(255,255,255,.86);
     border:1px solid rgba(255,255,255,.94);
     box-shadow:14px 16px 34px rgba(84,110,168,.10), -6px -6px 18px rgba(255,255,255,.82), inset 0 1px 0 #fff;
@@ -281,57 +282,22 @@
     color:#2456d4;font-size:12px;font-weight:650;
   }
 
-  .boost-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-  .boost-card{
-    position:relative;display:flex;flex-direction:column;gap:6px;
-    padding:20px 22px;border-radius:16px;
-    background:rgba(255,255,255,.92);border:1px solid rgba(164,186,232,.36);
-    transition:transform .16s,border-color .16s,box-shadow .16s;
-  }
-  .boost-card:hover{transform:translateY(-2px);border-color:#84a8f8;box-shadow:0 12px 24px rgba(53,108,246,.10)}
-  .boost-card .b-name{font-size:13px;font-weight:700;color:#5c6e8c}
-  .boost-card .b-price{font-size:28px;font-weight:850;color:#15213c;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .boost-card .b-price small{font-size:15px;font-weight:700;margin-right:2px}
-  .boost-card .b-beans{font-size:14px;font-weight:750;color:#2456d4}
-  .boost-card .b-desc{font-size:12px;color:#73839f;margin:2px 0 12px}
-  .boost-card .b-tag{
-    position:absolute;top:16px;right:16px;padding:3px 10px;border-radius:999px;
-    font-size:11px;font-weight:750;background:#eef4ff;color:#2456d4;
-  }
-  .boost-card .b-tag.warm{background:#fff3e6;color:#b4531a}
-  .boost-card .b-btn{
-    margin-top:auto;height:38px;border-radius:10px;border:1px solid #cddcfb;background:#fff;
-    color:#2456d4;font-size:13px;font-weight:750;cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;transition:all .15s;
-  }
-  .boost-card .b-btn:hover{background:#356cf6;border-color:#356cf6;color:#fff}
-
-  /* 监管 / 区域版定制横幅 */
-  .gov-banner{
-    margin-top:26px;padding:26px 30px;border-radius:22px;
-    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px 32px;
-    border:1px solid rgba(124,160,248,.46);
-    background:linear-gradient(125deg, rgba(238,244,255,.94), rgba(255,255,255,.94) 58%, rgba(232,245,255,.92));
-    box-shadow:14px 16px 34px rgba(53,108,246,.10), -6px -6px 18px rgba(255,255,255,.82);
-  }
-  .gov-info{flex:1 1 460px}
-  .gov-kicker{
-    display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
-    background:rgba(53,108,246,.11);color:#2456d4;font-size:12px;font-weight:750;
-  }
-  .gov-info h3{margin:10px 0 6px;font-size:21px;font-weight:850;color:#15213c}
-  .gov-info p{margin:0;color:#4a5d7c;font-size:14px;line-height:1.7}
-  .gov-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .gov-tags span{
-    padding:5px 11px;border-radius:9px;background:rgba(255,255,255,.92);
-    border:1px solid rgba(154,180,234,.36);color:#324975;font-size:12px;font-weight:650;
-  }
-  .gov-cta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
-  .gov-price{font-size:28px;font-weight:850;color:#2456d4;letter-spacing:-.02em}
-  .gov-price small{font-size:14px;font-weight:650;color:#6c7d99;margin-left:3px}
-  .gov-sub{font-size:12px;color:#6c7d99;margin-bottom:6px}
-
-  /* FAQ */
+  .plan-aud{font-size:12px;line-height:1.6}
+  .plan-perks{align-content:start;gap:9px}
+  .plan-price-row{min-height:36px}
+  .plan-price-row .num{font-size:clamp(28px,2.35vw,34px)}
+  .plan-sub-line{display:block;min-height:55px;font-size:14px;line-height:1.7}
+  .plan-sub-line small{display:block;font-size:13px;color:#637898;font-weight:500}
+  .plan-name .gift-pill{vertical-align:middle;margin-left:7px}
+  .plan-perks .extra{display:grid;gap:5px;padding-top:10px;border-top:1px solid #e8eef9}
+  .extra small{font-weight:600;color:#526b97}
+  .extra span{display:flex;justify-content:space-between;gap:5px;font-size:12px}
+  .extra b{white-space:nowrap;color:#1956d3}
+  .plans-grid{margin-top:10px}
+  @media(min-width:1121px) and (max-width:1230px){.plan-aud{min-height:39px}}
+  @media(max-width:1120px) and (min-width:761px){.plan-card:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;align-items:center}
+    .plan-card:first-child .plan-cta{grid-area:1/2/3/3;margin:0}.plan-card:first-child :is(.plan-divider,.plan-price-row,.plan-aud){display:none}
+    .plan-card:first-child .plan-perks{grid-column:1/-1;grid-template-columns:1fr 1fr}.plan-card:first-child .plan-sub-line{min-height:unset;margin:0}}
   .faq-list{display:grid;gap:10px}
   .faq-item{
     border:1px solid rgba(164,186,232,.34);border-radius:14px;
@@ -399,9 +365,7 @@
     .hero h1{font-size:26px}
     .plans-grid{grid-template-columns:1fr}
     .pt-foot a,.pt-foot span{padding:0 12px}
-    .sec-panel,.gov-banner{padding:20px 18px}
-    .gov-cta{align-items:flex-start;width:100%}
-    .gov-cta .bp-btn{width:100%}
+    .sec-panel{padding:20px 18px}
     .portal-pills-wrap{display:none}
   }
 </style>
@@ -447,15 +411,15 @@
 
 <main class="wrap">
   <section class="hero">
-    <span class="hero-kicker"><i></i>彩豆体系 · 1 彩豆 = ¥1 · 全平台智能体通用</span>
-    <h1>透明定价，按需选用</h1>
-    <p>月付灵活起步，年付更高赠送；企业全员共用彩豆，加油包永久有效、按需叠加。</p>
+    <span class="hero-kicker"><i></i>1 彩豆 = ¥1</span>
+    <h1>选择订阅套餐</h1>
+    <p>各档套餐均可叠加加油包。<a href="#boosters">直接充值彩豆 ↓</a></p>
   </section>
 
   <div class="cycle-switch-wrap">
     <div class="cycle-switch" role="tablist" aria-label="计费周期">
       <button type="button" class="cycle-btn" id="tabMonth" data-cycle="month" role="tab" aria-selected="false">月付</button>
-      <button type="button" class="cycle-btn active" id="tabYear" data-cycle="year" role="tab" aria-selected="true">年付 <span class="cycle-tag" id="yearSaveTag">最高赠 50%</span></button>
+      <button type="button" class="cycle-btn active" id="tabYear" data-cycle="year" role="tab" aria-selected="true">年付 <span class="cycle-tag" id="yearSaveTag">最高赠 60%</span></button>
     </div>
   </div>
 
@@ -466,48 +430,24 @@
     <div class="sec-head">
       <div>
         <h2 id="boosterTitle">彩豆加油包</h2>
-        <p>彩豆不够用时随时补充，与任意套餐叠加使用</p>
-      </div>
-      <div class="sec-tags">
-        <span>永久有效，不过期</span>
-        <span>不限购买次数</span>
-        <span>赠送按档位自动到账</span>
+        <p>按单笔充值金额计算赠送，永久有效，可多次购买。</p>
       </div>
     </div>
-    <div class="boost-cards" id="boostCards"></div>
-  </section>
-
-  <section class="gov-banner" aria-label="监管与区域版">
-    <div class="gov-info">
-      <span class="gov-kicker">监管 / 区域版</span>
-      <h3>为区域与集团采购定制</h3>
-      <p>面向监管单位、集团采购中心及区域平台，按区域项目量定制方案，含监管看板与全部查询类智能体不限次使用，并提供专属部署与服务支持。</p>
-      <div class="gov-tags">
-        <span>监管看板</span>
-        <span>查询类不限次</span>
-        <span>按项目量定制</span>
-        <span>专属部署与服务</span>
-      </div>
-    </div>
-    <div class="gov-cta">
-      <div class="gov-price">¥10万<small>起</small></div>
-      <div class="gov-sub">按区域项目量核定</div>
-      <button type="button" class="bp-btn" id="consultBtn">联系咨询 →</button>
-    </div>
+    <div id="boostCards" class="tu"></div>
   </section>
 
   <section class="sec-panel" aria-labelledby="faqTitle">
     <div class="sec-head">
       <div>
         <h2 id="faqTitle">计费与开票说明</h2>
-        <p>清晰透明的扣减顺序、限购叠加与发票口径</p>
+        <p>套餐权益、彩豆扣减与开票</p>
       </div>
       <button type="button" class="bp-link" data-bp-rules="all">查看完整彩豆规则 →</button>
     </div>
     <div class="faq-list">
       <details class="faq-item">
         <summary>企业购买套餐后，成员账号怎么共用彩豆？</summary>
-        <p>企业主账号或具备充值权限的子账号购买年付、月付套餐及加油包后，到账彩豆自动进入单位账户，企业内全体有权限成员共用，不限制子账号数量。个人身份购买的彩豆仅归个人使用，无法与企业成员共享。</p>
+        <p>单位身份购买的彩豆进入单位账户。套餐包含的账号数见各档权益，充值加油包不增加账号。个人身份购买的彩豆仅归个人使用，无法与企业成员共享。</p>
       </details>
       <details class="faq-item">
         <summary>年付、月付套餐和彩豆加油包可以叠加使用吗？</summary>
@@ -515,7 +455,7 @@
       </details>
       <details class="faq-item">
         <summary>免费版登录赠豆和「新用户免费体验次数」冲突吗？</summary>
-        <p>不冲突，两套权益相互独立。个人身份每日首次登录赠 5 彩豆（每月上限 50，当月有效、月底清零），企业身份登录不赠豆；调用智能体若命中新用户免费体验次数，优先扣减次数，不扣彩豆。</p>
+        <p>不冲突，两套权益相互独立。个人身份每日首次登录赠 5 彩豆（每月上限 50，当月有效、月底清零），企业身份登录不赠豆；调用时先使用对应套餐赠送的智能体权益，再使用免费体验次数，最后扣彩豆。</p>
       </details>
       <details class="faq-item">
         <summary>购买套餐或加油包怎么开票？支持退款吗？</summary>
@@ -535,7 +475,7 @@
       <div class="auth-list">
         <button type="button" class="auth-opt" data-pick-auth="org">
           <span class="auth-opt-av">张</span>
-          <span><div class="auth-opt-title">示例科技有限公司</div><div class="auth-opt-desc">采购单位 · 企业身份（套餐彩豆全员共用）</div></span>
+          <span><div class="auth-opt-title">示例科技有限公司</div><div class="auth-opt-desc">采购单位 · 企业身份（单位彩豆）</div></span>
           <span class="auth-opt-arr">→</span>
         </button>
         <button type="button" class="auth-opt" data-pick-auth="personal">
@@ -721,7 +661,7 @@
   // 四类身份统一路由
   function checkoutUrl(ws, intent){
     if (intent.kind === 'plan') return 'recharge-add.html?ws=' + ws + '&type=plan&cycle=' + intent.cycle + '&tier=' + encodeURIComponent(intent.tier);
-    if (intent.kind === 'booster') return 'recharge-add.html?ws=' + ws + '&type=booster&code=' + encodeURIComponent(intent.code);
+    if (intent.kind === 'booster') return 'recharge-add.html?ws=' + ws + '&type=booster&amount=' + encodeURIComponent(intent.amount);
     return 'index.html?ws=' + ws;
   }
   function routeIntent(intent){
@@ -781,7 +721,6 @@
     var cfg = B.loadCfg();
     var isYear = cycle === 'year';
     var plans = B.salePlans(cycle, cfg);
-    var boosters = B.saleBoosters(cfg);
     var ym = B.maxRatio('year', cfg);
     var vm = B.validityMonths(cycle, cfg);
     var unit = B.cycleUnit(cycle);
@@ -793,72 +732,31 @@
     document.getElementById('tabMonth').classList.toggle('active', !isYear);
     document.getElementById('tabMonth').setAttribute('aria-selected', String(!isYear));
 
-    var loginPerks = (cfg.login && cfg.login.on)
-      ? ck(true, '<b>每日登录赠 ' + cfg.login.beans + ' 彩豆</b><small>每月最多赠 ' + cfg.login.cap + ' 彩豆，当月有效</small>')
-      : ck(true, '<b>个人身份免费注册使用</b><small>随时按需选购加油包或套餐</small>');
-
-    var freeCard =
-      '<article class="plan-card">' +
-        '<h3 class="plan-name">免费版</h3>' +
-        '<p class="plan-aud">个人试用</p>' +
-        '<div class="plan-price-row"><span class="free-word">限时免费</span></div>' +
-        '<div class="plan-sub-line">登录即送彩豆</div>' +
-        '<button type="button" class="plan-cta ghost" data-trial>免费试用</button>' +
-        '<div class="plan-divider"></div>' +
-        '<ul class="plan-perks">' +
-          loginPerks +
-          ck(false, '个人身份即刻体验') +
-          ck(false, Trial.rules().count ? '每个计费智能体可体验 '+Trial.rules().count+' 次，7 天有效' : '可按需购买套餐') +
-          ck(false, '支持随时叠加彩豆加油包') +
-        '</ul>' +
-      '</article>';
-
+    var login = cfg.login;
+    var freeCard = '<article class="plan-card"><h3 class="plan-name">免费版</h3><p class="plan-aud">个人试用</p>'+
+      '<div class="plan-price-row"><span class="free-word">免费</span></div>'+
+      '<div class="plan-sub-line">'+(login.on?'每日登录赠 '+login.beans+' 彩豆<small>每月最多赠 '+login.cap+' 彩豆</small>':'个人账号免费注册')+'</div>'+
+      '<button type="button" class="plan-cta ghost" data-trial>免费试用</button><div class="plan-divider"></div>'+
+      '<ul class="plan-perks">'+ck(false,'1 个账号')+ck(false,'可购买彩豆加油包')+'</ul></article>';
     var paidCards = plans.map(function(p){
-      var seen = {}, rawPerks = [];
-      var pushText = function(t){
-        var k = String(t || '').trim();
-        if (!k || seen[k]) return;
-        seen[k] = 1;
-        rawPerks.push(ck(false, B.esc(k)));
-      };
-      pushText('企业全员共用彩豆，不限子账号数');
-      (p.perks || []).forEach(pushText);
-      pushText('可与' + (isYear ? '月付套餐' : '年付套餐') + '、彩豆加油包叠加使用');
-      pushText('有效期 ' + vm + ' 个月，到期未使用清零');
-      var perks = [
-        ck(true, '<b>赠送 ' + B.fmtInt(p.gift) + ' 彩豆</b>（' + unit + '）<small>含基础 ' + B.fmtInt(p.base) + ' 彩豆，一次性到账</small>')
-      ].concat(p.giftAgents.length ? [ck(true, '<b>另赠' + B.esc(B.giftAgentText(p.giftAgents)) + '</b><small>与套餐同有效期</small>')] : []).concat(rawPerks);
-      return '<article class="plan-card' + (p.hot ? ' hot' : '') + '">' +
-        (p.hot ? '<span class="hot-ribbon">热门推荐</span>' : '') +
-        '<h3 class="plan-name">' + B.esc(p.name) + '</h3>' +
-        '<p class="plan-aud">' + B.esc(p.audience || '适用采购业务团队') + '</p>' +
-        '<div class="plan-price-row"><span class="yen">¥</span><span class="num">' + B.fmtInt(p.price) + '</span><span class="unit">/' + unit + '</span></div>' +
-        '<div class="plan-sub-line"><span class="gift-pill">赠 ' + p.ratio + '%</span><span>' + (isYear ? '年度' : '月度') + '总计 <b>' + B.fmtInt(p.total) + '</b> 彩豆</span></div>' +
-        '<button type="button" class="plan-cta primary" data-buy-plan="' + B.esc(p.tier) + '">立即购买</button>' +
-        '<div class="plan-divider"></div>' +
-        '<ul class="plan-perks">' + perks.join('') + '</ul>' +
-      '</article>';
+      var extras=p.giftAgents.map(function(g){
+        return '<span>'+B.esc(g.name)+'<b>'+(g.unlimited?'不限量':g.times+' 次')+'</b></span>';
+      }).join('');
+      return '<article class="plan-card'+(p.hot?' hot':'')+'">'+
+        (p.hot?'<span class="hot-ribbon">热门推荐</span>':'')+
+        '<h3 class="plan-name">'+B.esc(p.name)+'<span class="gift-pill">赠 '+p.ratio+'%</span></h3>'+
+        '<p class="plan-aud">'+B.esc(p.audience)+'</p>'+
+        '<div class="plan-price-row"><span class="yen">¥</span><span class="num">'+B.fmtInt(p.price)+'</span><span class="unit">/'+unit+'</span></div>'+
+        '<div class="plan-sub-line">到账 <b>'+B.fmtBeans(p.total)+'</b> 彩豆<small>含赠送 '+B.fmtBeans(p.gift)+' 彩豆</small></div>'+
+        '<button type="button" class="plan-cta primary" data-buy-plan="'+B.esc(p.tier)+'">立即购买</button><div class="plan-divider"></div>'+
+        '<ul class="plan-perks">'+ck(false,'<b>'+p.accounts+'</b> 个账号')+ck(false,vm+' 个月有效')+ck(false,'可叠加加油包')+
+        (extras?'<li class="extra"><small>另赠智能体权益</small>'+extras+'</li>':'')+'</ul></article>';
     }).join('');
-
-    document.getElementById('plansGrid').innerHTML = freeCard + paidCards;
-
-    document.getElementById('planFootnote').innerHTML =
-      (isYear ? '年付' : '月付') + '套餐自购买日起 ' + vm + ' 个月有效，到期未使用部分清零；同一自然' + unit + '内限购 ' + lim + ' 次' + (isYear ? '年付' : '月付') + '套餐，可与' + (isYear ? '月付' : '年付') + '套餐、加油包叠加使用。' +
-      ' <button type="button" class="bp-link" data-bp-rules="all">查看完整规则</button>';
-
-    document.getElementById('boosters').hidden = !boosters.length;
-    document.getElementById('boostCards').innerHTML = boosters.map(function(b){
-      var tag = b.ratio ? '<span class="b-tag warm">赠 ' + b.ratio + '%</span>' : '<span class="b-tag">随用随充</span>';
-      var beanTxt = b.gift ? '到账 ' + B.fmtInt(b.total) + ' 彩豆（含赠 ' + B.fmtInt(b.gift) + '）' : '到账 ' + B.fmtInt(b.total) + ' 彩豆';
-      return '<div class="boost-card">' + tag +
-        '<span class="b-name">' + B.esc(b.name) + '</span>' +
-        '<span class="b-price"><small>¥</small>' + B.fmtInt(b.price) + '</span>' +
-        '<span class="b-beans">' + beanTxt + '</span>' +
-        '<span class="b-desc">' + B.esc(b.desc || '永久有效，按需叠加') + '</span>' +
-        '<button type="button" class="b-btn" data-buy-booster="' + B.esc(b.code) + '">立即充值</button>' +
-      '</div>';
-    }).join('');
-
+    document.getElementById('plansGrid').innerHTML=freeCard+paidCards;
+    document.getElementById('planFootnote').innerHTML='同一自然'+unit+'限购 '+lim+' 次'+B.cycleLabel(cycle)+'套餐，可与'+(isYear?'月付':'年付')+'和加油包叠加。套餐到期后，剩余套餐彩豆及另赠权益失效。 <button type="button" class="bp-link" data-bp-rules="all">查看完整规则</button>';
+    mountTopUp(document.getElementById('boostCards'),function(b){
+      routeIntent({kind:'booster',amount:b.price,label:'彩豆加油包 · '+B.money(b.price,0)});
+    });
     var trialBtn = document.querySelector('[data-trial]');
     if (trialBtn) trialBtn.addEventListener('click', function(){ routeIntent({ kind: 'trial', label: '免费版试用' }); });
     document.querySelectorAll('[data-buy-plan]').forEach(function(btn){
@@ -869,14 +767,6 @@
         routeIntent({ kind: 'plan', cycle: cycle, tier: tier, label: p.name + ' · ' + B.cycleLabel(cycle) + '套餐（' + B.money(p.price, 0) + '）' });
       });
     });
-    document.querySelectorAll('[data-buy-booster]').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var code = btn.getAttribute('data-buy-booster');
-        var b = B.boosterDef(code, cfg);
-        if (!b) return;
-        routeIntent({ kind: 'booster', code: code, label: '彩豆加油包 · ' + b.name + '（' + B.money(b.price, 0) + '）' });
-      });
-    });
   }
 
   document.querySelectorAll('.cycle-btn').forEach(function(btn){
@@ -884,11 +774,6 @@
       cycle = btn.dataset.cycle;
       render();
     });
-  });
-  document.getElementById('consultBtn').addEventListener('click', function(){
-    var auth = getAuth();
-    var pre = PROFILES[auth] ? PROFILES[auth].prefill : {};
-    B.openConsult('门户定价页', pre);
   });
   document.getElementById('kfBtn').addEventListener('click', function(){
     ServiceCenter.openContact({ consult: function(){ var p = PROFILES[getAuth()]; B.openConsult('门户 · 联系客服', p ? p.prefill : {}); } });

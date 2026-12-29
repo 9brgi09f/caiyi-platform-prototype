@@ -11,54 +11,38 @@
   var STATE_KEY = 'caiyi.beanplan.v2';
   var CFG_KEY = 'caiyi.beanplan.config.v2';
   var LEADS_KEY = 'caiyi.beanplan.leads.v1';
+  var SEATS_KEY = 'caiyi.beanplan.seats.v1';
+  var MEMBERS_KEY = 'caiyi.org.members.user.v20261129';
   var WS_KEY = 'caiyi.beanplan.ws';
   var TODAY = '2026-11-18';
   var MAX_ON_SALE = 6; // 单周期在售套餐 / 在售加油包上限
   var UPGRADE_ENABLED = false; // 套餐升级本期不做
 
   var DEFAULT_CFG = {
-    cfgVersion: 2,
+    cfgVersion: 3,
     yearValidityMonths: 12,
     monthValidityMonths: 1,
     yearLimitPerNaturalYear: 1,
     monthLimitPerNaturalMonth: 1,
     yearPlans: [
-      {
-        tier: 'basic', name: '基础版', audience: '采购人、供应商', price: 5980, ratio: 30, hot: false, on: true, giftAgents: [],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，按任务灵活扣费', '可与月付套餐、彩豆加油包叠加使用']
-      },
-      {
-        tier: 'pro', name: '专业版', audience: '中型代理机构', price: 39800, ratio: 40, hot: true, on: true,
-        giftAgents: [{ agentId: 'report', name: '采购需求调查报告', times: 1 }],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，高频用量更省', '优先客服响应支持', '可与月付套餐、彩豆加油包叠加使用']
-      },
-      {
-        tier: 'flagship', name: '旗舰版', audience: '大型代理机构 / 集采中心', price: 69800, ratio: 50, hot: false, on: true,
-        giftAgents: [{ agentId: 'report', name: '采购需求调查报告', times: 1 }],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，充足额度保障', '专属客户成功经理服务', '可与月付套餐、彩豆加油包叠加使用']
-      }
+      { tier:'basic', name:'基础版', audience:'采购人、供应商', price:5980, ratio:30, accounts:2, giftAgents:[], hot:false, on:true, perks:[] },
+      { tier:'advanced', name:'高级版', audience:'采购人、供应商', price:19800, ratio:40, accounts:5, hot:false, on:true, perks:[],
+        giftAgents:[{agentId:'bid-check',name:'投标文件检测',times:1}] },
+      { tier:'pro', name:'专业版', audience:'中型代理机构', price:39800, ratio:50, accounts:10, hot:true, on:true, perks:[],
+        giftAgents:[{agentId:'report',name:'采购需求调查报告',times:1},{agentId:'consult',name:'采购智能咨询助手',unlimited:true}] },
+      { tier:'flagship', name:'旗舰版', audience:'大型代理机构、集团采购中心', price:69800, ratio:60, accounts:20, hot:false, on:true, perks:[],
+        giftAgents:[{agentId:'report',name:'采购需求调查报告',times:1},{agentId:'bid-duplicate',name:'投标文件查重',times:1},{agentId:'consult',name:'采购智能咨询助手',unlimited:true}] }
     ],
     monthPlans: [
-      {
-        tier: 'basic', name: '基础版', audience: '采购人、供应商', price: 598, ratio: 10, hot: false, on: true,
-        giftAgents: [],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，按月灵活试用', '可与年付套餐、彩豆加油包叠加使用']
-      },
-      {
-        tier: 'pro', name: '专业版', audience: '中型代理机构', price: 4680, ratio: 20, hot: true, on: true,
-        giftAgents: [],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，高频用量更省', '优先客服响应支持', '可与年付套餐、彩豆加油包叠加使用']
-      },
-      {
-        tier: 'flagship', name: '旗舰版', audience: '大型代理机构 / 集采中心', price: 6680, ratio: 30, hot: false, on: true,
-        giftAgents: [],
-        perks: ['企业全员共用彩豆，不限子账号数', '全部智能体通用，充足额度保障', '专属客户成功经理服务', '可与年付套餐、彩豆加油包叠加使用']
-      }
+      { tier:'basic', name:'基础版', audience:'采购人、供应商', price:598, ratio:10, accounts:3, giftAgents:[], hot:false, on:true, perks:[] },
+      { tier:'advanced', name:'高级版', audience:'采购人、供应商', price:2680, ratio:20, accounts:5, giftAgents:[], hot:false, on:true, perks:[] },
+      { tier:'pro', name:'专业版', audience:'中型代理机构', price:4680, ratio:30, accounts:10, giftAgents:[], hot:true, on:true, perks:[] },
+      { tier:'flagship', name:'旗舰版', audience:'大型代理机构、集团采购中心', price:6680, ratio:40, accounts:20, giftAgents:[], hot:false, on:true, perks:[] }
     ],
     boosters: [
-      { code: 'small', name: '小额包', price: 40, ratio: 0, desc: '轻度尝鲜，随用随充', on: true },
-      { code: 'medium', name: '中额包', price: 100, ratio: 5, desc: '日常高频，最受欢迎', on: true },
-      { code: 'large', name: '大额包', price: 400, ratio: 10, desc: '批量采购，更高赠送', on: true }
+      { code:'small', name:'小额包', min:1, ratio:0 },
+      { code:'medium', name:'中额包', min:300, ratio:5 },
+      { code:'large', name:'大额包', min:500, ratio:10 }
     ],
     login: { on: true, beans: 5, cap: 50 },
     history: [
@@ -67,7 +51,8 @@
         item: '收费方案初始化',
         after: '年付 基础/专业/旗舰（¥5,980 30% · ¥39,800 40% · ¥69,800 50%）；月付 基础/专业/旗舰（¥598 10% · ¥4,680 20% · ¥6,680 30%）；加油包 ¥40(0%) / ¥100(5%) / ¥400(10%)；个人登录赠豆 5/天（月上限 50）',
         by: '管理员'
-      }
+      },
+      {time:'2026-11-18 08:00',item:'套餐与加油包调整',after:'年付、月付各四档。新增高级版、账号数和不限量权益。加油包自选金额，满 300 元赠 5%，满 500 元赠 10%。',by:'管理员'}
     ]
   };
 
@@ -118,6 +103,7 @@
     if (dec === undefined) dec = 2;
     return Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
+  function fmtBeans(n) { return Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2}); }
   function fmtInt(n) { return fmt(n, 0); }
   function money(n, dec) { return '¥' + fmt(n, dec === undefined ? 2 : dec); }
   function esc(s) {
@@ -150,7 +136,14 @@
 
   // ---------- 配置 ----------
   function normalizeCfg(c) {
-    if (!c || c.cfgVersion !== 2 || !Array.isArray(c.yearPlans) || !Array.isArray(c.monthPlans) || !Array.isArray(c.boosters)) {
+    if (c && c.cfgVersion === 2) {
+      // 新价目只替换在售目录，原始配置在保存新版前保留，已购订单和批次不重算。
+      var current=clone(DEFAULT_CFG);
+      if(c.login) current.login=c.login;
+      if(Array.isArray(c.history)) current.history=c.history.concat(current.history.slice(-1));
+      return current;
+    }
+    if (!c || c.cfgVersion !== 3 || !Array.isArray(c.yearPlans) || !Array.isArray(c.monthPlans) || !Array.isArray(c.boosters)) {
       return clone(DEFAULT_CFG);
     }
     if (!c.login) c.login = clone(DEFAULT_CFG.login);
@@ -177,7 +170,7 @@
     return normalizeCfg(clone(DEFAULT_CFG));
   }
   function saveCfg(cfg) {
-    cfg.cfgVersion = 2;
+    cfg.cfgVersion = 3;
     localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
   }
 
@@ -186,7 +179,7 @@
     return cycle === 'month' ? cfg.monthPlans : cfg.yearPlans;
   }
   function planView(p, cycle) {
-    var gift = Math.round(p.price * p.ratio / 100);
+    var gift = p.price * p.ratio / 100;
     return {
       cycle: cycle || p.cycle || 'year',
       tier: p.tier,
@@ -198,7 +191,8 @@
       on: p.on !== false,
       base: p.price,
       gift: gift,
-      total: p.price + gift,
+      total: round2(p.price + gift),
+      accounts: p.accounts,
       perks: Array.isArray(p.perks) ? p.perks.slice() : [],
       giftAgents: normGiftAgents(p.giftAgents)
     };
@@ -206,11 +200,11 @@
   // 套餐赠送的智能体使用次数：[{ agentId, name, times }]
   function normGiftAgents(list) {
     return (Array.isArray(list) ? list : []).filter(function (g) {
-      return g && g.agentId && Number(g.times) > 0;
-    }).map(function (g) { return { agentId: g.agentId, name: g.name || g.agentId, times: Number(g.times) }; });
+      return g && g.agentId && (g.unlimited === true || Number(g.times) > 0);
+    }).map(function (g) { return Object.assign({agentId:g.agentId, name:g.name || g.agentId},g.unlimited ? {unlimited:true} : {times:Number(g.times)}); });
   }
   function giftAgentText(list) {
-    return normGiftAgents(list).map(function (g) { return g.name + ' ' + g.times + ' 次'; }).join('、');
+    return normGiftAgents(list).map(function (g) { return g.name + ' ' + (g.unlimited ? '不限量' : g.times + ' 次'); }).join('、');
   }
   function planDef(cycle, tier, cfg) {
     // 兼容旧签名 planDef(tier, cfg)
@@ -238,33 +232,26 @@
     return salePlans(cycle || 'year', cfg).reduce(function (m, p) { return Math.max(m, p.ratio); }, 0);
   }
 
-  function boosterView(b) {
-    var gift = Math.round(b.price * b.ratio / 100);
-    return {
-      code: b.code,
-      name: b.name,
-      price: b.price,
-      ratio: b.ratio,
-      desc: b.desc || '',
-      on: b.on !== false,
-      base: b.price,
-      gift: gift,
-      total: b.price + gift
-    };
-  }
-  function boosterDef(code, cfg) {
-    cfg = cfg || loadCfg();
-    for (var i = 0; i < cfg.boosters.length; i++) {
-      if (cfg.boosters[i].code === code) return boosterView(cfg.boosters[i]);
-    }
-    return null;
-  }
+  // 每档按单笔全额计赠。传入金额而非档位，前后两次计算均重新匹配区间。
   function saleBoosters(cfg) {
-    cfg = cfg || loadCfg();
-    return cfg.boosters
-      .filter(function (b) { return b.on !== false; })
-      .map(boosterView)
-      .sort(function (a, b) { return a.price - b.price; });
+    var list=(cfg||loadCfg()).boosters.slice().sort(function(a,b){return a.min-b.min;});
+    return list.map(function(t,i){
+      var max=list[i+1]?list[i+1].min-1:null;
+      return Object.assign({},t,{max:max,range:max===null?'¥'+fmtInt(t.min)+' 及以上':'¥'+fmtInt(t.min)+' – '+fmtInt(max)});
+    });
+  }
+  function boosterDef(raw, cfg) {
+    if (!/^[0-9]+$/.test(String(raw))) return null;
+    var price=Number(raw);
+    if(price<1 || !Number.isSafeInteger(price*200)) return null;
+    var tier=saleBoosters(cfg).find(function(t){return price>=t.min && (t.max===null || price<=t.max);});
+    if(!tier) return null;
+    var gift=price*tier.ratio/100;
+    return Object.assign({},tier,{price:price,base:price,gift:gift,total:round2(price+gift),on:true});
+  }
+  function boosterTable(cfg){
+    return '<table class="bp-mini-table"><thead><tr><th>加油包</th><th>单笔充值金额</th><th>赠送比例</th></tr></thead><tbody>'+
+      saleBoosters(cfg).map(function(t){return '<tr><td>'+esc(t.name)+'</td><td>'+t.range+'</td><td>'+(t.ratio?t.ratio+'%':'不赠送')+'</td></tr>';}).join('')+'</tbody></table>';
   }
   function cycleLabel(cycle) { return cycle === 'month' ? '月付' : '年付'; }
   function cycleUnit(cycle) { return cycle === 'month' ? '月' : '年'; }
@@ -308,7 +295,7 @@
         f('2026-11-06 09:18:45', 'consume', { who: '张敏', title: '采购需求分析智能体', orderNo: 'USE20261106091845', planId: P, plan: -12, meta: Object.assign(cm('Token 计费', 'Web', 'none'), { discount: { orig: 24, fold: '5 折', start: '2026-11-01', end: '2026-11-30' } }) })
       ],
       plans: [
-        { id: P, cycle: 'year', tier: 'basic', name: '基础版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, upgrades: [] }
+        { id: P, cycle: 'year', tier: 'basic', name: '基础版', buyAt: '2026-09-01', expireAt: '2027-08-31', price: 5980, ratio: 30, paid: 5980, base: 5980, gift: 1794, total: 7774, accounts: 2, upgrades: [] }
       ],
       orders: [
         { orderNo: P, time: '2026-09-01 10:20:15', who: '李用户', type: 'plan', cycle: 'year', tier: 'basic', title: '基础版 · 年付套餐', paid: 5980, base: 5980, gift: 1794, expireAt: '2027-08-31', channel: '机构对公账户', invoice: 'pending' },
@@ -377,7 +364,7 @@
   function resetAll() {
     memoryState = seed();
     saveState();
-    try { localStorage.removeItem(CFG_KEY); localStorage.removeItem(LEADS_KEY); } catch (_) { /* ignore */ }
+    try { localStorage.removeItem(CFG_KEY); localStorage.removeItem(LEADS_KEY); localStorage.removeItem(SEATS_KEY); } catch (_) { /* ignore */ }
   }
 
   // ---------- 监管/区域版咨询线索 ----------
@@ -474,18 +461,53 @@
   function sortedFlows(a) {
     return a.flows.slice().sort(function (x, y) { return x.time < y.time ? -1 : x.time > y.time ? 1 : 0; });
   }
-  function flowTotal(fl) { return round2(fl.parts.free + fl.parts.plan + fl.parts.recharge); }
+  // 渠道流水只读合并，避免将同一笔返利再次写入订阅订单或本金分摊池。
+  function rewardState() {
+    if (window.Rewards) return window.Rewards.read();
+    return JSON.parse(localStorage.getItem('caiyi.channel.rewards.v1') || 'null');
+  }
+  function withRewards(ws) {
+    var a=acct(ws), state=rewardState(), wallet=ws || getWs();
+    if (!state) return a;
+    if(wallet==='personal' && sessionStorage.getItem('userRole')==='member') wallet='personal:member';
+    var extra=[];
+    state.lines.slice().reverse().forEach(function (line) {
+      if (line.wallet!==wallet || !line.reward) return;
+      var c=state.channels.find(function (item) {return item.id===line.channel;});
+      var fl=f(line.time,'reward',{who:c.name,orderNo:line.id,channel:'消费单 '+line.call+' · 订单 '+line.order,
+        title:line.reverse?'返利冲正':'推广返利'});
+      fl.parts.reward=line.reward/100;
+      extra.push(fl);
+    });
+    state.spent.forEach(function (use) {
+      if (use.wallet!==wallet) return;
+      var fl=f(use.time,'consume',{who:use.who,orderNo:use.call,title:'采购需求分析智能体',meta:cm('按次计费','Web','none')});
+      fl.parts.reward=-use.beans/100;
+      extra.push(fl);
+    });
+    // 已用完返利后发生冲正，差额只抵扣未来返利，不透支其他来源。
+    var net=0;
+    extra.sort(function(x,y){return x.time.localeCompare(y.time);}).forEach(function(fl){
+      var before=Math.max(0,net);
+      net=round2(net+fl.parts.reward);
+      fl.parts.reward=round2(Math.max(0,net)-before);
+      if(net<0) fl.channel+=' · 待抵扣 '+fmt(-net)+' 彩豆';
+    });
+    return Object.assign({},a,{flows:a.flows.concat(extra),debt:Math.max(0,-net)});
+  }
+  function flowTotal(fl) { return round2(fl.parts.free + fl.parts.plan + fl.parts.recharge + (fl.parts.reward || 0)); }
   function planRemaining(a, planId) {
     var s = 0;
     a.flows.forEach(function (fl) { if (fl.planId === planId) s += fl.parts.plan; });
     return round2(s);
   }
   function buckets(ws) {
-    var a = acct(ws);
-    var b = { free: 0, plan: 0, recharge: a.base || 0 };
-    a.flows.forEach(function (fl) { b.free += fl.parts.free; b.plan += fl.parts.plan; b.recharge += fl.parts.recharge; });
+    var a = withRewards(ws);
+    var b = { reward: 0, free: 0, plan: 0, recharge: a.base || 0 };
+    a.flows.forEach(function (fl) { b.free += fl.parts.free; b.plan += fl.parts.plan; b.recharge += fl.parts.recharge; b.reward += fl.parts.reward || 0; });
     b.free = round2(b.free); b.plan = round2(b.plan); b.recharge = round2(b.recharge);
-    b.total = round2(b.free + b.plan + b.recharge);
+    b.reward = round2(b.reward); b.debt=a.debt||0;
+    b.total = round2(b.free + b.plan + b.recharge + b.reward);
     b.rechargeGift = a.flows.reduce(function (n, fl) { return n + ((fl.kind === 'booster' || fl.kind === 'recharge') ? fl.gift || 0 : 0); }, 0);
     b.freeExpire = monthEnd(TODAY);
     var act = activePlans(ws);
@@ -494,7 +516,7 @@
   }
   function isFailed(fl) { return !!(fl.meta && fl.meta.status === '失败'); }
   function ledger(ws, withFailed) {
-    var a = acct(ws);
+    var a = withRewards(ws);
     var bal = a.base || 0;
     var rows = sortedFlows(a).map(function (fl) {
       var before = round2(bal);
@@ -565,6 +587,7 @@
         plain.beans = round2(plain.beans + l.beans); plain.amount = round2(plain.amount + l.amount);
       } else out.push(l);
     });
+    if (fl.parts.reward < 0) out.push({label:'返利彩豆（平台承担）',beans:-fl.parts.reward,amount:-fl.parts.reward,platform:true});
     return out;
   }
   function principalBase(fl) {
@@ -574,7 +597,7 @@
     return ledger(ws, true).filter(function (r) { return r.flow.kind === 'consume'; });
   }
   function monthStats(ws) {
-    var a = acct(ws), m = TODAY.slice(0, 7), s = { income: 0, consume: 0, calls: 0, members: {}, free: 0, login: 0, loginDays: 0 };
+    var a = withRewards(ws), m = TODAY.slice(0, 7), s = { income: 0, consume: 0, calls: 0, members: {}, free: 0, login: 0, loginDays: 0 };
     a.flows.forEach(function (fl) {
       if (fl.time.slice(0, 7) !== m) return;
       var t = flowTotal(fl);
@@ -588,18 +611,202 @@
 
   // 生效套餐列表：按到期日升序（先到期先扣）
   function activePlans(ws) {
-    var a = acct(ws);
+    var a = acct(ws), cfg = loadCfg();
     return a.plans
       .filter(function (p) { return p.expireAt >= TODAY; })
       .map(function (p) {
         var r = planRemaining(a, p.id);
-        return Object.assign({}, p, { remaining: r, used: round2(p.total - r), daysLeft: daysBetween(TODAY, p.expireAt) });
+        var def = planDef(p.cycle || 'year', p.tier, cfg);
+        var acc = Number(p.accounts) || (def ? Number(def.accounts) || 0 : 0);
+        return Object.assign({}, p, { accounts: acc, remaining: r, used: round2(p.total - r), daysLeft: daysBetween(TODAY, p.expireAt) });
       })
       .sort(function (x, y) { return x.expireAt < y.expireAt ? -1 : x.expireAt > y.expireAt ? 1 : 0; });
   }
   function currentPlan(ws) {
     var list = activePlans(ws);
     return list.length ? list[0] : null;
+  }
+
+  // ---------- 套餐账号数与成员授权（单位身份） ----------
+  var DEFAULT_ORG_MEMBERS = [
+    { id: 'owner', name: '李用户', phone: '13800008888', maskedPhone: '138****8888', isOwner: true, roles: [], status: 'active', joinedAt: '2026-08-07', source: '机构主账号' },
+    { id: 'zhang', name: '张敏', phone: '13900001234', maskedPhone: '139****1234', isOwner: false, roles: ['示例岗位 A'], status: 'active', joinedAt: '2026-08-12', source: '单个新增' },
+    { id: 'wang', name: '王晨', phone: '13600005678', maskedPhone: '136****5678', isOwner: false, roles: ['示例岗位 B', '示例岗位 D'], status: 'active', joinedAt: '2026-08-11', source: '单个新增' },
+    { id: 'chen', name: '陈晓', phone: '13700009012', maskedPhone: '137****9012', isOwner: false, roles: ['示例岗位 B'], status: 'active', joinedAt: '2026-08-15', source: '单个新增' },
+    { id: 'wu', name: '吴涛', phone: '13500135009', maskedPhone: '135****5009', isOwner: false, roles: ['采购业务岗'], status: 'disabled', joinedAt: '2026-08-20', source: '单个新增' }
+  ];
+  function orgMembers() {
+    if (window.MemberImportKit && typeof window.MemberImportKit.loadMembers === 'function') {
+      return window.MemberImportKit.loadMembers('user');
+    }
+    try {
+      var raw = localStorage.getItem(MEMBERS_KEY);
+      if (raw) {
+        var list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length) return list;
+      }
+    } catch (_) { /* ignore */ }
+    return clone(DEFAULT_ORG_MEMBERS);
+  }
+  function ownerMember(members) {
+    return (members || orgMembers()).find(function (m) { return m.isOwner; }) || { id: 'owner', name: '李用户', isOwner: true, status: 'active' };
+  }
+  function currentMemberId() {
+    var members = orgMembers();
+    var qm = param('member');
+    if (qm && members.some(function (m) { return m.id === qm; })) return qm;
+    var qr = param('role');
+    try {
+      if (qr === 'owner' || qr === 'member') sessionStorage.setItem('userRole', qr);
+      if (sessionStorage.getItem('userRole') === 'member') return 'wang';
+    } catch (_) {
+      if (qr === 'member') return 'wang';
+    }
+    return ownerMember(members).id;
+  }
+  function planSeatLimit(ws) {
+    ws = ws || getWs();
+    var acts = activePlans(ws);
+    if (!acts.length) return 0;
+    if (isPersonal(ws)) return 1;
+    return acts.reduce(function (m, p) { return Math.max(m, Number(p.accounts) || 0); }, 0);
+  }
+  function loadRawSeatIds() {
+    try {
+      var raw = localStorage.getItem(SEATS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.map(String);
+      }
+    } catch (_) { /* ignore */ }
+    return ['owner', 'zhang'];
+  }
+  function seatState(ws) {
+    ws = ws || getWs();
+    var members = orgMembers();
+    var owner = ownerMember(members);
+    var limit = planSeatLimit(ws);
+    if (isPersonal(ws)) {
+      return {
+        personal: true, limit: limit, used: limit ? 1 : 0, effectiveUsed: limit ? 1 : 0,
+        remaining: 0, overLimit: false, excessCount: 0,
+        authorizedIds: limit ? ['personal'] : [], effectiveIds: limit ? ['personal'] : [], members: []
+      };
+    }
+    var memberMap = {};
+    members.forEach(function (m) { memberMap[m.id] = m; });
+    var raw = loadRawSeatIds();
+    var seen = {}, authorizedIds = [];
+    if (limit > 0 && owner && memberMap[owner.id]) {
+      seen[owner.id] = true;
+      authorizedIds.push(owner.id);
+    }
+    raw.forEach(function (id) {
+      var m = memberMap[id];
+      if (!m || seen[id] || m.status === 'disabled') return;
+      if (limit === 0 && !m.isOwner) return;
+      seen[id] = true;
+      authorizedIds.push(id);
+    });
+    if (limit === 0) authorizedIds = [];
+    var effectiveIds = authorizedIds.slice(0, limit);
+    var effSet = {};
+    effectiveIds.forEach(function (id) { effSet[id] = true; });
+    var authSet = {};
+    authorizedIds.forEach(function (id) { authSet[id] = true; });
+    var rows = members.map(function (m) {
+      var auth = !!authSet[m.id];
+      var eff = !!effSet[m.id];
+      return Object.assign({}, m, { authorized: auth, effective: eff, excess: auth && !eff });
+    });
+    var acts = activePlans('org');
+    var topPlan = acts.reduce(function (best, p) {
+      return !best || (Number(p.accounts) || 0) > (Number(best.accounts) || 0) ? p : best;
+    }, null);
+    return {
+      personal: false,
+      limit: limit,
+      topPlan: topPlan,
+      used: authorizedIds.length,
+      effectiveUsed: effectiveIds.length,
+      remaining: Math.max(0, limit - authorizedIds.length),
+      overLimit: authorizedIds.length > limit,
+      excessCount: Math.max(0, authorizedIds.length - limit),
+      authorizedIds: authorizedIds,
+      effectiveIds: effectiveIds,
+      members: rows
+    };
+  }
+  function saveSeatAuth(ids) {
+    var members = orgMembers();
+    var owner = ownerMember(members);
+    var limit = planSeatLimit('org');
+    if (limit <= 0) throw new Error('当前单位暂无生效套餐，无需配置套餐授权');
+    var memberMap = {};
+    members.forEach(function (m) { memberMap[m.id] = m; });
+    var next = [owner.id], seen = {};
+    seen[owner.id] = true;
+    (Array.isArray(ids) ? ids : []).forEach(function (rawId) {
+      var id = String(rawId || '');
+      if (!id || seen[id]) return;
+      var m = memberMap[id];
+      if (!m) throw new Error('所选成员不存在，请刷新后重试');
+      if (m.status === 'disabled') throw new Error('成员「' + m.name + '」已停用，不可授予套餐席位');
+      seen[id] = true;
+      next.push(id);
+    });
+    if (next.length > limit) {
+      throw new Error('最多可授权 ' + limit + ' 个账号（含主账号），当前已选 ' + next.length + ' 个');
+    }
+    try { localStorage.setItem(SEATS_KEY, JSON.stringify(next)); }
+    catch (_) { throw new Error('套餐授权保存失败，请重试'); }
+    if (typeof document !== 'undefined' && document.dispatchEvent && typeof CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('beanplan:seats'));
+      document.dispatchEvent(new CustomEvent('beanplan:change'));
+    }
+    return seatState('org');
+  }
+  function releaseSeat(memberId) {
+    var members = orgMembers();
+    var owner = ownerMember(members);
+    if (!memberId || memberId === owner.id) return false;
+    var raw = loadRawSeatIds();
+    var next = raw.filter(function (id) { return id !== memberId; });
+    if (next.length === raw.length) return false;
+    try { localStorage.setItem(SEATS_KEY, JSON.stringify(next)); } catch (_) { return false; }
+    if (typeof document !== 'undefined' && document.dispatchEvent && typeof CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('beanplan:seats'));
+      document.dispatchEvent(new CustomEvent('beanplan:change'));
+    }
+    return true;
+  }
+  function canUsePlan(memberId, ws) {
+    ws = ws || getWs();
+    if (isPersonal(ws)) {
+      var has = activePlans('personal').length > 0;
+      return { allowed: has, reason: has ? '' : 'no_plan', limit: has ? 1 : 0, member: { id: 'personal', name: '张敏' } };
+    }
+    var st = seatState('org');
+    var id = memberId || currentMemberId();
+    var m = st.members.find(function (x) { return x.id === id; }) || null;
+    if (!st.limit) return { allowed: false, reason: 'no_plan', limit: 0, member: m, state: st };
+    if (m && m.status === 'disabled') return { allowed: false, reason: 'disabled', limit: st.limit, member: m, state: st };
+    if (st.effectiveIds.indexOf(id) >= 0) return { allowed: true, reason: '', limit: st.limit, member: m, state: st };
+    if (st.authorizedIds.indexOf(id) >= 0) return { allowed: false, reason: 'over_limit', limit: st.limit, member: m, state: st };
+    return { allowed: false, reason: 'unauthorized', limit: st.limit, member: m, state: st };
+  }
+  function availableBeans(ws, memberId) {
+    ws = ws || getWs();
+    var b = buckets(ws);
+    if (isPersonal(ws)) {
+      return { total: b.total, plan: b.plan, excludedPlan: 0, nonPlan: round2(b.free + b.recharge + b.reward), canUsePlan: activePlans('personal').length > 0 };
+    }
+    var access = canUsePlan(memberId, 'org');
+    var nonPlan = round2(b.recharge + b.reward);
+    if (access.allowed) {
+      return { total: b.total, plan: b.plan, excludedPlan: 0, nonPlan: nonPlan, canUsePlan: true, access: access };
+    }
+    return { total: nonPlan, plan: 0, excludedPlan: b.plan, nonPlan: nonPlan, canUsePlan: false, access: access };
   }
 
   // 限购校验：同一自然年内限购 1 次年付套餐；同一自然月内限购 1 次月付套餐
@@ -641,12 +848,12 @@
     var plan = {
       id: no, cycle: cycle, tier: tier, name: def.name, buyAt: TODAY, expireAt: exp,
       price: def.price, ratio: def.ratio, paid: def.price, base: def.base, gift: def.gift, total: def.total, upgrades: [],
-      giftAgents: def.giftAgents
+      accounts:def.accounts, giftAgents: def.giftAgents
     };
     a.plans.push(plan);
     a.agentGifts = a.agentGifts || [];
     def.giftAgents.forEach(function (g) {
-      a.agentGifts.push({ agentId: g.agentId, name: g.name, times: g.times, used: 0, orderNo: no, planName: def.name + cycleLabel(cycle) + '套餐', expireAt: exp });
+      a.agentGifts.push({ agentId: g.agentId, name: g.name, times: g.times, unlimited:!!g.unlimited, used: 0, orderNo: no, planName: def.name + cycleLabel(cycle) + '套餐', expireAt: exp });
     });
     a.flows.push(f(t, 'plan', {
       who: who(ws), title: def.name, cycle: cycle, orderNo: no, channel: channel,
@@ -656,7 +863,7 @@
       orderNo: no, time: t, who: who(ws), type: 'plan', cycle: cycle, tier: tier,
       title: def.name + ' · ' + cycleLabel(cycle) + '套餐',
       paid: def.price, base: def.base, gift: def.gift, expireAt: exp, channel: channel, invoice: 'pending',
-      giftAgents: def.giftAgents, rulesVersion: rulesVersion()
+      accounts:def.accounts, giftAgents: def.giftAgents, rulesVersion: rulesVersion()
     };
     a.orders.unshift(o);
     return saveState() ? o : null;
@@ -667,29 +874,35 @@
     var v = SC && SC.currentVersion ? SC.currentVersion('bean-plan') : null;
     return v ? v.version : '';
   }
-  // 有效期内、尚有剩余的套餐赠送次数，按到期日先后
-  function agentGifts(ws) {
+  // 有效期内、尚有剩余的套餐赠送次数，按到期日先后；单位身份按套餐授权成员生效
+  function agentGifts(ws, memberId) {
+    ws = ws || getWs();
+    if (!isPersonal(ws) && memberId !== '__all__' && !canUsePlan(memberId, 'org').allowed) return [];
     var a = acct(ws);
-    return (a.agentGifts || []).filter(function (g) { return g.expireAt >= TODAY && g.times - (g.used || 0) > 0; })
-      .map(function (g) { return Object.assign({}, g, { remaining: g.times - (g.used || 0) }); })
+    return (a.agentGifts || []).filter(function (g) { return g.expireAt >= TODAY && (g.unlimited || g.times - (g.used || 0) > 0); })
+      .map(function (g) { return Object.assign({}, g, { remaining: g.unlimited ? Infinity : g.times - (g.used || 0) }); })
       .sort(function (x, y) { return x.expireAt < y.expireAt ? -1 : x.expireAt > y.expireAt ? 1 : 0; });
   }
-  function agentGiftTimes(agentId, ws) {
-    return agentGifts(ws).filter(function (g) { return g.agentId === agentId; })
+  function agentGiftTimes(agentId, ws, memberId) {
+    return agentGifts(ws, memberId).filter(function (g) { return g.agentId === agentId; })
       .reduce(function (n, g) { return n + g.remaining; }, 0);
   }
-  function useAgentGift(agentId, ws) {
-    var a = loadState(true)[ws || getWs()];
-    var next = agentGifts(ws).find(function (g) { return g.agentId === agentId; });
+  function useAgentGift(agentId, ws, memberId) {
+    ws = ws || getWs();
+    if (!isPersonal(ws) && !canUsePlan(memberId, 'org').allowed) return false;
+    var a = loadState(true)[ws];
+    var choices=agentGifts(ws, memberId).filter(function(g){return g.agentId===agentId;});
+    if(choices.some(function(g){return g.unlimited;})) return true;
+    var next=choices[0];
     if (!next) return false;
     var gift = a.agentGifts.find(function (g) { return g.agentId === agentId && g.orderNo === next.orderNo; });
     gift.used = (gift.used || 0) + 1;
     if (!saveState()) { gift.used--; throw Error('未能保存赠送次数，请重试'); }
     return true;
   }
-  function createBooster(code, channel) {
+  function createBooster(amount, channel) {
     var ws = getWs(), a = loadState(true)[ws], cfg = loadCfg();
-    var def = boosterDef(code, cfg);
+    var def = boosterDef(amount, cfg);
     if (!def || !def.on) return null;
     var no = orderNo('RB'), t = stamp();
     a.flows.push(f(t, 'booster', {
@@ -697,7 +910,7 @@
       recharge: def.total, gift: def.gift, paid: def.price
     }));
     var o = {
-      orderNo: no, time: t, who: who(ws), type: 'booster', boosterCode: def.code,
+      orderNo: no, time: t, who: who(ws), type: 'booster', boosterCode: def.code, ratio:def.ratio, min:def.min, max:def.max,
       title: def.name + '（加油包）',
       paid: def.price, base: def.base, gift: def.gift, channel: channel, invoice: 'pending', rulesVersion: rulesVersion()
     };
@@ -844,6 +1057,7 @@
 
   // ---------- 通用 UI 文案与弹窗 ----------
   var KIND = {
+    reward: { icon: '返', cls: 'in', label: '推广返利' },
     booster: { icon: '加', cls: 'in', label: '彩豆加油包' },
     recharge: { icon: '充', cls: 'in', label: '单次充值' },
     plan: { icon: '套', cls: 'plan', label: '套餐购买' },
@@ -851,9 +1065,10 @@
     consume: { icon: '消', cls: 'out', label: '智能体消费' },
     expire: { icon: '期', cls: 'exp', label: '到期清零' }
   };
-  var PART_LABEL = { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆' };
+  var PART_LABEL = { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆', reward: '返利彩豆' };
   function flowTitle(fl) {
     switch (fl.kind) {
+      case 'reward': return fl.title + ' · 渠道方名称　' + fl.who;
       case 'booster': return '购买' + (fl.title || '加油包') + ' · ' + fl.who;
       case 'recharge': return '单次充值 · ' + fl.who;
       case 'plan': return '购买' + fl.title + cycleLabel(fl.cycle) + '套餐 · ' + fl.who;
@@ -864,7 +1079,7 @@
   }
   function partsText(fl) {
     var out = [];
-    ['free', 'plan', 'recharge'].forEach(function (k) {
+    ['free', 'plan', 'recharge', 'reward'].forEach(function (k) {
       var v = fl.parts[k];
       if (v) out.push(PART_LABEL[k] + ' ' + (v > 0 ? '+' : '−') + fmt(Math.abs(v)));
     });
@@ -887,26 +1102,24 @@
     var ySale = salePlans('year', cfg), mSale = salePlans('month', cfg), bSale = saleBoosters(cfg);
     var planTable = function (list, unit) {
       var hasGift = list.some(function (v) { return v.giftAgents.length; });
-      return '<table class="bp-mini-table"><thead><tr><th>档位</th><th>价格 / ' + unit + '</th><th>赠送比例</th><th>总彩豆</th>' + (hasGift ? '<th>另赠智能体</th>' : '') + '</tr></thead><tbody>' +
+      return '<table class="bp-mini-table"><thead><tr><th>档位</th><th>价格 / ' + unit + '</th><th>赠送比例</th><th>总彩豆</th><th>账号数</th>' + (hasGift ? '<th>另赠智能体</th>' : '') + '</tr></thead><tbody>' +
         list.map(function (v) {
-          return '<tr><td>' + esc(v.name) + '</td><td>' + money(v.price, 0) + '</td><td>' + v.ratio + '%（+' + fmtInt(v.gift) + '）</td><td>' + fmtInt(v.total) + '</td>' +
+          return '<tr><td>' + esc(v.name) + '</td><td>' + money(v.price, 0) + '</td><td>' + v.ratio + '%（+' + fmtBeans(v.gift) + '）</td><td>' + fmtBeans(v.total) + '</td><td>' + v.accounts + '</td>' +
             (hasGift ? '<td>' + (v.giftAgents.length ? esc(giftAgentText(v.giftAgents)) : '—') + '</td>' : '') + '</tr>';
         }).join('') + '</tbody></table>';
     };
-    var boostTable = '<table class="bp-mini-table"><thead><tr><th>加油包</th><th>价格</th><th>赠送</th><th>到账彩豆</th></tr></thead><tbody>' +
-      bSale.map(function (b) {
-        return '<tr><td>' + esc(b.name) + '</td><td>' + money(b.price, 0) + '</td><td>' + (b.ratio ? '赠 ' + b.ratio + '%（+' + fmtInt(b.gift) + '）' : '无赠送') + '</td><td>' + fmtInt(b.total) + '</td></tr>';
-      }).join('') + '</tbody></table>';
+    var boostTable = boosterTable(cfg);
     return '' +
-      '<section><h4>兑换与共用</h4><p>1 元 = 1 彩豆，所有智能体共用彩豆、按任务扣费。企业购买的套餐与加油包彩豆全员共用，不限制子账号数量。</p></section>' +
+      '<section><h4>兑换与共用</h4><p>1 元 = 1 彩豆，所有智能体共用彩豆、按任务扣费。免费版含 1 个账号；个人购买套餐仅限本人使用。单位套餐按所选档位核定可使用套餐权益的账号数（含主账号），需在「账号管理」或「彩豆管理」中为子账号授权。</p></section>' +
+      '<section><h4>账号数与成员授权</h4><p>单位套餐账号数限制可使用套餐彩豆与另赠智能体权益的成员总数（含主账号，主账号默认占 1 席不可取消），不限制单位创建子账号。多份套餐同时生效时，席位上限取生效套餐中的最高账号数；若高档位到期导致已授权人数超过上限，超出席位的成员暂不可使用套餐直至主账号调整。未获授权的子账号仍可使用本人免费体验次数及单位加油包、返利彩豆；成员停用时自动释放所占席位。</p></section>' +
       (ySale.length ? '<section><h4>年付套餐</h4>' + planTable(ySale, '年') + '<p>一次性到账，自购买日起 ' + cfg.yearValidityMonths + ' 个月有效，到期未使用部分清零。同一自然年内限购 ' + cfg.yearLimitPerNaturalYear + ' 次年付套餐，可与月付套餐、加油包叠加使用。</p></section>' : '') +
       (mSale.length ? '<section><h4>月付套餐</h4>' + planTable(mSale, '月') + '<p>一次性到账，自购买日起 ' + cfg.monthValidityMonths + ' 个月有效，到期未使用部分清零。同一自然月内限购 ' + cfg.monthLimitPerNaturalMonth + ' 次月付套餐，可与年付套餐、加油包叠加使用。</p></section>' : '') +
-      (bSale.length ? '<section><h4>彩豆加油包</h4>' + boostTable + '<p>永久有效、不过期，不限购买次数与时间，可与任意套餐叠加使用。</p></section>' : '') +
+      (bSale.length ? '<section><h4>彩豆加油包</h4>' + boostTable + '<p>自选正整数元，按单笔全额赠送，彩豆保留两位小数。永久有效，不限购买次数，可与任意套餐叠加。</p></section>' : '') +
       (personal && cfg.login && cfg.login.on ? '<section><h4>免费彩豆（仅个人身份）</h4><p>每日首次登录赠送 ' + cfg.login.beans + ' 彩豆，每月最多 ' + cfg.login.cap + ' 彩豆，当月有效、月底清零；可用于全部智能体，已购套餐的个人用户同样享有；企业身份不赠豆。</p></section>' : '') +
-      '<section><h4>扣减顺序</h4><p>' + (personal ? '免费彩豆 → ' : '') + '套餐彩豆（月付 / 年付按先到期先扣）→ 加油包彩豆（按入账先后）。调用智能体时优先使用该智能体的套餐赠送次数（与套餐同有效期），其次是新用户免费体验次数，二者都不扣彩豆。</p></section>' +
+      '<section><h4>扣减顺序</h4><p>' + (personal ? '免费彩豆 → ' : '') + '套餐彩豆（月付 / 年付按先到期先扣）→ 加油包彩豆（按入账先后）→ 返利彩豆（永久有效）。调用智能体时优先使用对应的套餐不限量权益或赠送次数（与套餐同有效期），其次是新用户免费体验次数，二者都不扣彩豆。</p></section>' +
       '<section><h4>开票</h4><p>只对购买套餐和加油包的订单开票：按实付金额开具税率 6% 的增值税发票，售价已含税，发票内容为“信息技术服务费”。赠送彩豆' + (personal ? '和免费彩豆' : '') + '不计入开票金额，消费彩豆不再开票。</p></section>' +
       '<section><h4>开发者分账</h4><p>消费套餐彩豆或加油包彩豆时，按来源批次“未分摊实付 ÷ 未使用彩豆”逐笔折算分账基数；赠送彩豆' + (personal ? '和免费彩豆' : '') + '不参与分账。</p></section>' +
-      '<section><h4>退款与账户归属</h4><p>套餐彩豆与加油包彩豆一经支付生效后，不支持退款、提现或转入其他账户。企业身份购买的彩豆全员共用；个人身份购买的彩豆仅限个人账户使用，无法与企业成员共享。</p></section>';
+      '<section><h4>退款与账户归属</h4><p>套餐彩豆与加油包彩豆一经支付生效后，不支持退款、提现或转入其他账户。单位身份购买的彩豆归单位；个人身份购买的彩豆仅限个人账户使用，无法与企业成员共享。</p></section>';
   }
 
   // 服务中心页面地址（工作台、门户在 user/ 下；运营端等其他目录走 ../user/）
@@ -986,13 +1199,119 @@
     var first = form.querySelector('input'); if (first) first.focus();
   }
 
+  // 单位套餐成员授权弹窗（彩豆管理与账号管理共用）
+  function openSeatModal(opts) {
+    opts = opts || {};
+    var old = document.getElementById('bpSeatsModal');
+    if (old) old.remove();
+    var st = seatState('org');
+    if (!st.limit) {
+      toast('<span><b>暂无生效中的单位套餐</b><small>购买年付或月付套餐后可配置授权成员</small></span>', 'err');
+      return;
+    }
+    var selected = {};
+    st.authorizedIds.forEach(function (id) { selected[id] = true; });
+    var wrap = document.createElement('div');
+    wrap.id = 'bpSeatsModal';
+    wrap.className = 'bp-modal';
+    var topLabel = st.topPlan ? st.topPlan.name + ' · ' + cycleLabel(st.topPlan.cycle) + '（' + st.limit + ' 个账号）' : st.limit + ' 个账号';
+    wrap.innerHTML =
+      '<div class="bp-modal-mask" data-close></div>' +
+      '<div class="bp-modal-card bp-seat-card" role="dialog" aria-modal="true" aria-labelledby="bpSeatTitle">' +
+        '<div class="bp-modal-head">' +
+          '<div><h3 id="bpSeatTitle">管理套餐授权成员</h3><small class="bp-seat-sub">当前席位上限：' + esc(topLabel) + '</small></div>' +
+          '<button type="button" class="bp-modal-x" aria-label="关闭" data-close>×</button>' +
+        '</div>' +
+        '<div class="bp-modal-body">' +
+          '<div class="bp-seat-bar">' +
+            '<span class="bp-seat-quota">已选 <b id="bpSeatCount">0</b> / ' + st.limit + ' 人（含主账号）</span>' +
+            '<span class="bp-seat-hint" id="bpSeatHint"></span>' +
+          '</div>' +
+          (st.overLimit ? '<div class="bp-seat-warn" role="alert">当前已授权 ' + st.used + ' 人，超出当前生效套餐上限 ' + st.limit + ' 人。请先取消 ' + st.excessCount + ' 名成员再保存。</div>' : '') +
+          '<p class="bp-seat-desc">主账号默认占用 1 席不可取消。仅获授权成员可使用套餐彩豆与另赠智能体权益；未授权成员仍可使用单位加油包与返利彩豆。</p>' +
+          '<div class="bp-seat-list" id="bpSeatList"></div>' +
+          '<div class="bp-err" id="bpSeatErr" role="alert" hidden></div>' +
+          '<div class="bp-lead-actions">' +
+            '<button type="button" class="bp-btn ghost" data-close>取消</button>' +
+            '<button type="button" class="bp-btn" id="bpSeatSave">保存授权</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    function renderList() {
+      var listEl = wrap.querySelector('#bpSeatList');
+      var selIds = Object.keys(selected).filter(function (k) { return selected[k]; });
+      var full = selIds.length >= st.limit;
+      wrap.querySelector('#bpSeatCount').textContent = String(selIds.length);
+      var hintEl = wrap.querySelector('#bpSeatHint');
+      if (selIds.length > st.limit) {
+        hintEl.textContent = '超出上限 ' + (selIds.length - st.limit) + ' 人';
+        hintEl.className = 'bp-seat-hint over';
+      } else if (full) {
+        hintEl.textContent = '席位已满';
+        hintEl.className = 'bp-seat-hint full';
+      } else {
+        hintEl.textContent = '还可授权 ' + (st.limit - selIds.length) + ' 人';
+        hintEl.className = 'bp-seat-hint';
+      }
+      listEl.innerHTML = st.members.map(function (m) {
+        var checked = !!selected[m.id];
+        var isOff = m.status === 'disabled';
+        var lockOff = isOff || (!checked && full && !m.isOwner);
+        var badge = m.isOwner ? '<span class="bp-seat-tag main">主账号 · 默认占席</span>'
+          : isOff ? '<span class="bp-seat-tag off">已停用</span>'
+          : m.excess && checked ? '<span class="bp-seat-tag warn">超席暂停</span>'
+          : m.status === 'pending' ? '<span class="bp-seat-tag wait">待首次登录</span>'
+          : '<span class="bp-seat-tag ok">已激活</span>';
+        var sub = [m.maskedPhone || m.phone || ''].concat(m.isOwner ? ['机构主账号'] : (m.roles || [])).filter(Boolean).join(' · ');
+        return '<label class="bp-seat-row' + (checked ? ' on' : '') + (isOff ? ' off' : '') + (m.isOwner ? ' owner' : '') + '">' +
+          '<input type="checkbox" value="' + esc(m.id) + '"' + (checked ? ' checked' : '') + (m.isOwner || lockOff ? ' disabled' : '') + '/>' +
+          '<span class="bp-seat-av">' + esc((m.name || '?').slice(0, 1)) + '</span>' +
+          '<span class="bp-seat-info"><b>' + esc(m.name) + '</b><small>' + esc(sub) + '</small></span>' +
+          badge +
+          '</label>';
+      }).join('');
+      listEl.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          wrap.querySelector('#bpSeatErr').hidden = true;
+          if (cb.checked) selected[cb.value] = true;
+          else delete selected[cb.value];
+          renderList();
+        });
+      });
+    }
+
+    renderList();
+    function close() { wrap.remove(); }
+    wrap.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) close(); });
+    document.addEventListener('keydown', function onKey(e) {
+      if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
+    });
+    wrap.querySelector('#bpSeatSave').addEventListener('click', function () {
+      var errEl = wrap.querySelector('#bpSeatErr');
+      errEl.hidden = true;
+      var ids = Object.keys(selected).filter(function (k) { return selected[k]; });
+      try {
+        var updated = saveSeatAuth(ids);
+        close();
+        toast('<span><b>套餐成员授权已更新</b><small>当前已授权 ' + updated.used + ' / ' + updated.limit + ' 人（含主账号）</small></span>');
+        if (typeof opts.onSave === 'function') opts.onSave(updated);
+      } catch (err) {
+        errEl.hidden = false;
+        errEl.textContent = err.message;
+      }
+    });
+    var x = wrap.querySelector('.bp-modal-x'); if (x) x.focus();
+  }
+
   // 运营端彩豆规则摘要（用于 rules-list.html 动态展示）
   function configSummary(cfg) {
     cfg = cfg || loadCfg();
     var ys = salePlans('year', cfg), ms = salePlans('month', cfg), bs = saleBoosters(cfg);
     var yTxt = ys.length ? '年付 ' + ys.length + ' 档（最高赠 ' + maxRatio('year', cfg) + '%，' + cfg.yearValidityMonths + ' 个月）' : '暂无在售年付';
     var mTxt = ms.length ? '月付 ' + ms.length + ' 档（最高赠 ' + maxRatio('month', cfg) + '%，' + cfg.monthValidityMonths + ' 个月）' : '暂无在售月付';
-    var bTxt = bs.length ? '加油包 ' + bs.map(function (b) { return '¥' + fmtInt(b.price) + (b.ratio ? '(+' + b.ratio + '%)' : ''); }).join(' / ') : '暂无加油包';
+    var bTxt = bs.length ? '加油包 ' + bs.map(function (b) { return b.range + (b.ratio ? '赠' + b.ratio + '%' : '不赠'); }).join(' / ') : '暂无加油包';
     var lTxt = cfg.login && cfg.login.on ? '个人登录赠豆 ' + cfg.login.beans + '/天（月上限 ' + cfg.login.cap + '）' : '登录赠豆关闭';
     return '1元=1彩豆；' + yTxt + '；' + mTxt + '；' + bTxt + '；' + lTxt;
   }
@@ -1011,13 +1330,23 @@
         '<div class="id-dot ' + (current ? 'active' : 'idle') + '"></div><div class="id-item-body"><div class="id-item-org">' + org + '</div><div class="id-item-type">' + type + '</div></div>' +
         (current ? '<span class="id-item-tag current-tag">当前</span>' : '') + '</a>';
     };
+    var state = rewardState();
+    var member = sessionStorage.getItem('userRole')==='member';
+    var mine = member ? ['member','memberMe'] : ['owner','me'];
+    var roleLinks = (state ? state.channels : []).filter(function (c) {
+      return mine.indexOf(c.id)>=0 && c.code;
+    }).map(function (c) {
+      var text = c.role==='个人'?'个人渠道方':'单位渠道方';
+      return '<a class="id-menu-action" href="../channel/index.html?identity='+c.id+'">'+text+' · 渠道看板'+(c.status==='disabled'?'（已停用）':'')+'</a>';
+    }).join('');
     sw.innerHTML = '<div class="id-trigger" tabindex="0" role="button" aria-haspopup="true"><div class="id-avatar">张</div><div class="id-info"><span class="id-org">' +
-      (personal ? '张敏' : '示例科技有限公司') + '</span><span class="id-type-badge">' + (personal ? '个人用户' : '采购单位') + '</span></div><span class="id-chevron">▾</span></div>' +
+      (personal ? (member?'王晨':'张敏') : '示例科技有限公司') + '</span><span class="id-type-badge">' + (personal ? '个人用户' : '采购单位') + '</span></div><span class="id-chevron">▾</span></div>' +
       '<div class="id-menu"><div class="id-menu-hd">切换工作台身份</div>' +
       item('org', '示例科技有限公司', '采购单位', !personal) +
-      item('personal', '张敏', '个人用户', personal) +
-      item('', '示例科技有限公司', '开发者', false) +
-      '<div class="id-menu-sep"></div><a class="id-menu-action" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a><a class="id-menu-action" href="help-center.html" target="_blank" rel="noopener">服务中心 ↗</a><a class="id-menu-action" href="register-select.html">＋ 注册新机构类型</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
+      item('personal', member?'王晨':'张敏', '个人用户', personal) +
+      item('', '示例科技有限公司', '开发者', false) + roleLinks +
+      '<div class="id-menu-sep"></div><a class="id-menu-action" href="pricing.html" target="_blank" rel="noopener">查看定价 ↗</a><a class="id-menu-action" href="help-center.html" target="_blank" rel="noopener">服务中心 ↗</a><a class="id-menu-action" href="../channel/onboard.html">＋ 申请新增身份</a><a class="id-menu-action" href="login.html">退出登录</a></div>';
+    if (member) sw.querySelector('.id-avatar').textContent='王';
     if (old) old.replaceWith(sw); else right.appendChild(sw);
     var trig = sw.querySelector('.id-trigger');
     var toggle = function (e) { e.stopPropagation(); sw.classList.toggle('open'); };
@@ -1070,13 +1399,13 @@
 
   window.BeanPlan = {
     TODAY: TODAY, MAX_ON_SALE: MAX_ON_SALE, UPGRADE_ENABLED: UPGRADE_ENABLED, KIND: KIND, PART_LABEL: PART_LABEL,
-    SOURCE_LABEL: { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆' },
+    SOURCE_LABEL: { free: '免费彩豆', plan: '套餐彩豆', recharge: '加油包彩豆', reward: '返利彩豆' },
     PHONE: PHONE,
-    fmt: fmt, fmtInt: fmtInt, money: money, esc: esc, param: param, daysBetween: daysBetween, addMonths: addMonths,
+    fmt: fmt, fmtInt: fmtInt, fmtBeans:fmtBeans, money: money, esc: esc, param: param, daysBetween: daysBetween, addMonths: addMonths,
     cycleLabel: cycleLabel, cycleUnit: cycleUnit, validityMonths: validityMonths,
     loadCfg: loadCfg, saveCfg: saveCfg, defaultCfg: function () { return clone(DEFAULT_CFG); }, configSummary: configSummary,
     planDef: planDef, planView: planView, salePlans: salePlans, cheapestPlan: cheapestPlan, maxRatio: maxRatio,
-    boosterDef: boosterDef, boosterView: boosterView, saleBoosters: saleBoosters, soldKeys: soldKeys,
+    boosterDef: boosterDef, boosterTable:boosterTable, saleBoosters: saleBoosters, soldKeys: soldKeys,
     getWs: getWs, setWs: setWs, isPersonal: isPersonal, walletName: walletName, acct: acct,
     buckets: buckets, ledger: ledger, consumptions: consumptions, principalBase: principalBase, principalLines: principalLines,
     allocations: allocations, isFailed: isFailed, monthStats: monthStats, activePlans: activePlans, currentPlan: currentPlan,
@@ -1088,7 +1417,9 @@
     LEAD_STATUS: LEAD_STATUS, loadLeads: loadLeads, submitLead: submitLead, updateLead: updateLead, markLeadDone: markLeadDone, pendingLeadCount: pendingLeadCount,
     flowTitle: flowTitle, partsText: partsText, toast: toast, openRules: openRules, openConsult: openConsult, resetAll: resetAll,
     rulesHtml: rulesHtml, helpUrl: helpUrl, normGiftAgents: normGiftAgents, giftAgentText: giftAgentText,
-    agentGifts: agentGifts, agentGiftTimes: agentGiftTimes, useAgentGift: useAgentGift, rulesVersion: rulesVersion
+    agentGifts: agentGifts, agentGiftTimes: agentGiftTimes, useAgentGift: useAgentGift, rulesVersion: rulesVersion,
+    orgMembers: orgMembers, currentMemberId: currentMemberId, planSeatLimit: planSeatLimit, seatState: seatState,
+    saveSeatAuth: saveSeatAuth, releaseSeat: releaseSeat, canUsePlan: canUsePlan, availableBeans: availableBeans, openSeatModal: openSeatModal
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

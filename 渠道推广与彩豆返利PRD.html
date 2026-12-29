@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>渠道推广与彩豆返利 PRD（V1.0） - 彩翼平台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#25364c;font:14px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #dfe7f2;padding:18px 32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:114px}a{color:#2456d4;text-decoration:none}header nav{display:flex;gap:18px;flex-wrap:wrap}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1280px;margin:32px auto;gap:32px;padding:0 24px}aside{position:sticky;top:24px;align-self:start;font-size:13px}aside a{display:block;padding:6px 0;color:#53637c}article{min-width:0}h1{font-size:30px;margin:0 0 14px}h2{font-size:23px;border-top:1px solid #dfe7f2;padding-top:26px;margin:34px 0 16px}h3{font-size:17px;margin:24px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px;background:white}td,th{padding:11px 13px;border:1px solid #dfe7f2;text-align:left;vertical-align:top}th{background:#edf3fc;font-weight:600}code{background:#edf2fa;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:7px 0}.table-scroll{overflow:auto}p{margin:12px 0}@media(max-width:800px){main{display:block;padding:0 18px}aside{position:static;border-bottom:1px solid #dfe7f2;padding-bottom:18px;margin-bottom:22px}h1{font-size:25px}header{padding:16px 18px}table{min-width:620px}}@media print{header,aside{display:none}main{display:block;max-width:none;margin:0}body{background:#fff}h2{break-after:avoid}tr{break-inside:avoid}}
+th:first-child,td:first-child{min-width:74px}td:first-child{font-weight:600}blockquote{margin:16px 0;padding:4px 18px;background:#f4f8ff;border-left:3px solid #356cff}code{overflow-wrap:anywhere}aside{max-height:90vh;overflow:auto}@media(max-width:860px){aside{max-height:none}}.table-scroll{overflow-x:auto}th:first-child,td:first-child{min-width:85px}</style></head><body><header><a href="index.html"><img src="logo.dc57457c.png" alt="彩翼高科"/></a><nav><a href="channel/index.html">渠道看板</a><a href="admin/channel-list.html">运营管理</a><a href="docs/渠道推广与彩豆返利PRD.md">Markdown 源文档</a></nav></header><main><aside aria-label="文档目录"><a href="#section-1">1. 本期交付范围</a><a href="#section-2">2. 业务已确认的九项规则</a><a href="#section-3">3. 渠道身份与审核</a><a href="#section-4">4. 推广与注册归属</a><a href="#section-5">5. 返利计算与到账</a><a href="#section-6">6. 彩豆账户、扣减和分账</a><a href="#section-7">7. 渠道方工作台与看板</a><a href="#section-8">8. 运营端与异常处理</a><a href="#section-9">9. 数据、权限与核对</a><a href="#section-10">10. 口径差异与评审建议</a><a href="#section-11">11. 验收清单</a><a href="#section-12">12. 原型边界</a></aside><article><h1>渠道推广与彩豆返利 PRD（V1.0）</h1>
+<p>2026-12-28 · 彩豆收费专项第二部分 · 评审稿</p>
+<p>来源为<a href="https://uamfu452hn.feishu.cn/wiki/XhidwZhbzi1wGFkH81CcXYd7nUb?fromScene=spaceOverview">彩豆收费专项功能启动准备</a>第 8、9 项及业务对九项问题的最新回复。实际消费后才发放返利，单位成员分别推广，所得归单位共有。</p>
+<h2 id="section-1">1. 本期交付范围</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>本期交付</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新增身份</td>
+<td>选择个人或单位身份，提交申请，查看处理结果</td>
+<td><a href="channel/onboard.html">申请渠道方</a></td>
+</tr>
+<tr>
+<td>渠道管理</td>
+<td>审核、发码、停用、启用、查询关系、追溯返利</td>
+<td><a href="admin/channel-list.html">运营渠道管理</a></td>
+</tr>
+<tr>
+<td>邀请注册</td>
+<td>手填邀请码、邀请链接及二维码，注册通过时绑定</td>
+<td><a href="user/register-select.html">注册</a> · <a href="admin/org-type-list.html?tab=audit">注册审核</a></td>
+</tr>
+<tr>
+<td>彩豆管理</td>
+<td>返利余额、获得明细、消费来源、冲正记录</td>
+<td><a href="user/balance.html?role=owner&amp;ws=org&amp;source=reward">单位返利明细</a></td>
+</tr>
+<tr>
+<td>渠道工作台</td>
+<td>四项指标、趋势、用户和订单明细、返利追溯</td>
+<td><a href="channel/index.html?role=owner&amp;identity=owner">渠道看板</a></td>
+</tr>
+<tr>
+<td>用户规则</td>
+<td>查询渠道推广规则及历史版本</td>
+<td><a href="user/help-center.html?s=rules&amp;id=channel">规则中心</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>提现本期暂缓，不纳入开发和验收。</strong> 个人仅限平台消费。单位本期可使用返利彩豆消费，无提现入口、余额冻结、银行账户、提现开票、审核或打款流程。飞书中的单位 500 彩豆门槛留待后续评审，本期达到该数值也不触发任何操作。</p>
+<p>本期只实施一套固定 3% 的渠道推广规则。旧渠道方案中的入驻资质、推荐确认单、阶梯佣金、人民币结算和提现不在本期范围。旧文档保留供查阅。</p>
+<h2 id="section-2">2. 业务已确认的九项规则</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事项</th>
+<th>本期行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单位申请</td>
+<td>单位不限类型，主账号和子账号都能申请。返利归单位共有，获得明细增加「渠道方名称」</td>
+</tr>
+<tr>
+<td>多重身份</td>
+<td>同一人可以有个人和单位渠道方身份，各用独立邀请码，独立核算</td>
+</tr>
+<tr>
+<td>覆盖订单</td>
+<td>月付、年付、续费和每次加油包购买均有资格参与</td>
+</tr>
+<tr>
+<td>到账时点</td>
+<td>支付成功只记录订单。被邀请人或单位实际消耗彩豆，扣减成功后才返利到账</td>
+</tr>
+<tr>
+<td>邀请关系</td>
+<td>长期有效，无一年限制</td>
+</tr>
+<tr>
+<td>返利有效期</td>
+<td>永久有效</td>
+</tr>
+<tr>
+<td>单位使用</td>
+<td>单位全体成员共用，默认最后扣减</td>
+</tr>
+<tr>
+<td>渠道停用</td>
+<td>停止新增邀请和返利，保留已有余额与历史</td>
+</tr>
+<tr>
+<td>开发者分账</td>
+<td>使用返利彩豆正常分账，平台承担推广成本</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-3">3. 渠道身份与审核</h2>
+<h3>3.1 申请</h3>
+<p>已注册并获得可用身份的用户，在工作台右上角切换身份菜单中进入「申请新增身份」，选择「渠道方」。申请页面只列本人已有身份，未登录先登录，未注册先注册。单位子账号可申请自己的单位推广身份，无需额外开通财务权限。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>申请身份</td>
+<td>个人或已加入且有效的单位成员身份。展示姓名、单位全称和主子账号类型</td>
+</tr>
+<tr>
+<td>返利归属</td>
+<td>个人申请显示归个人，单位申请显示全体成员共用。申请人不能自行改收款主体</td>
+</tr>
+<tr>
+<td>申请说明</td>
+<td>选填，最多 200 字</td>
+</tr>
+<tr>
+<td>推广规则</td>
+<td>申请人勾选同意后提交，保存协议版本与同意时间</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一个人账号在同一单位最多有一个有效渠道身份。切换单位岗位不重新发码。一个人以个人身份及所属不同单位身份分别申请时，各自审核，互不覆盖。待审核期间禁止重复提交。驳回后可以修改说明重新申请，历史申请保留。</p>
+<h3>3.2 审核与通知</h3>
+<p>平台管理员在「渠道管理 → 申请审核」或站内信中处理。审核页展示申请号、申请时间、渠道方名称、账号类型、收益归属和申请说明。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>结果</th>
+<th>通知</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提交</td>
+<td>进入待审核，暂不发码</td>
+<td>平台管理员收到待办，点击定位本次申请</td>
+</tr>
+<tr>
+<td>通过</td>
+<td>开通渠道身份，生成唯一邀请码，关联个人或单位钱包</td>
+<td>提交人收到通过通知和邀请码，可进入渠道看板</td>
+</tr>
+<tr>
+<td>驳回</td>
+<td>必填非空原因，不生成邀请码</td>
+<td>提交人收到原因并可重申</td>
+</tr>
+<tr>
+<td>停用</td>
+<td>原因必填，原码立即停止接受新邀请</td>
+<td>渠道方收到原因，保留查询历史的能力</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>使用原码及原绑定关系继续推广</td>
+<td>发送恢复通知</td>
+</tr>
+</tbody>
+</table></div>
+<p>操作以申请号为准。已处理申请只读，重复点击或旧通知不得改变后续新申请。停用只影响选中的渠道身份。个人、同单位其他推广人及已获得的单位余额均不受影响。</p>
+<h2 id="section-4">4. 推广与注册归属</h2>
+<p>申请通过后，右上角可切换至个人或单位渠道方工作台。复制邀请码、复制邀请链接、保存二维码都使用当前身份的同一专属码。链接和二维码进入注册类型选择页，填写表单和切换类型时带入邀请码。用户可以核对、改填或清空。</p>
+<ol>
+<li>手填或带入有效码时显示邀请方。无效或停用码提示核对或清空，空码可正常注册。</li>
+<li>提交时保存邀请码，注册审核通过时再次核验。待审和驳回均不建立关系。若期间渠道停用，注册仍可通过，保留未绑定原因。</li>
+<li>个人按平台个人账号、单位按认证单位唯一标识绑定。每个被邀请主体只允许一个有效渠道归属。已注册主体不可补绑、自邀或被覆盖。</li>
+<li>个人支付只查个人关系。任一单位成员使用单位身份付款、扣豆，都查该单位的关系。成员个人的邀请人不享有其所在单位的消费返利。</li>
+<li>好友邀约与渠道码用途独立。好友码不产生渠道返利，渠道关系只以注册确认的渠道码为准。</li>
+</ol>
+<p>举例，张敏和王晨分别取得甲单位的专属推广码。乙单位通过王晨的码注册。之后乙单位任意员工用乙单位的彩豆消费，推广记录归王晨，返利计入甲单位共有账户。张敏的独立推广统计不含这笔，甲单位的获得明细显示渠道方名称「王晨」。</p>
+<h2 id="section-5">5. 返利计算与到账</h2>
+<h3>5.1 支付与消费分别记账</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>付费数据</th>
+<th>收益与余额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次购买、续费或购买加油包支付成功</td>
+<td>记录支付订单、基础彩豆、赠送彩豆和来源批次</td>
+<td>0，不建立待领取返利</td>
+</tr>
+<tr>
+<td>成功调用并完成实际扣豆</td>
+<td>不重复增加付费数据</td>
+<td>按各付费批次本次分摊的实付本金计算，直接入账</td>
+</tr>
+<tr>
+<td>折扣调用、混合扣减</td>
+<td>不变</td>
+<td>以折后实扣量拆分，只取符合条件的批次</td>
+</tr>
+<tr>
+<td>试用次数、套餐另赠次数、登录赠豆、纯返利彩豆</td>
+<td>不变</td>
+<td>不产生返利，避免循环发放</td>
+</tr>
+<tr>
+<td>未付、取消、失败未扣费、未消费或到期清零</td>
+<td>未成功支付的订单不计</td>
+<td>不返利，未使用本金不补返</td>
+</tr>
+<tr>
+<td>消费冲正</td>
+<td>原支付统计不变</td>
+<td>恢复原批次，按原消费对应规则记入负向调整</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 计算口径（评审建议）</h3>
+<p>飞书规定订单金额的 3%，业务确认消费后到账。建议取订单<strong>含税实付</strong>，随已消费部分分次确认。复用收费方案第 14.1 节按批次分摊的本金。实付和随单赠豆合在同一批次分摊，赠豆不单独增加本金。开发者分佣比例不参与计算。</p>
+<ol>
+<li>逐批读取消费扣减明细上的本金分摊金额，优先复用现有账本结果。计算方式为「本次扣豆 × 批次剩余实付 ÷ 批次剩余彩豆」，四舍五入到分。最后一笔取剩余实付。</li>
+<li>按来源订单累加符合条件的本金。订单累计应返彩豆 = 累计有效分摊本金（元）× 3%，四舍五入到 0.01 彩豆。</li>
+<li><strong>本次入账 = 订单累计应返 − 该订单此前已返净额</strong>。按订单累计计算可以保留小额消费产生的尾差。差额为零仍保存计算依据，无新增余额。</li>
+<li>一次消费扣多个批次时，每个来源订单独立计算并记明细。使用整数分、百分之一彩豆，单笔订单的累计返利不超过实付 × 3% 的舍入值。</li>
+<li>同一订单跨月使用，继续累计，无月末归零。每笔返利在消费扣减成功时到账，用户无需领取。</li>
+</ol>
+<h3>5.3 示例</h3>
+<p>实付 400 元购买加油包，基础 400，赠送 40，合计到账 440 彩豆。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th style="text-align: right;">实扣彩豆</th>
+<th style="text-align: right;">本次分摊实付</th>
+<th style="text-align: right;">新增返利</th>
+<th style="text-align: right;">累计收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>支付成功</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 元</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>第一次使用</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">100 元</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>第二次使用</td>
+<td style="text-align: right;">220</td>
+<td style="text-align: right;">200 元</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>剩余全部用完</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">100 元</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>最后一笔冲正</td>
+<td style="text-align: right;">−110</td>
+<td style="text-align: right;">−100 元</td>
+<td style="text-align: right;">−3</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>若同一调用实扣 120 彩豆，其中 10 为登录赠豆，110 来自上表首次使用的批次，本次仍只返 3 彩豆。</p>
+<h2 id="section-6">6. 彩豆账户、扣减和分账</h2>
+<ul>
+<li>返利彩豆直接进入对应主体的彩豆账户，按来源单独记账，永久有效。个人和单位余额互不划转。成员的推广贡献与单位可用余额分别展示。</li>
+<li>「彩豆管理」新增返利余额、返利与冲正筛选。获得明细包含渠道方名称、时间、返利流水号、来源消费单、关联订单、变动量及变动前后余额。消费记录与详情增加「返利彩豆」来源及实际使用人。</li>
+<li>套餐另赠次数、免费试用次数继续按现有顺序使用。需要扣豆时，个人建议依次使用免费彩豆、套餐彩豆、加油包彩豆、返利彩豆。单位按套餐、加油包、返利的顺序扣减。其他来源不足时仅扣剩余缺口。</li>
+<li>单位成员沿用现有消费授权和限额。申请渠道身份不扩大财务权限。无单位彩豆管理权限的成员只查看本人的推广数据，单位财务明细仍按原岗位控制。</li>
+<li>返利彩豆消费按每 1 彩豆对应 1 元记录平台承担的分账基数，开发者沿用消费时生效的分佣快照。使用 10 返利彩豆、开发者比例 80% 时，对应分账 8 元。该笔不生成新渠道返利或用户可开票金额。</li>
+<li>返利入账与实际使用是两类流水。使用返利彩豆只改变余额，不减少看板的历史推广收益。</li>
+</ul>
+<h2 id="section-7">7. 渠道方工作台与看板</h2>
+<p>按当前渠道身份独立统计。默认近 7 天，支持近 30 天、全部时间和自定义起止日期，按北京时间自然日统计，含首尾两天。切换时间同步更新卡片、趋势和明细。点击任一指标查看对应明细。日期区间较长时直接展示明细。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>统计口径</th>
+<th>明细与下钻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推广注册用户</td>
+<td>期间首次审核通过并绑定的个人或单位主体数</td>
+<td>被邀请方、类型、渠道方名称、邀请码、通过时间、关系状态</td>
+</tr>
+<tr>
+<td>付费用户</td>
+<td>期间成功支付的被邀请主体去重数。一个单位多人下单算一个付费单位</td>
+<td>主体、类型、订单数、实付对应彩豆、最近支付时间，查看该主体期间订单</td>
+</tr>
+<tr>
+<td>付费彩豆</td>
+<td>按支付时间统计基础彩豆，排除额外赠送。每次有效支付均计入</td>
+<td>支付时间、订单号、被邀请方、商品、基础和赠送彩豆、使用进度，查看订单及关联收益</td>
+</tr>
+<tr>
+<td>收益彩豆</td>
+<td>按入账时间汇总正向返利和负向冲正，本人推广所得，非可用余额</td>
+<td>时间、渠道方名称、被邀请方、支付订单、实扣彩豆、分摊实付、收益，查看计算与原单</td>
+</tr>
+</tbody>
+</table></div>
+<p>上月注册、本月首次付费，只增加本月付费指标。上月支付、本月发生消费，本月可以只有收益而无新增付费。各指标按自身事件时间统计，区间付费用户数不能直接累加每日去重数。姓名在渠道端脱敏，不显示被邀请人的联系方式、消费内容或完整交易资料。</p>
+<h2 id="section-8">8. 运营端与异常处理</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>操作与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渠道方列表</td>
+<td>按名称、邀请码和状态筛选，查看身份、收益归属和累计数据。停用须填写原因，启用二次确认</td>
+</tr>
+<tr>
+<td>申请审核</td>
+<td>查看申请和历史结果，审核通过或填写原因驳回</td>
+</tr>
+<tr>
+<td>邀请关系</td>
+<td>按渠道方、被邀请方、邀请码检索。显示归属单位和注册通过时间。注册待审另在「机构管理 → 注册审核」处理</td>
+</tr>
+<tr>
+<td>返利记录</td>
+<td>可按渠道方、被邀请方、支付订单、消费单或流水号查询。展示来源订单、扣减量、分摊本金、返利、冲正和停用期未返原因</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>异常处理建议</strong></p>
+<ol>
+<li>停用以实际扣豆时该渠道身份的状态为准。停用期间扣减仍消耗订单本金，排除出有效返利本金。恢复后仅对后续合格消费返利，不追补停用期间的部分。停用不阻止对原已返记录的冲正。</li>
+<li>消费冲正按原订单、原渠道、原本金分摊和原比例反算，保留原流水。冲正日记负向调整，跨月不改原月份的历史入账。重复通知只记一次。</li>
+<li>原返利已消费且余额不足时，优先扣可用返利，差额记同主体待抵扣。后续新增返利先抵扣。禁止动用套餐、加油包或个人与单位间其他账户的余额。</li>
+<li>订单退款与消费冲正分开处理。未消费的退款部分没有返利可撤销。涉及已消费部分时关联原消费办理冲正，防止支付退款和消费冲正双扣。</li>
+<li>如成员离开单位，建议立即关闭该成员的单位推广权限，保留归属单位的余额及历史，不转为个人收入。</li>
+</ol>
+<h2 id="section-9">9. 数据、权限与核对</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>至少保存</th>
+<th>唯一约束或核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渠道身份与申请</td>
+<td>申请号、账号、个人或单位主体 ID、渠道方名称、授权身份、审批人、状态变更、原因、协议版本、邀请码</td>
+<td>同一账号在同一主体唯一。邀请码全局唯一，不回收复用</td>
+</tr>
+<tr>
+<td>邀请关系</td>
+<td>注册申请号、被邀请主体类型与 ID、渠道身份 ID、邀请码快照、绑定时间及状态</td>
+<td>同一被邀请主体仅一条有效关系</td>
+</tr>
+<tr>
+<td>订单及消费明细</td>
+<td>支付订单、批次、实付及赠送快照、消费单号、扣豆来源、实际扣豆与本金、发生时间</td>
+<td>以支付、消费和本金账本为准，不用页面访问事件发放</td>
+</tr>
+<tr>
+<td>返利明细</td>
+<td>原消费扣减行、来源支付订单、原渠道身份与名称、归属钱包、比例快照、有效本金、正负彩豆、入账时间、原流水号</td>
+<td>消费扣减行唯一入账。冲正事件与原流水组合幂等</td>
+</tr>
+<tr>
+<td>返利余额</td>
+<td>钱包 ID、可用、已消费、待抵扣、流水前后值</td>
+<td>累计净返利 − 已使用 = 可用余额 − 待抵扣</td>
+</tr>
+<tr>
+<td>开发者分账</td>
+<td>消费单、返利扣豆、平台承担基数、分佣快照、成本来源</td>
+<td>不重复计用户实付本金，返利来源不进入下一轮推广返利</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>服务端根据会话、在职成员关系和岗位权限限定范围，禁止用前端传入的渠道 ID 或邀请码越权读取他人业绩。姓名按发生时快照展示。</li>
+<li>按订单串行更新累计值，返利流水和余额变动同事务提交。消费成功但返利处理失败时按原扣减行重试并记录异常，不重复扣豆。状态以消费事件发生时快照为准。</li>
+<li>与第三部分共用注册、支付事件中的 <code>channel_code</code>，消费完成事件关联扣减行。另记录返利入账和冲正事件。渠道报表按实际关系和账本聚合，禁止仅凭浏览链接归因。</li>
+<li>每日检查订单已分摊本金、未分摊本金和过期清零金额之和等于实付，返利累计符合 3% 公式。多个成员对同一单位的贡献汇总后应与钱包净入账和待抵扣变动一致。</li>
+</ol>
+<h2 id="section-10">10. 口径差异与评审建议</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>本期采用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>飞书第 8 项写按订单金额 3% 返利，最新业务回复明确实际消费后到账</td>
+<td>支付产生参与资格，按每次消费确认的实付本金发放。未使用部分无收益</td>
+</tr>
+<tr>
+<td>《订阅开票 PRD》第 10 节沿用旧渠道不含税基数，《收费方案 PRD》第 14 节写按实付</td>
+<td>新方案建议按含税实付分摊，赠豆不另加本金。旧渠道结算条款不适用本期。订阅开票税率和可开票范围不变</td>
+</tr>
+<tr>
+<td>飞书第 9 项未说明付费彩豆是否包含赠送</td>
+<td>建议只计支付对应的基础彩豆，赠豆在订单明细单列</td>
+</tr>
+<tr>
+<td>业务确定主子账号均能申请、单位共有，未单列发码粒度</td>
+<td>建议按账号与申请主体分别发码，按推广人统计贡献，按钱包汇总归属</td>
+</tr>
+<tr>
+<td>异常处理、个人扣减顺序和离职处理未在回复中逐项确认</td>
+<td>本稿第 6、8 节补充了建议，评审时核对，尤其是冲正不足部分的处理</td>
+</tr>
+<tr>
+<td>飞书写单位满足门槛可提现</td>
+<td>以本次范围调整为准，本期暂缓</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-11">11. 验收清单</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>场景</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CH01</td>
+<td>未注册、已注册、不同类型单位</td>
+<td>未注册先注册，个人和任意单位主子账号可申请</td>
+</tr>
+<tr>
+<td>CH02</td>
+<td>同人多身份</td>
+<td>独立发码、独立统计，切换身份不串数据</td>
+</tr>
+<tr>
+<td>CH03</td>
+<td>重复申请和重复审核</td>
+<td>待审不可重提，驳回必填原因。重申后旧通知不能处理新申请</td>
+</tr>
+<tr>
+<td>CH04</td>
+<td>邀请链接、二维码、手填</td>
+<td>带入同一码，切换注册类型保留。无效码明确提示，清空可继续</td>
+</tr>
+<tr>
+<td>CH05</td>
+<td>注册驳回、审核中停用、已有主体</td>
+<td>均不新增绑定。注册通过且渠道有效才计注册</td>
+</tr>
+<tr>
+<td>CH06</td>
+<td>同一单位两人推广</td>
+<td>分别统计推广数据，单位获取明细显示两人姓名并汇入同一余额</td>
+</tr>
+<tr>
+<td>CH07</td>
+<td>被邀请人的个人与单位分别购买</td>
+<td>分别按支付与扣费主体归属，员工关系不自动传给单位</td>
+</tr>
+<tr>
+<td>CH08</td>
+<td>实付 400 元到账 440</td>
+<td>已付用户增加，付费彩豆增加 400，收益 0</td>
+</tr>
+<tr>
+<td>CH09</td>
+<td>先扣 110 再扣 330</td>
+<td>分别入账 3 和 9，合计 12。重复回调不增发</td>
+</tr>
+<tr>
+<td>CH10</td>
+<td>首购、续费、加油包、跨批次和小额连续消费</td>
+<td>每张订单独立累计，用完后无分摊尾差</td>
+</tr>
+<tr>
+<td>CH11</td>
+<td>免费、折扣、混合扣豆和清零</td>
+<td>只对成功实扣部分的有效本金返利</td>
+</tr>
+<tr>
+<td>CH12</td>
+<td>返利彩豆消费</td>
+<td>单位全员可按原权限使用，默认最后扣。正常分账，不重复返利或开票</td>
+</tr>
+<tr>
+<td>CH13</td>
+<td>停用与恢复</td>
+<td>停用后不能新增邀请和返利，原余额可用，恢复不补发</td>
+</tr>
+<tr>
+<td>CH14</td>
+<td>跨月冲正、余额不足及重试</td>
+<td>原消费可追溯，冲正只记一次，不透支购买余额，差额待抵扣</td>
+</tr>
+<tr>
+<td>CH15</td>
+<td>分别按注册、付款和返利日期筛选</td>
+<td>四卡与明细一致。同一单位多订单只计一个付费主体</td>
+</tr>
+<tr>
+<td>CH16</td>
+<td>个人或单位余额达到 500</td>
+<td>只显示消费相关能力，不出现提现操作或待办</td>
+</tr>
+<tr>
+<td>CH17</td>
+<td>子账号无单位财务权限</td>
+<td>能申请和查看本人渠道数据，不展示其他人的明细或单位钱包入口</td>
+</tr>
+<tr>
+<td>CH18</td>
+<td>越权和异常重试</td>
+<td>服务端校验身份，重复事件不得重复入账，异常有记录并能对账</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-12">12. 原型边界</h2>
+<p>原型使用同一浏览器的本地样例，业务日与彩豆账本统一为 2026-11-18。注册、审核、订单、扣豆及返利数据用于页面联动。二维码内容为原型注册链接，新申请生成的邀请码仅在保存该申请的浏览器中有效。</p>
+<p>本稿定义了服务端权限、真实交易回调、并发、跨期、定时对账和成本入账要求。原型不连接生产账号、真实支付、消息服务或财务系统。运营及财务历史示例中的旧渠道结算记录不作为本期验收依据。</p></article></main></body></html>

@@ -10,7 +10,7 @@
 <link href="_glass-soft-skin.css" rel="stylesheet"/>
 <script src="../app.js"></script>
 <link href="bean-plan.css" rel="stylesheet"/>
-<script src="bean-plan.js"></script><script src="service-center-content.js"></script><script src="service-center.js"></script>
+<script src="../channel/rewards.js"></script><script src="bean-plan.js"></script><script src="service-center-content.js"></script><script src="service-center.js"></script>
 
 <style id="identity-switcher-css">
 .id-switcher{position:relative;display:inline-flex;align-items:center;}
@@ -151,17 +151,19 @@ document.addEventListener('click',function(e){
 var B=window.BeanPlan;
 function render(){
   var b=B.buckets(), s=B.monthStats(), acts=B.activePlans(), cp=acts[0]||null, cfg=B.loadCfg(), personal=B.isPersonal();
-  document.getElementById('welcome').textContent='欢迎回来，'+(personal?'张敏':'李用户');
+  document.getElementById('welcome').textContent='欢迎回来，'+Rewards.find(Rewards.subjects,Rewards.mine()[0]).name;
   document.getElementById('ovBalance').textContent=B.fmt(b.total)+' 彩豆';
   document.getElementById('ovBalanceLabel').textContent=B.walletName()+'余额';
-  document.getElementById('ovBalanceSub').textContent=(personal?'免费 '+B.fmt(b.free)+' · ':'')+'套餐 '+B.fmt(b.plan)+' · 加油包 '+B.fmt(b.recharge);
+  document.getElementById('ovBalanceSub').textContent=(personal?'免费 '+B.fmt(b.free)+' · ':'')+'套餐 '+B.fmt(b.plan)+' · 加油包 '+B.fmt(b.recharge)+' · 返利 '+B.fmt(b.reward);
   document.getElementById('ovCalls').textContent=s.calls;
   document.getElementById('ovConsume').textContent=B.fmt(s.consume)+' 彩豆';
   var planCard;
   if(cp){
     var totAll=acts.reduce(function(n,x){return n+x.total;},0)||cp.total;
+    var stSeats=!personal?B.seatState('org'):null;
+    var seatSuffix=stSeats&&stSeats.limit?' · 已授权 '+stSeats.used+'/'+stSeats.limit+' 人':'';
     var planTitle=acts.length>1?'当前 '+acts.length+' 份套餐生效中 · 共剩余 '+B.fmt(b.plan)+' 彩豆':B.esc(cp.name)+B.cycleLabel(cp.cycle)+'套餐 · 剩余 '+B.fmt(cp.remaining)+' 彩豆';
-    var planSub=acts.length>1?'最早到期：'+B.esc(cp.name)+B.cycleLabel(cp.cycle)+'（'+cp.expireAt+'，剩 '+cp.daysLeft+' 天），可叠加月/年付或加油包':cp.expireAt+' 到期（剩余 '+cp.daysLeft+' 天），可叠加月/年付或加油包';
+    var planSub=(acts.length>1?'最早到期：'+B.esc(cp.name)+B.cycleLabel(cp.cycle)+'（'+cp.expireAt+'，剩 '+cp.daysLeft+' 天）':cp.expireAt+' 到期（剩余 '+cp.daysLeft+' 天）')+seatSuffix+'，可叠加月/年付或加油包';
     planCard='<div class="panel bp-card"><div><h4>'+planTitle+'</h4><p>'+planSub+'</p><div class="bp-progress"><i style="width:'+Math.max(2,b.plan/totAll*100).toFixed(1)+'%"></i></div></div>'+
       '<a class="bp-btn ghost" href="balance.html">查看</a></div>';
   } else {

@@ -9,6 +9,7 @@
 <style>
   .hub-header{padding:32px 0 26px;border-bottom:1px solid var(--border-light);margin-bottom:28px}.hub-kicker{display:inline-flex;align-items:center;gap:7px;color:#2563EB;font-size:12px;font-weight:650;letter-spacing:.8px}.hub-kicker:before{content:'';width:20px;height:3px;border-radius:3px;background:#5B8DEF}.hub-title{margin:10px 0 8px;font-size:28px;color:var(--text-primary);letter-spacing:-.03em}.hub-subtitle{margin:0;color:var(--text-secondary);font-size:14px;line-height:1.7}.hub-section{margin:34px 0}.hub-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}.hub-heading h2{margin:0;padding-left:10px;border-left:3px solid #5B8DEF;font-size:18px}.hub-heading p{margin:0;color:var(--text-muted);font-size:12px}.experience-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.experience-card{position:relative;display:flex;flex-direction:column;min-height:176px;padding:19px 20px;border:1px solid var(--border-light);border-radius:12px;background:#fff;color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}.experience-card:hover{border-color:#8CB1F5;box-shadow:0 8px 20px rgba(37,99,235,.09);transform:translateY(-2px)}.experience-card.featured{border-color:#C7D9FB;background:linear-gradient(135deg,#F8FBFF,#EFF5FF)}.experience-card.is-new{border-color:#BFDBFE;background:#FAFCFF}.experience-card.is-new:hover{border-color:#7DA7F0}.experience-card.is-disabled{cursor:not-allowed;border-color:#E2E8F0;background:#F8FAFC;color:#94A3B8}.experience-card.is-disabled .experience-index,.experience-card.is-disabled .experience-go{color:#94A3B8}.experience-card.is-disabled h3,.experience-card.is-disabled p{color:#94A3B8}.experience-index{color:#5B8DEF;font-size:12px;font-weight:700;letter-spacing:.8px}.experience-card h3{margin:11px 0 6px;font-size:17px}.experience-card p{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.7}.experience-go{margin-top:auto;padding-top:13px;color:#2563EB;font-size:13px;font-weight:600}.experience-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:13px}.experience-actions a{padding:6px 9px;border-radius:6px;background:#2563EB;color:#fff;font-size:12px;font-weight:600;text-decoration:none}.experience-actions a.secondary{border:1px solid #C7D9FB;background:#fff;color:#2563EB}.new-tag{display:inline-flex;align-items:center;margin-left:7px;padding:2px 6px;border-radius:5px;background:#DBEAFE;color:#1D4ED8;font-size:10px;font-weight:700;letter-spacing:.35px;vertical-align:middle;white-space:nowrap}.draft-tag{display:inline-flex;align-items:center;margin-left:7px;padding:2px 6px;border-radius:5px;background:#FEF3C7;color:#B45309;font-size:10px;font-weight:700;letter-spacing:.35px;vertical-align:middle;white-space:nowrap}.disabled-tag{display:inline-flex;align-self:flex-start;margin-top:11px;padding:3px 7px;border-radius:5px;background:#E2E8F0;color:#64748B;font-size:11px;font-weight:600}.journey{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:18px 20px;border:1px solid var(--border-light);border-radius:12px;background:#fff;overflow-x:auto}.journey-step{position:relative;min-width:126px;padding:5px 16px 5px 0;color:#334155;font-size:13px;font-weight:600}.journey-step:not(:last-child):after{content:'→';position:absolute;right:4px;color:#94A3B8;font-size:17px;font-weight:400}.journey-step small{display:block;margin-top:4px;color:#94A3B8;font-size:11px;font-weight:400}.docs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.doc-group{padding:17px 18px;border:1px solid var(--border-light);border-radius:12px;background:#fff}.doc-group h3{margin:0 0 9px;font-size:15px}.doc-group a{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border-light);color:#475569;font-size:13px;text-decoration:none}.doc-group a:first-of-type{border-top:0}.doc-group a span:last-child{color:#2563EB}.doc-group a.is-new{margin:0 -7px;padding:8px 7px;border-radius:6px;background:#F3F7FF;color:#1E4FA8}.proposal-list{overflow:hidden;padding:0;border:1px solid var(--border-light);border-radius:12px;background:#fff}.proposal-list a{display:flex;align-items:center;gap:14px;padding:15px 18px;border-top:1px solid var(--border-light);color:#334155;font-size:13px;text-decoration:none;transition:background .2s}.proposal-list a:first-child{border-top:0}.proposal-list a:hover{background:#F8FBFF}.proposal-list a.is-new{background:#F8FBFF}.proposal-list a.is-new:hover{background:#EFF5FF}.proposal-date{flex:0 0 92px;color:#64748B;font-size:12px;font-variant-numeric:tabular-nums}.proposal-name{font-weight:600}.proposal-arrow{margin-left:auto;color:#2563EB}.update-table-wrap{overflow-x:auto;border:1px solid var(--border-light);border-radius:12px;background:#fff}.update-table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}.update-table th{padding:11px 14px;background:#F8FAFC;color:#64748B;font-size:12px;font-weight:650;text-align:left}.update-table td{padding:12px 14px;border-top:1px solid var(--border-light);color:#475569;line-height:1.7;vertical-align:top}.update-table .update-date{width:120px;color:#64748B;white-space:nowrap}.update-table .update-module{width:190px;color:#1E293B;font-weight:600}.update-table .update-module .draft-tag{margin:5px 0 0;}.hub-footer{margin:36px 0 24px;color:var(--text-muted);font-size:12px;text-align:center}@media(max-width:900px){.experience-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.journey{grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px}.journey-step:after{display:none}.docs-grid{grid-template-columns:1fr}}@media(max-width:620px){.container{padding-left:16px;padding-right:16px}.hub-header{padding-top:24px}.hub-title{font-size:23px}.experience-grid,.scope-grid{grid-template-columns:1fr}.hub-heading{align-items:flex-start;flex-direction:column}.journey{grid-template-columns:repeat(2,minmax(135px,1fr))}.proposal-list a{gap:8px;padding:13px}.proposal-date{flex-basis:84px}}
   .hub-debug{margin-top:14px;padding-top:10px;border-top:1px dashed #d9e3f1;color:#64748b;font-size:12px}
+  #channelLab{display:grid;gap:8px;margin-top:8px;min-width:0}#channelLab div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}#channelLab :is(input,select){min-width:0;max-width:100%;border:1px solid #cedbf3;border-radius:6px;background:white;color:#384e75;font:inherit;padding:5px}#channelLab button{padding:5px}#channelLab output{overflow-wrap:anywhere}
   .hub-debug summary{cursor:pointer;width:fit-content}
   .hub-debug button{border:0;background:transparent;font:inherit;padding:8px 0 0 14px;color:#2563eb;cursor:pointer}
   .hub-debug button:hover{text-decoration:underline}
@@ -26,6 +27,30 @@
   <section class="hub-section">
     <div class="hub-heading"><h2>原型界面</h2><p>从一个角色或任务直接进入对应页面</p></div>
     <div class="experience-grid">
+      <article class="experience-card is-new"><span class="experience-index">CHANNEL</span><h3>渠道推广与彩豆返利 <span class="new-tag">第二部分</span></h3>
+        <p>个人、单位主账号和子账号均可申请。被邀请方消费后，按对应实付金额返还 3% 彩豆。渠道看板可查注册、付费和收益明细。</p>
+        <div class="experience-actions">
+          <a href="channel/index.html?role=owner&amp;identity=owner">渠道看板 →</a>
+          <a class="secondary" href="channel/onboard.html?role=owner&amp;identity=me">个人申请</a>
+          <a class="secondary" href="channel/onboard.html?role=owner&amp;identity=owner">主账号申请</a>
+          <a class="secondary" href="channel/onboard.html?role=member&amp;identity=member">子账号申请</a>
+          <a class="secondary" href="admin/channel-list.html?tab=requests">渠道审核</a>
+          <a class="secondary" href="user/register-select.html">邀请注册</a>
+          <a class="secondary" href="admin/org-type-list.html?tab=audit">注册审核</a>
+          <a class="secondary" href="user/balance.html?role=owner&amp;ws=org&amp;source=reward">单位返利明细</a>
+          <a class="secondary" href="admin/channel-list.html?tab=lines">返利记录</a>
+          <a class="secondary" href="渠道推广与彩豆返利PRD.html" target="_blank">PRD</a>
+        </div>
+        <details class="hub-debug"><summary>原型调试</summary>
+          <div id="channelLab">
+            <div><select aria-label="被邀请方" id="labBuyer"></select><select aria-label="商品" id="labProduct"></select><button data-op="pay">模拟支付</button></div>
+            <div><select aria-label="来源订单" id="labOrder"></select><input id="labAmount" type="number" aria-label="扣减彩豆" min="0.01" step="0.01" style="width:72px" value="110"><button data-op="use">模拟消费</button></div>
+            <div><select aria-label="冲正消费单" id="labLine"></select><button data-op="reverse">消费冲正</button></div>
+            <div><button data-op="fresh">从未申请开始</button><button data-op="reset">恢复渠道样例</button></div>
+            <output id="labResult" role="status"></output>
+          </div>
+        </details>
+      </article>
       <article class="experience-card is-new"><span class="experience-index">ANALYTICS</span><h3>平台运营数据看板 <span class="new-tag">第三部分</span></h3>
         <p>运营端正式开放「数据看板」一级菜单：聚合访问 PV/UV、注册与试用 UV、四层转化漏斗、增长趋势、付费套餐占比、智能体调用排行及明细导出，配套统一前后端埋点规范。</p>
         <div class="experience-actions">
@@ -34,19 +59,20 @@
           <a class="secondary" href="平台运营数据看板及埋点PRD.html" target="_blank">PRD</a>
         </div>
       </article>
-      <article class="experience-card is-new"><span class="experience-index">BILLING</span><h3>彩豆收费专项优化 <span class="new-tag">第一部分</span></h3>
-        <p>每个智能体可免费体验 3 次，7 天内有效。用完或到期后可单独申请该智能体的试用，审核结果通过站内信通知。按次价格支持两位小数。</p>
+      <article class="experience-card is-new"><span class="experience-index">BILLING</span><h3>彩豆收费专项优化 <span class="new-tag">第一部分 · 已修订</span></h3>
+        <p>免费体验按单个智能体申请（弹窗明示预计次数）；升级五档套餐与自选金额阶梯加油包，单位套餐按账号数做成员授权与调用拦截；按次定价支持两位小数。</p>
         <div class="experience-actions">
-          <a href="user/agent-square.html#grid">试用申请 →</a>
-          <a class="secondary" href="user/agent-view.html?id=compare">使用体验次数</a>
+          <a href="user/pricing.html">新版定价页 →</a>
+          <a class="secondary" href="user/member-list.html?ws=org">套餐成员授权</a>
+          <a class="secondary" href="user/balance.html?ws=org">彩豆管理</a>
+          <a class="secondary" href="user/agent-view.html?id=consult&amp;ws=org&amp;role=member">未授权调用体验</a>
+          <a class="secondary" href="user/agent-square.html#grid">试用申请</a>
+          <a class="secondary" href="admin/rules-bean-edit.html">套餐规则配置</a>
           <a class="secondary" href="admin/notification-list.html">处理申请</a>
           <a class="secondary" href="admin/org-type-list.html?tab=account">账号重置</a>
           <a class="secondary" href="admin/rules-token-edit.html">次数配置</a>
           <a class="secondary" href="developer/agent-add.html">按次定价</a>
-          <a class="secondary" href="user/pricing.html">订阅套餐</a>
-          <a class="secondary" href="user/balance.html">扣费疑问</a>
-          <a class="secondary" href="user/notification-list.html">用户通知</a>
-          <a class="secondary" href="彩豆收费专项优化PRD.html">PRD</a>
+          <a class="secondary" href="彩豆收费专项优化PRD.html" target="_blank">PRD</a>
         </div>
         <details class="hub-debug">
           <summary>原型调试</summary>
@@ -65,7 +91,6 @@
       <a class="experience-card" href="developer/index.html"><span class="experience-index">DEVELOPER</span><h3>开发者端 <span class="new-tag">2026-11-04 更新</span></h3><p>创建智能体，配置按 Token 或按次计费，管理收入与结算。</p><span class="experience-go">进入开发者端 →</span></a>
       <a class="experience-card" href="admin/index.html"><span class="experience-index">OPERATIONS</span><h3>平台运营端 <span class="new-tag">2026-11-04 更新</span></h3><p>机构管理、审核、计费规则与业务运营管理。</p><span class="experience-go">进入运营端 →</span></a>
       <a class="experience-card" href="finance/index.html"><span class="experience-index">FINANCE</span><h3>财务端</h3><p>结算、提现打款、开票管理与账户对账。</p><span class="experience-go">进入财务端 →</span></a>
-      <article class="experience-card"><span class="experience-index">CHANNEL</span><h3>渠道商端</h3><p>入驻申请、推广客户、确认推荐关系、查看分成与提现。</p><div class="experience-actions"><a href="channel/index.html">进入渠道端 →</a><a class="secondary" href="channel/onboard.html">入驻申请</a></div></article>
     </div>
   </section>
 
@@ -78,12 +103,13 @@
     <div class="hub-heading"><h2>产品方案与流程</h2><p>产品方案按日期维护，后续新增功能直接追加一行</p></div>
     <div class="docs-grid">
       <div class="proposal-list">
+        <a class="is-new" href="渠道推广与彩豆返利PRD.html" target="_blank"><span class="proposal-date">2026-12-28</span><span class="proposal-name">渠道推广与彩豆返利 PRD（V1.0 · 渠道管理与推广看板）</span><span class="proposal-arrow">查看 →</span></a>
         <a class="is-new" href="平台运营数据看板及埋点PRD.html" target="_blank"><span class="proposal-date">2026-12-28</span><span class="proposal-name">平台运营数据看板及埋点 PRD（V1.0 · PV/UV · 转化漏斗 · 套餐占比 · 调用明细与埋点）</span><span class="proposal-arrow">查看 →</span></a>
-        <a class="is-new" href="彩豆收费专项优化PRD.html" target="_blank"><span class="proposal-date">2026-12-28</span><span class="proposal-name">彩豆收费专项优化 PRD（V1.0 · 按次定价、订阅、免费体验及到期提醒）</span><span class="proposal-arrow">查看 →</span></a>
+        <a class="is-new" href="彩豆收费专项优化PRD.html" target="_blank"><span class="proposal-date">2026-12-28</span><span class="proposal-name">彩豆收费专项优化 PRD（V1.1 · 新版五档套餐、成员授权、试用申请与按次定价）</span><span class="proposal-arrow">查看 →</span></a>
         <a href="订阅开票PRD.html" target="_blank"><span class="proposal-date">2026-12-22</span><span class="proposal-name">彩翼平台订阅开票 PRD（V1.0 · 仅订阅订单开票 · 税率 6% · 取消消费开票 · 新旧切换）</span><span class="proposal-arrow">查看 →</span></a>
         <a class="is-new" href="智能体折扣PRD.html" target="_blank"><span class="proposal-date">2026-12-15</span><span class="proposal-name">彩翼平台智能体限时折扣 PRD（V1.1 · 开发者设置 · 平台审核 · 门户原价与折后价展示）</span><span class="proposal-arrow">查看 →</span></a>
         <a class="is-new" href="服务中心PRD.html" target="_blank"><span class="proposal-date">2026-12-14</span><span class="proposal-name">彩翼平台服务中心 PRD（V1.1 · 常见问题 · 帮助文档 · 规则中心 · 门户统一顶栏）</span><span class="proposal-arrow">查看 →</span></a>
-        <a class="is-new" href="彩翼平台收费方案PRD.html" target="_blank"><span class="proposal-date">2026-12-14</span><span class="proposal-name">彩翼平台收费方案 PRD（V2.2 · 月/年付套餐 · 加油包 · 门户定价页 · 另赠智能体）</span><span class="proposal-arrow">查看 →</span></a>
+        <a class="is-new" href="彩翼平台收费方案PRD.html" target="_blank"><span class="proposal-date">2026-12-28</span><span class="proposal-name">彩翼平台收费方案 PRD（V2.3 · 五档套餐 · 自选金额加油包 · 账号数成员授权 · 另赠不限量）</span><span class="proposal-arrow">查看 →</span></a>
         <a class="is-new" href="分佣按开发者配置、批量导入与机构列表产品方案.html" target="_blank"><span class="proposal-date">2026-11-29</span><span class="proposal-name">分佣按开发者配置、机构批量导入与运营端机构列表产品方案</span><span class="proposal-arrow">查看 →</span></a>
         <a href="年包与免费彩豆PRD.html" target="_blank"><span class="proposal-date">2026-11-18</span><span class="proposal-name">年包与免费彩豆一期 PRD（已被收费方案 V2.0 取代）</span><span class="proposal-arrow">查看 →</span></a>
         <a href="充值与消费退款一期PRD.html" target="_blank"><span class="proposal-date">2026-09-14</span><span class="proposal-name">充值与消费退款一期 PRD（已搁置）</span><span class="proposal-arrow">查看 →</span></a>
@@ -110,7 +136,9 @@
   <section class="hub-section">
     <div class="hub-heading"><h2>更新说明</h2><p>后续每次新增或调整功能时，在此追加一行记录</p></div>
     <div class="update-table-wrap"><table class="update-table"><thead><tr><th>日期</th><th>更新模块</th><th>功能说明</th></tr></thead><tbody>
-      <tr><td class="update-date">2026-12-28</td><td class="update-module">平台运营数据看板及埋点 <span class="new-tag">本次更新</span></td><td>输出《平台运营数据看板及埋点 PRD》V1.0（第三部分）。① 平台运营端正式开放「数据看板」一级菜单（位于「概览」下方），升级原数据统计页为玻璃 Soft UI 风格；② 支持今日 / 近 7 天 / 近 30 天 / 本月 / 自定义时间与主体筛选，实时联动 6 项核心 KPI 与环比、访问 UV→注册→试用→付费转化漏斗、7 项增长趋势折线图、付费套餐占比环图（订单/金额/用户三视角）、智能体调用 TOP 10 排行及调用/订单/注册三张明细表与 CSV 导出；③ 明确前端轻量采访问（PV/UV）+ 服务端业务库直出核心指标的埋点规范，并预留 channel_code 供第二部分渠道看板复用。</td></tr>
+      <tr><td class="update-date">2026-12-28</td><td class="update-module">彩豆收费专项优化（V1.1 修订） <span class="new-tag">第一部分修订</span></td><td>① 智能体免费试用申请弹窗动态明示预计可获试用次数（如 3 次）与 7 天有效期，并发变更拦截；② 对照《12-23日彩翼平台智能体定价方案》升级为五档套餐（新增高级版）、年付/月付新价目与两位小数赠豆（月付基础版 657.8）、年付多智能体另赠与不限量权益、加油包改为自选正整数金额三档阶梯赠送（&lt;300 不赠 / 300–499 赠 5% / ≥500 赠 10%），移除定价页监管/区域版模块；③ 按套餐账号数限制单位套餐使用并新增成员授权（账号管理、彩豆管理与支付结果页联动，主账号默认占 1 席、多套餐取高值与超席暂停、停用自动释席、未授权成员调用跳过套餐并拦截无非套餐余额调用）；④ 同步更新服务中心、《彩豆收费专项优化 PRD》V1.1 与《收费方案 PRD》V2.3。</td></tr>
+      <tr><td class="update-date">2026-12-28</td><td class="update-module">渠道推广与彩豆返利</td><td>第二部分覆盖渠道方申请审核、邀请码注册、消费后返利、单位共享和渠道看板四项明细。提现本期暂缓。</td></tr>
+      <tr><td class="update-date">2026-12-28</td><td class="update-module">平台运营数据看板及埋点</td><td>输出《平台运营数据看板及埋点 PRD》V1.0（第三部分）。① 平台运营端正式开放「数据看板」一级菜单（位于「概览」下方），升级原数据统计页为玻璃 Soft UI 风格；② 支持今日 / 近 7 天 / 近 30 天 / 本月 / 自定义时间与主体筛选，实时联动 6 项核心 KPI 与环比、访问 UV→注册→试用→付费转化漏斗、7 项增长趋势折线图、付费套餐占比环图（订单/金额/用户三视角）、智能体调用 TOP 10 排行及调用/订单/注册三张明细表与 CSV 导出；③ 明确前端轻量采访问（PV/UV）+ 服务端业务库直出核心指标的埋点规范，并预留 channel_code 供第二部分渠道看板复用。</td></tr>
       <tr><td class="update-date">2026-12-28</td><td class="update-module">彩豆收费专项优化</td><td>按次价格须大于 0，订阅入口统一到定价页。新增 7 天体验期、单个智能体试用申请与审核、结果通知及运营手动重置，调整到期提醒，补充扣费指引与客服联系方式。</td></tr>
       <tr><td class="update-date">2026-12-22</td><td class="update-module">订阅开票（6%）</td><td>输出《订阅开票 PRD》V1.0。① 只对年付 / 月付套餐和加油包订单开票，税率 6%、售价已含税，取消 0% 预付卡发票和消费开票；② 用户端发票管理合并为「申请开票」，实时显示不含税金额、税额、价税合计，企业可选普通或专用发票，个人开普通发票；③ 切换前部分消费已开票的订单只开剩余金额，历史发票保留查询；④ 消费记录与详情去掉开票信息；⑤ 运营端、财务端发票列表与详情增加税额、税率和关联订单；⑥ 定价问答、常见问题、帮助文档同步，《开票规则》升级 V1.2、《彩豆与套餐规则》升级 V2.1。</td></tr>
       <tr><td class="update-date">2026-12-15</td><td class="update-module">智能体限时折扣</td><td>输出《智能体限时折扣 PRD》V1.1。① 开发者发布或编辑智能体时可设置限时折扣：按次计费填折后价，按 Token 计费填折扣（0.1–9.9 折），起止日期最长 90 天，到期自动恢复原价；实时校验成本底线（按次 折后价 × 80% ≥ 单次预估算力成本，按 Token 折后换算率 × 80% ≥ 0.1 彩豆/千 token）；新上架智能体可直接带折扣提交；② 折扣期间原价与计费方式锁定，开发者可提前结束、续期或撤回待审核申请；③ 开发者折扣经平台审核后在开始日期生效，新上架带折扣时审核一并核对原价，防止虚标；运营可终止折扣（须填原因），平台官方智能体折扣由运营直接设置；④ 门户智能体广场卡片、详情页定价卡与调用前提示同时展示划线原价、折后价与“限时 X 折 · 截止日期”，价格排序按折后价；⑤ 用户按折后彩豆扣费，开发者分成与开票按实扣彩豆计算，新用户免费体验与套餐赠送次数不受影响；消费记录标注折扣，详情显示原价 / 折扣 / 实扣。开发者端「使用手册」改为选填。</td></tr>
@@ -134,6 +162,8 @@
   <p class="hub-footer">彩翼平台原型 · 更新记录持续维护</p>
 </main>
 </div>
+<script src="channel/rewards.js"></script>
+<script src="channel/hub.js"></script>
 <script src="user/agent-market.js"></script>
 <script src="user/trial.js"></script>
 <script>

@@ -7,8 +7,12 @@
 <link href="../styles.css" rel="stylesheet"/>
 <link href="_bento-lite-skin.css" rel="stylesheet"/>
 <link href="_glass-soft-skin.css" rel="stylesheet"/>
+<link href="bean-plan.css" rel="stylesheet"/>
 <script src="../app.js"></script>
 <script src="member-import.js"></script>
+<script src="bean-plan.js"></script>
+<script src="service-center-content.js"></script>
+<script src="service-center.js"></script>
 <style>
   .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
   .page-head h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
@@ -40,6 +44,7 @@
   .tag.active { background: rgba(226,246,236,.86) !important; color: #047857 !important; }
   .tag.pending { background: rgba(255,243,214,.9) !important; color: #b45309 !important; }
   .tag.off { background: rgba(226,232,240,.85) !important; color: #475569 !important; }
+  .tag.warn { background: #fef2f2 !important; color: #b91c1c !important; }
   .roles { display: flex; flex-wrap: wrap; gap: 5px; }
   .roles span { padding: 3px 8px; border-radius: 6px; background: rgba(53,108,246,.08); color: #3b5998; font-size: 12px; line-height: 1.3; }
   .actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -98,6 +103,8 @@
     </div>
   </section>
 
+  <section class="bp-seat-banner" id="seatBanner" hidden></section>
+
   <section class="shell">
     <div class="toolbar">
       <h3>机构账号 <span id="memberTotal">共 0 人</span></h3>
@@ -114,7 +121,7 @@
     <div class="table-wrap" tabindex="0" role="region" aria-label="机构账号列表">
       <table class="data-table">
         <thead>
-          <tr><th>账号</th><th>手机号</th><th>岗位</th><th>状态</th><th>加入时间</th><th>操作</th></tr>
+          <tr><th>账号</th><th>手机号</th><th>岗位</th><th>套餐授权</th><th>状态</th><th>加入时间</th><th>操作</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -148,6 +155,7 @@
 <script>
 (function () {
   var K = window.MemberImportKit;
+  var B = window.BeanPlan;
   var scope = 'user';
   var cfg = K.getConfig(scope);
   var members = K.loadMembers(scope);
@@ -169,7 +177,51 @@
     return '<span class="tag active">已激活</span>';
   }
 
+  function seatTag(m, seatMap, limit) {
+    if (!limit) return '<span class="tag off">无生效套餐</span>';
+    if (m.isOwner) return '<span class="tag main">主账号（默认）</span>';
+    if (m.status === 'disabled') return '<span class="tag off">已停用</span>';
+    var sm = seatMap[m.id];
+    if (sm && sm.excess) return '<span class="tag warn">超席暂停</span>';
+    if (sm && sm.effective) return '<span class="tag active">已授权</span>';
+    return '<span class="tag off">未授权</span>';
+  }
+
+  function renderSeatBanner(st) {
+    var el = $('seatBanner');
+    if (!st.limit) {
+      el.hidden = false;
+      el.className = 'bp-seat-banner';
+      el.innerHTML =
+        '<div class="bp-seat-banner-info"><strong>套餐使用授权 · 暂无生效套餐</strong><span>单位暂未开通生效中的年付或月付套餐；加油包与返利彩豆不受账号数限制。</span></div>' +
+        '<div class="bp-seat-banner-acts"><a class="btn btn-sm btn-outline" href="pricing.html?auth=org">订阅套餐</a></div>';
+      return;
+    }
+    var planLabel = st.topPlan ? st.topPlan.name + ' · ' + B.cycleLabel(st.topPlan.cycle) + '（上限 ' + st.limit + ' 人）' : '上限 ' + st.limit + ' 人';
+    var names = st.members.filter(function (m) { return m.effective; }).map(function (m) { return m.name; }).join('、');
+    el.hidden = false;
+    el.className = 'bp-seat-banner' + (st.overLimit ? ' warn' : '');
+    el.innerHTML =
+      '<div class="bp-seat-banner-info">' +
+        '<strong>套餐使用席位：已授权 ' + st.used + ' / ' + st.limit + ' 人（含主账号）</strong>' +
+        '<span>' + (st.overLimit
+          ? '已超出当前生效套餐上限 ' + st.excessCount + ' 人，超席成员暂不可使用套餐，请及时调整授权名单。'
+          : '生效依据：' + B.esc(planLabel) + ' · 当前生效成员：' + B.esc(names) + '。未授权成员不可消耗套餐彩豆及另赠权益。') + '</span>' +
+      '</div>' +
+      '<div class="bp-seat-banner-acts">' +
+        '<button type="button" class="btn btn-sm btn-primary" id="openSeatsBtn">管理套餐授权</button>' +
+        '<a class="btn btn-sm btn-outline" href="balance.html?ws=org">查看套餐</a>' +
+      '</div>';
+    $('openSeatsBtn').onclick = function () { B.openSeatModal({ onSave: render }); };
+  }
+
   function render() {
+    members = K.loadMembers(scope);
+    var st = B.seatState('org');
+    renderSeatBanner(st);
+    var seatMap = {};
+    st.members.forEach(function (m) { seatMap[m.id] = m; });
+
     var kw = ($('search').value || '').trim().toLowerCase();
     var stFilter = $('statusFilter').value;
     $('memberTotal').textContent = '共 ' + members.length + ' 人';
@@ -186,8 +238,14 @@
         ? '<span class="tag main">主账号</span>'
         : '<div class="roles">' + m.roles.map(function (r) { return '<span>' + K.esc(r) + '</span>'; }).join('') + '</div>';
       var sourceSub = m.source && m.source.indexOf('批量导入') === 0 ? '<div class="sub">' + K.esc(m.source) + '</div>' : '';
+      var sm = seatMap[m.id];
       var acts = ['<a class="btn btn-sm btn-outline" href="member-view.html?member=' + encodeURIComponent(m.id) + '">查看</a>'];
       if (!m.isOwner) {
+        if (st.limit && m.status !== 'disabled') {
+          acts.push(sm && sm.authorized
+            ? '<button class="btn btn-sm btn-outline" type="button" data-seat-toggle="off" data-seat-id="' + m.id + '">取消授权</button>'
+            : '<button class="btn btn-sm btn-outline" type="button" data-seat-toggle="on" data-seat-id="' + m.id + '">授权套餐</button>');
+        }
         acts.push('<button class="btn btn-sm btn-outline" type="button" data-role-id="' + m.id + '">调整岗位</button>');
         if (m.status === 'disabled') {
           acts.push('<button class="btn btn-sm btn-outline" type="button" data-enable-id="' + m.id + '">启用</button>');
@@ -197,6 +255,7 @@
         '<td><div class="name">' + K.esc(m.name) + '</div>' + sourceSub + '</td>' +
         '<td>' + K.esc(m.maskedPhone) + '</td>' +
         '<td>' + roleHtml + '</td>' +
+        '<td>' + seatTag(m, seatMap, st.limit) + '</td>' +
         '<td>' + statusTag(m.status) + '</td>' +
         '<td>' + K.esc(m.joinedAt) + '</td>' +
         '<td><div class="actions">' + acts.join('') + '</div></td>' +
@@ -223,6 +282,24 @@
   }
 
   $('rows').addEventListener('click', function (e) {
+    var seatBtn = e.target.closest('[data-seat-toggle]');
+    if (seatBtn) {
+      var sid = seatBtn.dataset.seatId, mode = seatBtn.dataset.seatToggle;
+      var st = B.seatState('org');
+      try {
+        if (mode === 'off') {
+          B.saveSeatAuth(st.authorizedIds.filter(function (id) { return id !== sid; }));
+          showToast('已取消该成员的套餐使用授权');
+        } else {
+          B.saveSeatAuth(st.authorizedIds.concat([sid]));
+          showToast('已为该成员开通套餐使用授权');
+        }
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+      return;
+    }
     var roleBtn = e.target.closest('[data-role-id]');
     if (roleBtn) { openRoleModal(roleBtn.dataset.roleId); return; }
     var enBtn = e.target.closest('[data-enable-id]');
@@ -256,8 +333,11 @@
   $('roleModal').addEventListener('close', function () { $('roleModal').returnValue = ''; });
   $('search').addEventListener('input', render);
   $('statusFilter').addEventListener('change', render);
+  document.addEventListener('beanplan:seats', render);
+  document.addEventListener('beanplan:change', render);
   K.installDialogFallback();
   render();
+  if (B.param('openSeats') === '1') B.openSeatModal({ onSave: render });
 })();
 </script>
 </body>

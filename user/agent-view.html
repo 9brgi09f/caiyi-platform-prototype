@@ -33,6 +33,9 @@
         .trial-apply:disabled{color:#687d95;cursor:default}
         .free-benefit-title{font-size:13px;font-weight:650;margin-bottom:5px;}.free-benefit-text{font-size:12.5px;line-height:1.7;}
         .call-feedback{display:none;margin-top:var(--spacing-md);padding:10px 12px;border-radius:var(--radius-md);background:#EFF4FF;color:#1D4ED8;font-size:13px;line-height:1.6;}
+        .call-feedback.warn{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;}
+        .seat-alert{margin-top:var(--spacing-md);padding:12px 14px;border:1px solid #FDE3BE;border-radius:var(--radius-md);background:#FFFAF0;color:#8A5210;font-size:12.5px;line-height:1.7;}
+        .seat-alert b{color:#6B3E09;}
     </style>
 
 <style id="identity-switcher-css">
@@ -139,6 +142,7 @@ document.addEventListener('click',function(e){
 <li>市场展示为<strong>典型区间参考</strong>，实际以本次真实消耗结算，输入较多时可能高于上限</li>
 </ul>
 <div class="free-benefit" id="freeBenefit"><div class="free-benefit-title" id="freeBenefitTitle">新用户体验权益</div><div class="free-benefit-text" id="freeBenefitText"></div><div id="trialAction"></div></div>
+<div class="seat-alert" id="seatAlert" hidden></div>
 </div>
 <!-- 计费方式 -->
 <div class="content-card">
@@ -160,8 +164,9 @@ document.addEventListener('click',function(e){
 <div id="monthUse" style="margin-top: var(--spacing-md); font-size: 13px; color: var(--text-secondary);"></div>
 </div>
 <div class="content-card" style="margin-top: var(--spacing-lg);">
-<h3 style="margin-bottom: var(--spacing-md);">当前余额</h3>
-<div style="font-size: 28px; font-weight: 700; color: var(--user-color);">16,850 彩豆</div>
+<h3 style="margin-bottom: var(--spacing-md);" id="balCardTitle">当前可用余额</h3>
+<div id="balCardVal" style="font-size: 28px; font-weight: 700; color: var(--user-color);">—</div>
+<div id="balCardSub" style="margin-top: 6px; font-size: 12px; color: var(--text-muted); line-height: 1.6;"></div>
 <div style="background: var(--bg-light); border-radius: var(--radius-md); padding: var(--spacing-md); margin: var(--spacing-md) 0;">
 <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-xs);">
 <span id="refLabel" style="font-size: 13px;"></span>
@@ -230,8 +235,25 @@ if (mk) {
   var iconHtml = M.card(mk).match(/<div class="mkt-icon">([\s\S]*?<\/svg>)<\/div>/);
   mkIcon = iconHtml ? iconHtml[1] : '';
 }
-var scope = sessionStorage.getItem('caiyi.portal.auth');
+var scope = BeanPlan.param('ws') || sessionStorage.getItem('caiyi.portal.auth');
 if (!['org','personal'].includes(scope)) scope = BeanPlan.getWs();
+var curMemberId = BeanPlan.currentMemberId();
+function renderBalanceCard(){
+  var avail = BeanPlan.availableBeans(scope, curMemberId);
+  var valEl = document.getElementById('balCardVal');
+  var subEl = document.getElementById('balCardSub');
+  if (valEl) valEl.textContent = BeanPlan.fmt(avail.total) + ' 彩豆';
+  if (subEl) {
+    if (scope === 'org' && !avail.canUsePlan && avail.excludedPlan > 0) {
+      subEl.textContent = '仅含加油包与返利彩豆；单位套餐彩豆 ' + BeanPlan.fmt(avail.excludedPlan) + ' 彩豆（未授权不可用）';
+    } else if (scope === 'org') {
+      subEl.textContent = '含单位套餐、加油包与返利彩豆';
+    } else {
+      subEl.textContent = '个人账户可用余额';
+    }
+  }
+  return avail;
+}
 function paidRule(){
   if (dv) return dv.disc + '（限时 ' + dv.fold + '，' + dv.endShort + ' 截止，原价 ' + dv.orig + '）';
   return d.billMode === 'perCall' ? d.price + ' 彩豆/次' : d.billMode === 'separate' ? '服务方单独计价' : '按实际 Token 用量计费';
@@ -240,15 +262,28 @@ function renderFreeBenefit(){
   var box = document.getElementById('freeBenefit');
   var title = document.getElementById('freeBenefitTitle');
   var text = document.getElementById('freeBenefitText');
+  var alertBox = document.getElementById('seatAlert');
   box.className = 'free-benefit';
-  if (d.billMode === 'separate') {box.style.display='none'; return;}
-  const gift=BeanPlan.agentGiftTimes(id,scope), t=Trial.balance(id);
+  var avail = renderBalanceCard();
+  if (d.billMode === 'separate') {box.style.display='none'; if(alertBox) alertBox.hidden=true; return;}
+  if (alertBox) {
+    if (scope === 'org' && avail.access && !avail.access.allowed && avail.access.reason !== 'no_plan') {
+      var whoName = avail.access.member ? avail.access.member.name : '当前账号';
+      alertBox.hidden = false;
+      alertBox.innerHTML = avail.access.reason === 'over_limit'
+        ? '<b>套餐授权已暂停：</b>单位已授权人数超出当前生效套餐上限（' + avail.access.limit + ' 人），<b>' + BeanPlan.esc(whoName) + '</b>暂不可使用套餐彩豆及套餐另赠权益。请联系单位主账号在「账号管理」或「彩豆管理」中调整。'
+        : '<b>未获单位套餐使用授权：</b>当前账号（<b>' + BeanPlan.esc(whoName) + '</b>）不在单位套餐授权名单内（上限 ' + avail.access.limit + ' 人），暂不可使用套餐彩豆与套餐另赠权益；如有加油包或返利彩豆可继续扣减。如需使用套餐，请联系单位主账号在「账号管理」或「彩豆管理」中授权。';
+    } else {
+      alertBox.hidden = true;
+    }
+  }
+  const gift=BeanPlan.agentGiftTimes(id,scope,curMemberId), t=Trial.balance(id);
   document.getElementById('trialAction').innerHTML = mk ? M.trialAction(mk.id,false) : '';
   clearTimeout(renderFreeBenefit.timer);
   if(t.left) renderFreeBenefit.timer = setTimeout(renderFreeBenefit,Math.max(1,t.end-Date.now()));
   if (gift) {
-    title.textContent='套餐赠送剩余 '+gift+' 次';
-    text.textContent='优先使用套餐赠送次数，不扣彩豆。';
+    title.textContent=gift===Infinity?'套餐有效期内不限量':'套餐赠送剩余 '+gift+' 次';
+    text.textContent=gift===Infinity?'使用本智能体不扣体验次数和彩豆。':'优先使用套餐赠送次数，不扣彩豆。';
   } else if (t.left) {
     title.textContent='免费体验剩余 '+t.left+' / '+t.total+' 次';
     text.textContent='有效至 '+t.until+'。用完或到期后按 '+paidRule()+' 扣费。';
@@ -261,6 +296,8 @@ function renderFreeBenefit(){
 window.addEventListener('trial:changed',renderFreeBenefit);
 window.addEventListener('pageshow',renderFreeBenefit);
 window.addEventListener('storage',renderFreeBenefit);
+document.addEventListener('beanplan:seats',renderFreeBenefit);
+document.addEventListener('beanplan:change',renderFreeBenefit);
 document.title = d.name + ' - 用户端';
 document.getElementById('agentBanner').innerHTML = mkIcon ? mkIcon : 
   '<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">'
@@ -295,8 +332,8 @@ if (d.billMode === 'separate') {
   document.getElementById('billUnit').textContent = '按次计费 · 每次固定扣费';
   document.getElementById('billNote').innerHTML = '本智能体<strong>按次计费</strong>：每次调用固定扣除 ' + pc + ' 彩豆，无论输入多少、使用轻重，每次都是固定价格。每笔费用可在消费记录中查看明细。';
   document.getElementById('serviceDesc').innerHTML = '<li>本智能体<strong>按次计费</strong>，每次调用固定扣除 ' + pc + ' 彩豆</li><li>费用与输入内容多少、使用量无关，价格固定透明、可预期</li><li>彩豆余额不足时将无法使用，系统会提示充值；扣费明细可在“消费记录”中查询</li><li>适合处理量稳定、单次价格固定的场景</li>';
-  document.getElementById('refLabel').textContent = '当前余额可调用约';
-  document.getElementById('refCount').textContent = Math.floor(16850 / pc).toLocaleString('zh-CN') + ' 次';
+  document.getElementById('refLabel').textContent = '当前可用余额可调用约';
+  document.getElementById('refCount').textContent = Math.floor(BeanPlan.availableBeans(scope, curMemberId).total / pc).toLocaleString('zh-CN') + ' 次';
 } else {
   var bMin = d.bMin || Math.ceil(d.tkMin/RATE), bMax = d.bMax || Math.ceil(d.tkMax/RATE);
   if (dv) { var r = dv.discount.rate; bMin = AD.num(bMin * r); bMax = AD.num(bMax * r); }
@@ -304,7 +341,7 @@ if (d.billMode === 'separate') {
   document.getElementById('beanRangeBig').textContent = '约 ' + bMin + (bMax != bMin ? '~' + bMax : '') + ' 彩豆';
   var avg = Math.max(0.1, (Number(bMin) + Number(bMax)) / 2);
   document.getElementById('refLabel').textContent = '按平均消耗可支持约';
-  document.getElementById('refCount').textContent = Math.floor(16850 / avg).toLocaleString('zh-CN') + ' 次';
+  document.getElementById('refCount').textContent = Math.floor(BeanPlan.availableBeans(scope, curMemberId).total / avg).toLocaleString('zh-CN') + ' 次';
 }
 if (dv) {
   document.querySelector('.pricing-card').classList.add('disc');
@@ -317,10 +354,23 @@ if (dv) {
 document.getElementById('useBtn').onclick = function(){
   var feedback = document.getElementById('callFeedback');
   feedback.style.display = 'block';
+  feedback.classList.remove('warn');
   try {
+    var avail = BeanPlan.availableBeans(scope, curMemberId);
+    var unauthorizedOrg = scope === 'org' && avail.access && !avail.access.allowed && avail.access.reason !== 'no_plan';
     if(d.billMode === 'separate') feedback.textContent='服务方单独计价，不扣彩翼彩豆。';
-    else if (BeanPlan.useAgentGift(id,scope)) feedback.textContent='已使用 1 次套餐赠送次数。';
+    else if (BeanPlan.agentGiftTimes(id,scope,curMemberId)===Infinity) feedback.textContent='本次使用套餐不限量权益，未扣彩豆和体验次数。';
+    else if (BeanPlan.useAgentGift(id,scope,curMemberId)) feedback.textContent='已使用 1 次套餐赠送次数。';
     else if (Trial.use(id)) feedback.textContent='已使用 1 次免费体验，剩余 '+Trial.balance(id).left+' 次。';
+    else if (unauthorizedOrg) {
+      var whoName = avail.access.member ? avail.access.member.name : '当前账号';
+      if (avail.total <= 0) {
+        feedback.classList.add('warn');
+        feedback.textContent='调用已拦截：'+whoName+'暂未获得单位套餐使用授权，且单位无可用加油包或返利彩豆。请联系单位主账号在「账号管理」或「彩豆管理」中分配套餐席位。';
+      } else {
+        feedback.textContent='当前账号未获单位套餐使用授权，本次调用将从单位加油包 / 返利彩豆扣费（'+paidRule()+'），不消耗套餐彩豆。';
+      }
+    }
     else feedback.textContent='本次调用将按 '+paidRule()+' 扣费。';
     renderFreeBenefit();
   } catch(e){feedback.textContent=e.message;}

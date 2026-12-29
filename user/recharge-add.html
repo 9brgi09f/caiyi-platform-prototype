@@ -153,7 +153,7 @@ document.addEventListener('click',function(e){
         <span class="bp-confirm-ic" aria-hidden="true">!</span>
         <div>您当前使用的是<b>个人身份</b>，购买后套餐彩豆仅归个人账户使用，<b>无法与企业成员共享</b>，且不支持退款或转入企业账户。</div>
       </div>
-      <p class="bp-confirm-sub">如需全员共用，请先切换为企业身份后再购买。</p>
+      <p class="bp-confirm-sub">如需单位共用，请先切换为企业身份后再购买。</p>
       <div class="bp-confirm-actions">
         <button type="button" class="bp-btn ghost" id="switchOrgBtn">切换为企业身份</button>
         <button type="button" class="bp-btn" id="confirmPersonalPayBtn">仍以个人身份支付</button>
@@ -163,7 +163,7 @@ document.addEventListener('click',function(e){
 </div>
 <script>
 (function(){
-var B=window.BeanPlan, type=B.param('type')||'booster', cycle=B.param('cycle')==='month'?'month':'year', tier=B.param('tier'), code=B.param('code'), info=document.getElementById('raInfo'), order=null;
+var B=window.BeanPlan, type=B.param('type')||'booster', cycle=B.param('cycle')==='month'?'month':'year', tier=B.param('tier'), amount=B.param('amount'), info=document.getElementById('raInfo'), order=null;
 var personal=B.isPersonal(), wallet=B.walletName(), b=B.buckets();
 var rv=B.rulesVersion(), rulesLink='<button type="button" class="bp-link" data-bp-rules>《彩豆与套餐规则》</button>'+(rv?'（'+rv+'）':'');
 if(personal){document.querySelectorAll('.bp-org-pay').forEach(function(el){el.style.display='none';});document.querySelector('.payment-content').style.gridTemplateColumns='1fr';}
@@ -171,19 +171,20 @@ function row(k,v,x,hl){return '<div class="bp-calc-row'+(hl?' hl':'')+'"><span c
 function fail(msg){info.innerHTML='<div class="bp-warnbox">'+msg+'</div>';document.getElementById('payBtn').disabled=true;document.getElementById('paymentTotal').textContent='—';}
 function build(){
   var cfg=B.loadCfg();
+  if(!personal && sessionStorage.getItem('userRole')==='member') return fail('当前账号没有充值权限，请联系单位主账号。');
   if(type==='booster'){
-    var bo=B.boosterDef(code,cfg);
-    if(!bo||!bo.on) return fail('该彩豆加油包暂不可购买，请返回重新选择。');
-    order={pay:bo.price};
+    var bo=B.boosterDef(amount,cfg);
+    if(!bo||!bo.on) return fail('请返回加油包页面，重新输入正整数金额。');
+    order={pay:bo.price,quote:JSON.stringify(bo)};
     document.getElementById('raTitle').textContent='购买彩豆加油包';
     document.getElementById('agreeText').innerHTML='我已阅读并同意'+rulesLink+'，知悉加油包彩豆<b>永久有效，一经支付到账不支持退款、提现或转入其他账户</b>。';
     info.innerHTML='<div class="bp-calc">'+
       row('订单类型','彩豆加油包 · '+B.esc(bo.name))+
-      row('到账彩豆',B.fmtInt(bo.total)+' 彩豆',bo.gift?'基础 '+B.fmtInt(bo.base)+' + 赠送 '+B.fmtInt(bo.gift)+'（赠 '+bo.ratio+'%）':'无赠送，永久有效')+
+      row('到账彩豆',B.fmtBeans(bo.total)+' 彩豆',bo.gift?'基础 '+B.fmtBeans(bo.base)+' + 赠送 '+B.fmtBeans(bo.gift)+'（赠 '+bo.ratio+'%）':'无赠送，永久有效')+
       row('有效期','永久有效','不限购买次数，可与套餐叠加')+
       row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
       row('到账后'+wallet,B.fmt(b.total+bo.total)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(bo.price,0)+' 开具税率 6% 的增值税发票，售价已含税'+(bo.gift?'，赠送彩豆不开票、不参与开发者分账':'')+'。</p>';
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(bo.price,0)+' 开具税率 6% 的增值税发票，售价已含税'+(bo.gift?'，赠送彩豆不开票':'')+'。</p>';
   } else if(type==='plan'){
     var p=B.planDef(cycle,tier,cfg);
     if(!p||!p.on) return fail('该套餐暂不可购买，请返回重新选择。');
@@ -193,18 +194,19 @@ function build(){
       return fail(B.esc(lim.reason)+' <a class="bp-link" href="recharge-list.html?cycle='+altCycle+'">查看'+(altCycle==='month'?'月付':'年付')+'套餐</a> · <a class="bp-link" href="recharge-list.html#boosters">购买加油包</a>');
     }
     var vm=B.validityMonths(cycle,cfg), exp=B.addMonths(B.TODAY,vm), cLbl=B.cycleLabel(cycle);
-    order={pay:p.price};
+    order={pay:p.price,quote:JSON.stringify([p,vm])};
     document.getElementById('raTitle').textContent='购买'+cLbl+'套餐';
     document.getElementById('agreeText').innerHTML='我已阅读并同意'+rulesLink+'，知悉套餐彩豆<b>一次性到账、到期未使用部分自动清零，一经支付生效不支持退款、提现或转入其他账户</b>。';
     info.innerHTML='<div class="bp-calc">'+
-      row('套餐档位',B.esc(p.name)+' · '+cLbl+'套餐',personal?'个人账户专用':'企业全员共用，不限子账号数')+
-      row((cycle==='year'?'年度':'月度')+'总彩豆',B.fmtInt(p.total)+' 彩豆','基础 '+B.fmtInt(p.base)+' + 赠送 '+B.fmtInt(p.gift)+'（'+p.ratio+'%）')+
+      row('套餐档位',B.esc(p.name)+' · '+cLbl+'套餐',personal?'个人账户专用':'单位账户')+
+      row('套餐账号数',p.accounts+' 个',personal?'个人购买仅限本人使用':'含主账号，支付后可在账号管理或彩豆管理中授权成员')+
+      row((cycle==='year'?'年度':'月度')+'总彩豆',B.fmtBeans(p.total)+' 彩豆','基础 '+B.fmtBeans(p.base)+' + 赠送 '+B.fmtBeans(p.gift)+'（'+p.ratio+'%）')+
       row('有效期',B.TODAY+' 至 '+exp,vm+' 个月有效，到期未使用部分清零')+
       (p.giftAgents.length?row('另赠智能体',B.esc(B.giftAgentText(p.giftAgents)),'与套餐同有效期，调用该智能体时优先使用'):'')+
       row('限购与叠加','本'+(cycle==='year'?'自然年':'自然月')+'限购 1 次','可与'+(cycle==='year'?'月付':'年付')+'套餐、加油包叠加')+
       row('当前'+wallet,B.fmt(b.total)+' 彩豆')+
       row('购买后'+wallet,B.fmt(b.total+p.total)+' 彩豆','',true)+'</div>'+
-      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开具税率 6% 的增值税发票，售价已含税，赠送彩豆不开票、不参与开发者分账。</p>';
+      '<p class="bp-note" style="margin:10px 2px 0">按实付金额 '+B.money(p.price,0)+' 开具税率 6% 的增值税发票，售价已含税，赠送彩豆不开票。</p>';
   } else if(type==='upgrade'){
     return fail('套餐升级暂未开放。如需更多彩豆，可叠加购买另一周期套餐或彩豆加油包。');
   } else {
@@ -216,8 +218,15 @@ build();
 document.querySelectorAll('.payment-method').forEach(function(m){m.addEventListener('click',function(){document.querySelectorAll('.payment-method').forEach(function(x){x.classList.remove('selected');});m.classList.add('selected');});});
 function executePay(){
   var err=document.getElementById('payErr'); err.hidden=true;
+  var cfg=B.loadCfg();
+  var current=type==='booster'?B.boosterDef(amount,cfg):[B.planDef(cycle,tier,cfg),B.validityMonths(cycle,cfg)];
+  if(!order || JSON.stringify(current)!==order.quote || personal!==B.isPersonal() || (!personal && sessionStorage.getItem('userRole')==='member')){
+    err.hidden=false;err.textContent='身份或商品权益已调整，请刷新并重新核对订单。';
+    document.getElementById('agree').checked=false;
+    return;
+  }
   var ch=document.querySelector('.payment-method.selected').dataset.channel;
-  var o=type==='booster'?B.createBooster(code,ch):B.createPlan(cycle,tier,ch);
+  var o=type==='booster'?B.createBooster(amount,ch):B.createPlan(cycle,tier,ch);
   if(!o){err.hidden=false;err.textContent='下单失败，可能已达到当期购买上限或商品已停售。';return;}
   location.href='recharge-result.html?order='+encodeURIComponent(o.orderNo);
 }

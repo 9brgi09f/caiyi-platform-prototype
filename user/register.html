@@ -46,7 +46,7 @@
         .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.75); color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s; }
         .toast.show { opacity: 1; visibility: visible; }
     </style>
-</head>
+<script src="../channel/rewards.js" defer></script><script src="../channel/registration.js" defer></script></head>
 <body class="mobile-frame">
 <div class="app-container">
 <header class="nav-header transparent">
@@ -78,11 +78,11 @@
 <input id="confirmPassword" maxlength="20" minlength="8" placeholder="请再次输入密码" required="" type="password"/>
 </div>
 <div class="form-group">
-<label>合作机构邀请码（选填）</label>
-<input class="invite-code-input" id="inviteCode" maxlength="12" placeholder="如有渠道商邀请码请填写" type="text"/>
-<p style="font-size:12px;color:var(--text-muted);margin-top:6px;">填写有效邀请码即确认与该渠道商的推荐关系（依据《非传统业务拓展合作管理办法（试行）》第九条）</p>
+<label>渠道邀请码（选填）</label>
+<input class="invite-code-input" id="inviteCode" maxlength="12" placeholder="请输入渠道方邀请码" type="text"/>
+<p style="font-size:12px;color:var(--text-muted);margin-top:6px;">注册审核通过后建立渠道关系。</p>
 </div>
-<div id="inviteBanner" style="display:none;background:var(--klein-light);border:1px solid var(--klein);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:var(--spacing-md);font-size:13px;color:var(--klein);">已通过渠道商推广链接进入，邀请码已自动填入</div>
+<div id="inviteBanner" style="display:none;background:var(--klein-light);border:1px solid var(--klein);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:var(--spacing-md);font-size:13px;color:var(--klein);"></div>
 <div class="form-agreement">
 <label class="checkbox-label">
 <input id="agreeTerms" type="checkbox"/>
@@ -104,17 +104,6 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const inviteCode = urlParams.get('invite_code');
-            if (inviteCode) {
-                document.getElementById('inviteBanner').style.display = 'block';
-                const input = document.getElementById('inviteCode');
-                input.value = inviteCode;
-                input.readOnly = true;
-                input.classList.add('locked');
-            }
-        });
         let countdown = 60, timer = null;
         function sendVerifyCode() {
             const phone = document.getElementById('phone').value;
@@ -142,7 +131,7 @@
         }
         function showCountdownModal() { document.getElementById('countdownModal').classList.add('active'); }
         function closeCountdownModal() { document.getElementById('countdownModal').classList.remove('active'); }
-        document.getElementById('registerForm').addEventListener('submit', function(e) {
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const phone = document.getElementById('phone').value;
             const verifyCode = document.getElementById('verifyCode').value;
@@ -154,6 +143,10 @@
             if (password.length < 8) { showToast('密码至少8位'); return; }
             if (password !== confirmPassword) { showToast('两次密码不一致'); return; }
             if (!agreeTerms) { showToast('请同意用户协议'); return; }
+            if (document.getElementById('inviteCode').value.trim()) {
+                if (await window.saveChannelRegistration('individual')) location.href='register-success.html?type=individual&channel=1';
+                return;
+            }
             showToast('注册成功');
             setTimeout(() => { window.location.href = 'agent-list.html'; }, 1500);
         });

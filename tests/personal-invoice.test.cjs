@@ -122,7 +122,7 @@ test('旧支付页写入新订单时保留其他页面已提交的个人申请',
   org.invoiceableOrders();
   const [order] = ids(personal);
   const invoice = personal.submitInvoice([order], { title: '张敏' });
-  const orgOrder = org.createBooster('large', '机构对公账户');
+  const orgOrder = org.createBooster(400, '机构对公账户');
   const updatedPersonal = createWorkspace('personal', shared);
   assert.equal(updatedPersonal.findInvoice(invoice.id).amount, 400);
   assert.equal(ids(updatedPersonal).includes(order), false);

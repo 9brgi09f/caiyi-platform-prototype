@@ -60,8 +60,10 @@
       if (login && login.style.display !== 'none') login.click();
       if (T.eligibility(agent) !== 'eligible') { notify(); return; }
       const item = CYMarket.agents.find(x => x.id === agent);
+      const count=T.rules().count;
       dialog('免费试用申请', item.name,
-        '通过后仅恢复该智能体的免费次数，重新计算 7 天。审核结果会发送到站内信。','提交申请', () => {
+        '审核通过后，预计可免费试用该智能体 '+count+' 次，自通过之日起 7 天内有效。审核结果将通过站内信通知。','提交申请', () => {
+          if(T.rules().count!==count) throw Error('试用额度已更新，请关闭弹窗后重新申请。');
           const submitted = T.apply(agent);
           notify();
           CYMarket.toast(submitted ? '申请已提交，请留意站内通知' : '申请状态已变化，请查看当前状态');

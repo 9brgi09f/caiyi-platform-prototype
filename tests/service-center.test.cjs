@@ -32,12 +32,15 @@ test('默认内容：常见问题 3 组 7 条，帮助文档 7 篇指南 + 11 �
   assert.equal(SC.items('rules').length, 7);
 });
 
-test('常见问题文案与收费方案 PRD 一致：月付基础版 658、不限账号、登录赠豆当月有效', () => {
+test('常见问题文案与收费方案 PRD 一致：月付基础版 657.8、分档账号数、登录赠豆当月有效', () => {
   const { SC } = env();
   const pricing = SC.render(SC.find('faq', 'pricing').html);
-  assert.match(pricing, /658/);
-  assert.doesNotMatch(pricing, /657\.8|59\.8/);
-  assert.match(pricing, /不限账号数/);
+  assert.match(pricing, /657\.8/);
+  assert.match(pricing, /59\.8/);
+  assert.doesNotMatch(pricing, /不限账号数|监管 \/ 区域版/);
+  assert.match(pricing,/账号数/);
+  assert.match(pricing,/采购智能咨询助手 不限量/);
+  assert.match(pricing,/300 – 499/);
   assert.match(pricing, /采购需求调查报告 1 次/);
   assert.doesNotMatch(pricing, /\{\{/);
   const beans = SC.render(SC.find('faq', 'beans').html);
@@ -49,7 +52,7 @@ test('常见问题文案与收费方案 PRD 一致：月付基础版 658、不�
 test('占位符随彩豆规则配置渲染', () => {
   const { SC, B } = env();
   assert.equal(SC.render('{{login}}'), '每天首次登录赠送 5 彩豆，每月最多 50 彩豆');
-  assert.equal(SC.render('{{ratio:year}}/{{ratio:month}}/{{ratio:booster}}'), '30%–50%/10%–30%/10%');
+  assert.equal(SC.render('{{ratio:year}}/{{ratio:month}}/{{ratio:booster}}'), '30%–60%/10%–40%/10%');
   const cfg = B.loadCfg();
   cfg.login = { on: true, beans: 8, cap: 80 };
   B.saveCfg(cfg);
@@ -97,15 +100,15 @@ test('正文过滤：去掉脚本、事件属性与 javascript 链接', () => {
 
 test('彩豆规则配置保存后自动升版本：旧版本冻结快照，新版本随配置渲染，订单记录同意的版本', () => {
   const { SC, B } = env('personal');
-  assert.equal(B.rulesVersion(), 'V2.1');
+  assert.equal(B.rulesVersion(), 'V2.2');
   const before = B.rulesHtml(true);
   const cfg = B.loadCfg();
   cfg.yearPlans[0].giftAgents = [{ agentId: 'credit', name: '企业信用报告查询', times: 2 }];
   B.saveCfg(cfg);
   const v = SC.bumpDynamic('bean-plan', before, '配置调整');
-  assert.equal(v.version, 'V2.2');
-  assert.equal(B.rulesVersion(), 'V2.2');
-  const old = SC.versions('bean-plan').find(x => x.version === 'V2.1');
+  assert.equal(v.version, 'V2.3');
+  assert.equal(B.rulesVersion(), 'V2.3');
+  const old = SC.versions('bean-plan').find(x => x.version === 'V2.2');
   assert.equal(old.html, before);
   const v20 = SC.versions('bean-plan').find(x => x.version === 'V2.0');
   assert.match(v20.html, /预付卡发票/); // 切换前版本保留原文
@@ -113,16 +116,16 @@ test('彩豆规则配置保存后自动升版本：旧版本冻结快照，新�
   assert.doesNotMatch(old.html, /企业信用报告查询 2 次/);
   assert.match(SC.versionHtml('bean-plan', SC.currentVersion('bean-plan')), /企业信用报告查询 2 次/);
   const o = B.createPlan('year', 'pro', '微信支付');
-  assert.equal(o.rulesVersion, 'V2.2');
+  assert.equal(o.rulesVersion, 'V2.3');
 });
 
 test('套餐另赠智能体：年付专业版购买后赠送 1 次，与套餐同有效期，企业与个人分开', () => {
   const { B } = env('personal');
-  assert.deepEqual(json(B.planDef('year', 'pro').giftAgents), [{ agentId: 'report', name: '采购需求调查报告', times: 1 }]);
+  assert.deepEqual(json(B.planDef('year', 'pro').giftAgents), [{ agentId: 'report', name: '采购需求调查报告', times: 1 },{agentId:'consult',name:'采购智能咨询助手',unlimited:true}]);
   assert.deepEqual(json(B.planDef('month', 'pro').giftAgents), []);
   assert.equal(B.agentGiftTimes('report'), 0);
   const o = B.createPlan('year', 'pro', '微信支付');
-  assert.equal(B.giftAgentText(o.giftAgents), '采购需求调查报告 1 次');
+  assert.equal(B.giftAgentText(o.giftAgents), '采购需求调查报告 1 次、采购智能咨询助手 不限量');
   assert.equal(B.agentGiftTimes('report'), 1);
   assert.equal(B.agentGifts()[0].expireAt, o.expireAt);
   assert.equal(B.agentGiftTimes('report', 'org'), 0);

@@ -19,26 +19,52 @@ function workspace(ws, localStorage = storage()) {
   return window.BeanPlan;
 }
 
-test('默认年付/月付套餐与加油包计算准确，月付基础版赠送四舍五入取整为 60 得 658', () => {
-  const B = workspace('org');
-  const yp = B.salePlans('year');
-  const mp = B.salePlans('month');
-  const bs = B.saleBoosters();
-  assert.deepEqual(Array.from(yp, x => [x.name, x.price, x.gift, x.total]), [
-    ['基础版', 5980, 1794, 7774],
-    ['专业版', 39800, 15920, 55720],
-    ['旗舰版', 69800, 34900, 104700]
+test('年度、月度各四档，赠豆保留两位小数，按周期展示账号数',()=>{
+  const B=workspace('personal');
+  const compare=cycle=>Array.from(B.salePlans(cycle),p=>[p.name,p.price,p.ratio,p.gift,p.total,p.accounts]);
+  assert.deepEqual(compare('year'),[
+    ['基础版',5980,30,1794,7774,2],['高级版',19800,40,7920,27720,5],
+    ['专业版',39800,50,19900,59700,10],['旗舰版',69800,60,41880,111680,20]
   ]);
-  assert.deepEqual(Array.from(mp, x => [x.name, x.price, x.gift, x.total]), [
-    ['基础版', 598, 60, 658],
-    ['专业版', 4680, 936, 5616],
-    ['旗舰版', 6680, 2004, 8684]
+  assert.deepEqual(compare('month'),[
+    ['基础版',598,10,59.8,657.8,3],['高级版',2680,20,536,3216,5],
+    ['专业版',4680,30,1404,6084,10],['旗舰版',6680,40,2672,9352,20]
   ]);
-  assert.deepEqual(Array.from(bs, x => [x.name, x.price, x.gift, x.total]), [
-    ['小额包', 40, 0, 40],
-    ['中额包', 100, 5, 105],
-    ['大额包', 400, 40, 440]
-  ]);
+  assert.ok(B.salePlans('month').every(p=>!p.giftAgents.length));
+  assert.equal(B.giftAgentText(B.planDef('year','advanced').giftAgents),'投标文件检测 1 次');
+  assert.equal(B.giftAgentText(B.planDef('year','flagship').giftAgents),'采购需求调查报告 1 次、投标文件查重 1 次、采购智能咨询助手 不限量');
+});
+
+test('加油包按单笔全额计赠，拦截不合法金额和旧档位链接',()=>{
+  const B=workspace('personal');
+  for(const [amount,ratio,gift,total] of [[1,0,0,1],[299,0,0,299],[300,5,15,315],[301,5,15.05,316.05],[400,5,20,420],[499,5,24.95,523.95],[500,10,50,550],[5000,10,500,5500]]){
+    const b=B.boosterDef(String(amount));
+    assert.deepEqual([b.ratio,b.gift,b.total],[ratio,gift,total]);
+  }
+  for(const invalid of ['',0,'-1','1.3','1e2','500.1','abc','large','Infinity',Number.MAX_SAFE_INTEGER]){
+    assert.equal(B.boosterDef(invalid),null);
+    assert.equal(B.createBooster(invalid,'微信支付'),null);
+  }
+  const o=B.createBooster(499,'微信支付');
+  assert.equal(o.gift,24.95);assert.equal(B.orderInvoice(o).amount,499);
+  assert.equal(B.findOrder('RB20261116100512').gift,40);
+});
+test('年付多个权益与不限量使用，重载不扣次数，按身份隔离，过期失效',()=>{
+  const ls=storage(),B=workspace('personal',ls);
+  const o=B.createPlan('year','flagship','微信支付');
+  assert.equal(o.accounts,20);
+  assert.equal(B.agentGiftTimes('consult'),Infinity);
+  assert.equal(B.useAgentGift('consult','org'),false);
+  assert.ok(B.useAgentGift('consult')); assert.ok(B.useAgentGift('consult'));
+  assert.equal(B.agentGiftTimes('report'),1);
+  assert.equal(B.useAgentGift('bid-duplicate'),true);
+  assert.equal(B.useAgentGift('bid-duplicate'),false);
+  const fresh=workspace('personal',ls);
+  assert.equal(fresh.agentGiftTimes('consult'),Infinity);
+  assert.equal(fresh.agentGifts().find(x=>x.agentId==='consult').used,0);
+  fresh.acct().agentGifts.forEach(g=>g.expireAt='2026-11-17');
+  assert.equal(fresh.agentGiftTimes('consult'),0);
+  assert.equal(fresh.agentGiftTimes('report'),0);
 });
 
 test('限购与跨周期叠加：企业本自然年已购年付不可再购年付，但可叠加买月付（1次）与无限次加油包', () => {
@@ -49,7 +75,7 @@ test('限购与跨周期叠加：企业本自然年已购年付不可再购年�
   assert.equal(B.planLimitState('month').limited, false);
   const mOrder = B.createPlan('month', 'pro', '机构对公账户');
   assert.equal(mOrder.paid, 4680);
-  assert.equal(mOrder.gift, 936);
+  assert.equal(mOrder.gift, 1404);
   assert.equal(mOrder.expireAt, '2026-12-17');
   // 本自然月已买 1 次月付后再次购买月付被拦截
   assert.equal(B.planLimitState('month').limited, true);
@@ -59,11 +85,11 @@ test('限购与跨周期叠加：企业本自然年已购年付不可再购年�
 
   // 加油包不限次数、赠送不计入开票金额
   const before = B.buckets().recharge;
-  const b1 = B.createBooster('large', '机构对公账户');
-  const b2 = B.createBooster('large', '机构对公账户');
+  const b1 = B.createBooster(400, '机构对公账户');
+  const b2 = B.createBooster(400, '机构对公账户');
   assert.equal(b1.paid, 400);
-  assert.equal(b1.gift, 40);
-  assert.equal(B.buckets().recharge - before, 880);
+  assert.equal(b1.gift, 20);
+  assert.equal(B.buckets().recharge - before, 840);
   const inv = B.submitInvoice([b1.orderNo, b2.orderNo], { title: '示例科技有限公司', titleType: 'company', taxNo: '91440000000000000X' });
   assert.equal(inv.amount, 800);
 });
@@ -72,18 +98,27 @@ test('彩豆加油包支持运营自定义配置并立即生效，旧配置自�
   const ls = storage();
   const B = workspace('personal', ls);
   const cfg = B.loadCfg();
-  cfg.boosters.push({ code: 'xl', name: '超大包', price: 1000, ratio: 15, desc: '按需配置', on: true });
+  cfg.boosters[2].min=900;
+  cfg.boosters[2].ratio=15;
   B.saveCfg(cfg);
-  const o = B.createBooster('xl', '微信支付');
-  assert.equal(o.paid, 1000);
-  assert.equal(o.gift, 150);
-
-  // 旧版配置缺失 cfgVersion=2 时回退到新默认值
+  const o=B.createBooster(1000,'微信支付');
+  assert.equal(o.paid,1000);
+  assert.equal(o.gift,150);
+  assert.equal(B.boosterDef(800).ratio,5);
+  cfg.boosters[2].ratio=12;
+  B.saveCfg(cfg);
+  assert.equal(B.findOrder(o.orderNo).gift,150);
+  assert.equal(B.boosterDef(1000).gift,120);
+  const legacy=storage();
+  legacy.setItem(CFG_KEY,JSON.stringify({cfgVersion:2,login:{on:true,beans:6,cap:60}}));
+  const migrated=workspace('org',legacy);
+  assert.equal(migrated.salePlans('year').length,4);
+  assert.equal(migrated.loadCfg().login.beans,6);
   const ls2 = storage();
   ls2.setItem(CFG_KEY, JSON.stringify({ plans: [] }));
   const B2 = workspace('org', ls2);
   assert.equal(B2.saleBoosters().length, 3);
-  assert.equal(B2.salePlans('month').length, 3);
+  assert.equal(B2.salePlans('month').length, 4);
 });
 
 test('个人仅保留每日登录赠豆（无月度固定赠 50），企业登录不赠豆', () => {
@@ -116,8 +151,8 @@ test('大量小额消费不累积尾差：年付基础版与月付基础版用�
   for (let i = 0; i < 7774; i++) consume(B, 'Y' + i, '2026-11-19 ' + String(10000 + i), { plan: -1 }, yp.orderNo);
   assert.equal(planTotal(B, yp.orderNo), 5980);
 
-  const mp = B.createPlan('month', 'basic', '微信支付'); // 598 得 658
-  for (let i = 0; i < 658; i++) consume(B, 'M' + i, '2026-11-20 ' + String(10000 + i), { plan: -1 }, mp.orderNo);
+  const mp = B.createPlan('month', 'basic', '微信支付'); // 598 得 657.8
+  for (let i = 0; i < 658; i++) consume(B, 'M' + i, '2026-11-20 ' + String(10000 + i), { plan: i===657?-0.8:-1 }, mp.orderNo);
   assert.equal(planTotal(B, mp.orderNo), 598);
 });
 
@@ -175,4 +210,70 @@ test('套餐另赠次数独立于体验次数，按身份使用，扣完不透�
   assert.equal(b.useAgentGift('report','personal'),true);
   assert.equal(workspace('personal',ls).agentGiftTimes('report','personal'),0);
   assert.equal(b.useAgentGift('report','personal'),false);
+});
+
+test('单位套餐按账号数限制使用：主账号默认占席、超限与停用拦截、停用自动释席', () => {
+  const ls = storage();
+  const B = workspace('org', ls);
+  const st0 = B.seatState('org');
+  assert.equal(st0.limit, 2);
+  assert.deepEqual(Array.from(st0.effectiveIds), ['owner', 'zhang']);
+  assert.equal(B.canUsePlan('owner', 'org').allowed, true);
+  assert.equal(B.canUsePlan('zhang', 'org').allowed, true);
+  assert.equal(B.canUsePlan('wang', 'org').allowed, false);
+  assert.equal(B.canUsePlan('wang', 'org').reason, 'unauthorized');
+
+  // 超出 2 人上限拦截；已停用成员不可授权
+  assert.throws(() => B.saveSeatAuth(['owner', 'zhang', 'wang']), /最多可授权 2 个账号/);
+  assert.throws(() => B.saveSeatAuth(['owner', 'wu']), /已停用/);
+
+  // 即使不传 owner 也默认保留主账号占 1 席
+  const st1 = B.saveSeatAuth(['wang']);
+  assert.deepEqual(Array.from(st1.effectiveIds), ['owner', 'wang']);
+  assert.equal(B.canUsePlan('wang', 'org').allowed, true);
+  assert.equal(B.canUsePlan('zhang', 'org').allowed, false);
+
+  // 停用成员自动释席
+  assert.equal(B.releaseSeat('wang'), true);
+  assert.deepEqual(Array.from(B.seatState('org').effectiveIds), ['owner']);
+  assert.equal(B.releaseSeat('owner'), false);
+});
+
+test('多份套餐叠加取最高席位，高档位到期后触发超席暂停，未授权成员不可用套餐彩豆与另赠权益', () => {
+  const ls = storage();
+  const B = workspace('org', ls);
+  // 叠加基础版月付（3 个账号），合并上限升至 3
+  const mp = B.createPlan('month', 'basic', '机构对公账户');
+  assert.equal(mp.accounts, 3);
+  assert.equal(B.planSeatLimit('org'), 3);
+  const st = B.saveSeatAuth(['owner', 'zhang', 'wang']);
+  assert.deepEqual(Array.from(st.effectiveIds), ['owner', 'zhang', 'wang']);
+
+  // 给单位塞入一条年付另赠智能体权益，验证授权与未授权隔离
+  B.acct('org').agentGifts = [{ agentId: 'consult', name: '采购智能咨询助手', unlimited: true, used: 0, orderNo: 'PK20260901102015', expireAt: '2027-08-31' }];
+  assert.equal(B.agentGiftTimes('consult', 'org', 'wang'), Infinity);
+  assert.equal(B.agentGiftTimes('consult', 'org', 'chen'), 0);
+  assert.equal(B.useAgentGift('consult', 'org', 'chen'), false);
+
+  // 未授权成员可用余额排除单位套餐彩豆，仅保留加油包与返利彩豆
+  const availAuth = B.availableBeans('org', 'wang');
+  const availUnauth = B.availableBeans('org', 'chen');
+  assert.equal(availAuth.canUsePlan, true);
+  assert.ok(availAuth.plan > 0);
+  assert.equal(availUnauth.canUsePlan, false);
+  assert.equal(availUnauth.plan, 0);
+  assert.equal(availUnauth.excludedPlan, availAuth.plan);
+  assert.equal(availUnauth.total, availAuth.nonPlan);
+
+  // 模拟 3 席月付到期，仅剩 2 席年付：第 3 人 wang 自动进入超席暂停
+  const mPlan = B.acct('org').plans.find(p => p.cycle === 'month');
+  mPlan.expireAt = '2026-11-17';
+  const stAfter = B.seatState('org');
+  assert.equal(stAfter.limit, 2);
+  assert.equal(stAfter.overLimit, true);
+  assert.equal(stAfter.excessCount, 1);
+  assert.deepEqual(Array.from(stAfter.effectiveIds), ['owner', 'zhang']);
+  assert.equal(B.canUsePlan('wang', 'org').allowed, false);
+  assert.equal(B.canUsePlan('wang', 'org').reason, 'over_limit');
+  assert.equal(B.agentGiftTimes('consult', 'org', 'wang'), 0);
 });

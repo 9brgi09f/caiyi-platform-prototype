@@ -44,6 +44,23 @@
   .save-ok { position: fixed; top: 80px; right: 28px; z-index: 50; padding: 12px 18px; border-radius: 12px; background: #fff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 13px; box-shadow: 0 10px 30px rgba(30,64,175,.15); }
   .table-wrapper { overflow-x: auto; }
   .table th, .table td { white-space: nowrap; }
+  #planRows .pGift,#planRows .pTotal {font-variant-numeric:tabular-nums}
+  #planSection .table td,#planSection .table th {padding:11px 7px}
+  .g-row {display:flex;gap:5px;align-items:center;margin-bottom:5px}
+  .g-row .input {font-size:12px;padding:5px 6px}
+  .g-row .pGa {width:145px}.g-row .pGt{width:58px}.g-row .pMode{width:75px}
+  .g-link {color:#2456d4;background:transparent;border:0;font-size:13px;cursor:pointer;padding:6px}
+  .g-link:hover{text-decoration:underline}
+  #planSection .gift-wrap {padding:10px 12px;border:1px solid #dae5ff;border-radius:12px}
+  .gift-wrap summary {color:#2856ba;cursor:pointer;font-size:13px}
+  .gift-wrap[open] summary {margin-bottom:10px}
+  #planRows .pAud {display:block;width:158px;margin-top:5px;font-size:12px}
+  #planRows .pName {width:158px}
+  #planRows .inline-field {flex-wrap:nowrap}
+  #planRows .pPrice{width:98px}
+  #planRows .pRatio,#planRows .pAccounts{width:66px}
+  #planRows .lock-tip {white-space:normal;display:block;width:60px}
+  #boosterRows input{width:95px}
 </style>
 <script src="../user/bean-plan.js"></script>
 <script src="../agent-taxonomy.js"></script>
@@ -88,29 +105,13 @@
   </div>
 
   <form class="form-section" id="boosterSection" novalidate>
-    <h3 class="form-section-title section-with-action">
-      <span>兑换比例与彩豆加油包</span>
-      <button class="btn btn-sm btn-outline" type="button" id="addBooster">+ 新增加油包</button>
-    </h3>
-    <div class="form-grid" style="margin-bottom:var(--spacing-lg)">
-      <div class="form-item">
-        <label class="form-label">兑换比例</label>
-        <div class="inline-field"><span>1 元 = 1 彩豆</span></div>
-        <span class="form-hint">全平台统一，不单独配置</span>
-      </div>
-      <div class="form-item">
-        <label class="form-label">加油包规则</label>
-        <div class="inline-field"><span>永久有效 · 不限购买次数 · 与套餐叠加</span></div>
-        <span class="form-hint">赠送彩豆四舍五入取整，不开票、不分账</span>
-      </div>
-    </div>
-    <div class="table-wrapper">
-      <table class="table">
-        <thead><tr><th>加油包名称</th><th>价格（元）</th><th>赠送比例</th><th>赠送彩豆</th><th>到账彩豆</th><th>卖点说明</th><th>在售</th><th>操作</th></tr></thead>
-        <tbody id="boosterRows"></tbody>
-      </table>
-    </div>
-    <p class="rule-note">门户定价页与用户工作台按价格从低到高展示在售加油包（最多 <span id="maxBooster"></span> 个）。已有订单的加油包仅可停售、不可删除；配置调整只影响之后的新订单。</p>
+    <h3 class="form-section-title">彩豆加油包</h3>
+    <p style="margin-bottom:14px">1 元 = 1 彩豆，按单笔充值总额匹配一档。用户可输入任意正整数金额，到账彩豆永久有效。</p>
+    <div class="table-wrapper"><table class="table">
+      <thead><tr><th>档位</th><th>起充金额（元）</th><th>适用区间</th><th>赠送比例</th><th>起充到账彩豆</th></tr></thead>
+      <tbody id="boosterRows"></tbody>
+    </table></div>
+    <p class="rule-note">每档从起充金额生效，下一档起点自动确定本档上限。赠送保留两位小数，调整只影响新订单。</p>
   </form>
 
   <form class="form-section" id="planSection" novalidate>
@@ -138,11 +139,11 @@
     </div>
     <div class="table-wrapper">
       <table class="table">
-        <thead><tr><th>套餐名称</th><th>适用对象</th><th id="priceHead">价格（元 / 年）</th><th>赠送比例</th><th>赠送彩豆</th><th id="totalHead">年度总彩豆</th><th>另赠智能体</th><th>热门推荐</th><th>在售</th><th>操作</th></tr></thead>
+        <thead><tr><th>套餐与适用对象</th><th id="priceHead">价格（元 / 年）</th><th>赠送比例</th><th>赠送彩豆</th><th id="totalHead">年度总彩豆</th><th>账号数</th><th>另赠智能体权益</th><th>热门</th><th>在售</th><th>操作</th></tr></thead>
         <tbody id="planRows"></tbody>
       </table>
     </div>
-    <p class="rule-note">企业购买的套餐彩豆由企业全体成员共用，不限制子账号数量；所有档位均可调用全部智能体。单周期在售最多 <span id="maxPlan"></span> 个，已有订单的套餐仅可停售。赠送彩豆四舍五入取整，不开票、不参与开发者分账；另赠智能体次数随套餐发放，与套餐同有效期；开发者分账按批次“未分摊实付 ÷ 未使用彩豆”折算；订单按实付金额开具 6% 增值税发票，售价已含税。</p>
+    <p class="rule-note">单周期最多在售 <span id="maxPlan"></span> 档，每档可另赠多个智能体，选择次数或不限量。另赠权益随套餐到期。赠豆保留两位小数，开票按实付金额。已有订单保留原权益。</p>
   </form>
 
   <form class="form-section" novalidate>
@@ -192,11 +193,37 @@
   function curPlans(){ return editCycle === 'month' ? monthPlans : yearPlans; }
   // 可赠送的智能体：按彩豆计费的智能体（单独计价的不扣彩豆，不能赠送次数）
   var GIFT_AGENTS = (window.CYMarket ? CYMarket.agents : []).filter(function(a){ return a.pv !== null; });
+  GIFT_AGENTS.push({id:'bid-check',name:'投标文件检测'},{id:'bid-duplicate',name:'投标文件查重'});
   function giftCell(p){
-    var g = (p.giftAgents || [])[0];
-    return '<div class="inline-field"><select class="input pGa" style="width:150px" aria-label="另赠智能体"><option value="">不赠送</option>' +
-      GIFT_AGENTS.map(function(a){ return '<option value="' + attr(a.id) + '"' + (g && g.agentId === a.id ? ' selected' : '') + '>' + attr(a.name) + '</option>'; }).join('') +
-      '</select><input class="input pGt" style="width:58px" type="number" min="1" max="99" step="1" value="' + (g ? attr(g.times) : '') + '"' + (g ? '' : ' disabled') + ' aria-label="赠送次数"/><span>次</span></div>';
+    return '<details class="gift-wrap"><summary>'+((p.giftAgents||[]).length?'已选 '+p.giftAgents.length+' 项':'设置权益')+'</summary><div class="gift-list"></div><button type="button" class="g-link add-gift">＋ 添加智能体</button></details>';
+  }
+  function editGifts(tr,p){
+    var list=p.giftAgents||(p.giftAgents=[]), wrap=tr.querySelector('.gift-list');
+    function draw(){
+      tr.querySelector('summary').textContent=list.length?'已选 '+list.length+' 项':'设置权益';
+      wrap.innerHTML=list.map(function(g){
+        return '<div class="g-row"><select class="input pGa" aria-label="另赠智能体"><option value="">请选择智能体</option>'+
+          GIFT_AGENTS.map(function(a){return '<option value="'+attr(a.id)+'"'+(a.id===g.agentId?' selected':'')+'>'+attr(a.name)+'</option>';}).join('')+
+          '</select><select class="input pMode" aria-label="权益类型"><option value="times">按次数</option><option value="unlimited"'+(g.unlimited?' selected':'')+'>不限量</option></select>'+
+          '<input type="number" class="input pGt" min="1" max="99" step="1" aria-label="赠送次数" value="'+attr(g.times??1)+'"'+(g.unlimited?' hidden disabled':'')+'>'+
+          '<button type="button" class="g-link remove-gift" aria-label="移除该项">移除</button></div>';
+      }).join('');
+      wrap.querySelectorAll('.g-row').forEach(function(row,i){
+        var g=list[i], n=row.querySelector('.pGt');
+        row.querySelector('.pGa').onchange=function(){
+          var a=GIFT_AGENTS.find(x=>x.id===this.value);
+          g.agentId=a?.id||'';g.name=a?.name||'';
+        };
+        row.querySelector('.pMode').onchange=function(){
+          n.hidden=n.disabled=g.unlimited=this.value==='unlimited';
+          if(!g.unlimited) g.times=Number(n.value);
+        };
+        n.oninput=function(){g.times=Number(n.value);};
+        row.querySelector('.remove-gift').onclick=function(){list.splice(i,1);draw();};
+      });
+    }
+    tr.querySelector('.add-gift').onclick=function(){list.push({agentId:'',name:'',times:1});draw();wrap.lastElementChild.querySelector('select').focus();};
+    draw();
   }
   // 比较配置是否有改动：去掉修改记录，按键名排序后序列化（避免字段顺序不同被误判为改动）
   function cfgKey(c){
@@ -212,57 +239,44 @@
   function validItem(p){ return validNum(Number(p.price), 1, 9999999) && validNum(Number(p.ratio), 0, 100); }
 
   function fill(){
-    boosters = cfg.boosters.slice().sort(function(a,b){return a.price-b.price;}).map(function(x){ return Object.assign({}, x); });
-    yearPlans = cfg.yearPlans.slice().sort(function(a,b){return a.price-b.price;}).map(function(x){ return Object.assign({}, x); });
-    monthPlans = cfg.monthPlans.slice().sort(function(a,b){return a.price-b.price;}).map(function(x){ return Object.assign({}, x); });
+    boosters = cfg.boosters.slice().sort(function(a,b){return a.min-b.min;}).map(function(x){ return JSON.parse(JSON.stringify(x)); });
+    yearPlans = cfg.yearPlans.slice().sort(function(a,b){return a.price-b.price;}).map(function(x){ return JSON.parse(JSON.stringify(x)); });
+    monthPlans = cfg.monthPlans.slice().sort(function(a,b){return a.price-b.price;}).map(function(x){ return JSON.parse(JSON.stringify(x)); });
     $('lOn').checked = !!(cfg.login && cfg.login.on);
     $('lBeans').value = cfg.login ? cfg.login.beans : 5;
     $('lCap').value = cfg.login ? cfg.login.cap : 50;
-    $('maxBooster').textContent = B.MAX_ON_SALE;
     $('maxPlan').textContent = B.MAX_ON_SALE;
     renderBoosters();
     renderPlanSection();
     renderHist();
   }
 
+  function validTiers(){
+    return boosters.every(function(b,i){
+      return validNum(b.min,1,9999999)&&validNum(b.ratio,0,100)&&
+        (i===0?b.min===1:b.min>boosters[i-1].min && b.ratio>=boosters[i-1].ratio);
+    });
+  }
   function renderBoosters(){
-    $('boosterRows').innerHTML = boosters.length ? boosters.map(function(b, i){
-      var locked = !!sold.boosters[b.code];
-      return '<tr data-bi="'+i+'">' +
-        '<td><input class="input bName" style="width:110px" type="text" maxlength="10" value="'+attr(b.name)+'" aria-label="加油包名称"/></td>' +
-        '<td><input class="input bPrice" style="width:96px" type="number" min="1" step="1" value="'+attr(b.price)+'" aria-label="加油包价格"/></td>' +
-        '<td><div class="inline-field"><input class="input bRatio" style="width:72px" type="number" min="0" max="100" step="1" value="'+attr(b.ratio)+'" aria-label="加油包赠送比例"/><span>%</span></div></td>' +
-        '<td class="bGift"></td><td class="bTotal"></td>' +
-        '<td><input class="input bDesc" style="width:160px" type="text" maxlength="20" value="'+attr(b.desc||'')+'" aria-label="卖点说明"/></td>' +
-        '<td><label class="inline-field"><input type="checkbox" class="bOn"'+(b.on?' checked':'')+' aria-label="在售"/></label></td>' +
-        '<td>'+(locked?'<span class="lock-tip">已有订单，仅可停售</span>':'<button class="btn btn-sm btn-outline bDel" type="button">删除</button>')+'</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="empty-cell">暂无加油包，用户端不展示加油包</td></tr>';
-
-    $('boosterRows').querySelectorAll('tr[data-bi]').forEach(function(tr){
-      var b = boosters[+tr.dataset.bi];
-      tr.querySelector('.bName').addEventListener('input', function(){ b.name = this.value; });
-      tr.querySelector('.bPrice').addEventListener('input', function(){ b.price = Number(this.value); previewBoosters(); });
-      tr.querySelector('.bRatio').addEventListener('input', function(){ b.ratio = Number(this.value); previewBoosters(); });
-      tr.querySelector('.bDesc').addEventListener('input', function(){ b.desc = this.value; });
-      tr.querySelector('.bOn').addEventListener('change', function(){ b.on = this.checked; });
-      var del = tr.querySelector('.bDel');
-      if(del) del.addEventListener('click', function(){ boosters.splice(+tr.dataset.bi, 1); renderBoosters(); });
+    var rows=$('boosterRows');
+    rows.innerHTML=boosters.map(function(b,i){
+      return '<tr><td>'+attr(b.name)+'</td><td><input class="input bMin" aria-label="'+attr(b.name)+'起充金额" type="number" min="1" step="1" value="'+b.min+'"'+(!i?' disabled':'')+'></td><td class="bRange"></td>'+
+        '<td><input class="input bRatio" type="number" min="0" max="100" step="1" aria-label="'+attr(b.name)+'赠送比例" value="'+b.ratio+'"> %</td><td class="bTotal"></td></tr>';
+    }).join('');
+    function preview(){
+      var tiers=validTiers()?B.saleBoosters({boosters:boosters}):[];
+      Array.from(rows.rows).forEach(function(row,i){
+        var t=tiers[i];
+        row.querySelector('.bRange').textContent=t?t.range:'请检查配置';
+        row.querySelector('.bTotal').textContent=t?B.fmtBeans(B.boosterDef(t.min,{boosters:boosters}).total):'—';
+      });
+    }
+    Array.from(rows.rows).forEach(function(row,i){
+      row.querySelector('.bMin').oninput=function(){boosters[i].min=this.valueAsNumber;preview();};
+      row.querySelector('.bRatio').oninput=function(){boosters[i].ratio=this.valueAsNumber;preview();};
     });
-    previewBoosters();
+    preview();
   }
-  function previewBoosters(){
-    $('boosterRows').querySelectorAll('tr[data-bi]').forEach(function(tr){
-      var b = boosters[+tr.dataset.bi], v = validItem(b) ? B.boosterView(b) : null;
-      tr.querySelector('.bGift').textContent = v ? B.fmtInt(v.gift) : '—';
-      tr.querySelector('.bTotal').textContent = v ? B.fmtInt(v.total) : '—';
-    });
-  }
-  $('addBooster').addEventListener('click', function(){
-    boosters.push({ code: 'b' + Date.now().toString(36), name: '', price: '', ratio: 0, desc: '', on: false });
-    renderBoosters();
-    var inputs = $('boosterRows').querySelectorAll('.bName');
-    if(inputs.length) inputs[inputs.length - 1].focus();
-  });
 
   function renderPlanSection(){
     var isYear = editCycle === 'year';
@@ -283,11 +297,12 @@
     $('planRows').innerHTML = list.length ? list.map(function(p, i){
       var locked = !!(sold.plans[editCycle] && sold.plans[editCycle][p.tier]);
       return '<tr data-pi="'+i+'">' +
-        '<td><input class="input pName" style="width:104px" type="text" maxlength="10" value="'+attr(p.name)+'" aria-label="套餐名称"/></td>' +
-        '<td><input class="input pAud" style="width:172px" type="text" maxlength="18" value="'+attr(p.audience||'')+'" aria-label="适用对象"/></td>' +
-        '<td><input class="input pPrice" style="width:104px" type="number" min="1" step="1" value="'+attr(p.price)+'" aria-label="套餐价格"/></td>' +
-        '<td><div class="inline-field"><input class="input pRatio" style="width:72px" type="number" min="0" max="100" step="1" value="'+attr(p.ratio)+'" aria-label="赠送比例"/><span>%</span></div></td>' +
+        '<td><input class="input pName" type="text" maxlength="10" value="'+attr(p.name)+'" aria-label="套餐名称"/>' +
+        '<input class="input pAud" type="text" maxlength="18" value="'+attr(p.audience||'')+'" aria-label="适用对象"/></td>' +
+        '<td><input class="input pPrice" type="number" min="1" step="1" value="'+attr(p.price)+'" aria-label="套餐价格"/></td>' +
+        '<td><div class="inline-field"><input class="input pRatio" type="number" min="0" max="100" step="1" value="'+attr(p.ratio)+'" aria-label="赠送比例"/><span>%</span></div></td>' +
         '<td class="pGift"></td><td class="pTotal"></td>' +
+        '<td><input class="input pAccounts" type="number" min="1" step="1" value="'+attr(p.accounts)+'" aria-label="套餐账号数"/></td>'+
         '<td>'+giftCell(p)+'</td>' +
         '<td><label class="inline-field"><input type="checkbox" class="pHot"'+(p.hot?' checked':'')+' aria-label="热门推荐"/></label></td>' +
         '<td><label class="inline-field"><input type="checkbox" class="pOn"'+(p.on?' checked':'')+' aria-label="在售"/></label></td>' +
@@ -307,14 +322,8 @@
         renderPlanSection();
       });
       tr.querySelector('.pOn').addEventListener('change', function(){ p.on = this.checked; });
-      var ga = tr.querySelector('.pGa'), gt = tr.querySelector('.pGt');
-      var syncGift = function(){
-        var a = GIFT_AGENTS.filter(function(x){ return x.id === ga.value; })[0];
-        gt.disabled = !a;
-        p.giftAgents = a ? [{ agentId: a.id, name: a.name, times: Number(gt.value) }] : [];
-      };
-      ga.addEventListener('change', function(){ if (ga.value && !gt.value) gt.value = 1; syncGift(); });
-      gt.addEventListener('input', syncGift);
+      tr.querySelector('.pAccounts').oninput=function(){p.accounts=Number(this.value);};
+      editGifts(tr,p);
       var del = tr.querySelector('.pDel');
       if(del) del.addEventListener('click', function(){ list.splice(idx, 1); renderPlanSection(); });
     });
@@ -324,8 +333,8 @@
     var list = curPlans();
     $('planRows').querySelectorAll('tr[data-pi]').forEach(function(tr){
       var p = list[+tr.dataset.pi], v = validItem(p) ? B.planView(p, editCycle) : null;
-      tr.querySelector('.pGift').textContent = v ? B.fmtInt(v.gift) : '—';
-      tr.querySelector('.pTotal').textContent = v ? B.fmtInt(v.total) : '—';
+      tr.querySelector('.pGift').textContent = v ? B.fmtBeans(v.gift) : '—';
+      tr.querySelector('.pTotal').textContent = v ? B.fmtBeans(v.total) : '—';
     });
   }
 
@@ -335,7 +344,7 @@
     t.addEventListener('click', function(){ editCycle = t.dataset.cycle; renderPlanSection(); });
   });
   $('addPlan').addEventListener('click', function(){
-    curPlans().push({ tier: 'p' + Date.now().toString(36), name: '', audience: '', price: '', ratio: 0, hot: false, on: false, perks: [] });
+    curPlans().push({ tier: 'p' + Date.now().toString(36), name: '', audience: '', price: '', ratio: 0, hot: false, on: false, accounts:1, giftAgents:[], perks: [] });
     renderPlanSection();
     var inputs = $('planRows').querySelectorAll('.pName');
     if(inputs.length) inputs[inputs.length - 1].focus();
@@ -369,11 +378,15 @@
 
   $('saveBtn').addEventListener('click', function(){
     var m;
-    if((m = validateList(boosters, '彩豆加油包'))) return err(m);
+    if(!validTiers()) return err('加油包起充金额须为递增的正整数，赠送比例须在 0 至 100 之间且不递减。');
     if((m = validateList(yearPlans, '年付套餐'))) return err(m);
     if((m = validateList(monthPlans, '月付套餐'))) return err(m);
-    var badGift = yearPlans.concat(monthPlans).filter(function(p){ return (p.giftAgents || []).some(function(g){ return !validNum(Number(g.times), 1, 99); }); })[0];
-    if(badGift) return err('套餐“' + badGift.name + '”的另赠智能体次数须为 1–99 的整数。');
+    for (var p of yearPlans.concat(monthPlans)){
+      var gifts=p.giftAgents||[];
+      if(!Number.isSafeInteger(p.accounts)||p.accounts<1) return err(p.name+'账号数须为正整数。');
+      if(gifts.some(g=>!g.agentId || (!g.unlimited && !validNum(g.times,1,99)))) return err(p.name+'请选择赠送智能体并填写 1 至 99 的整数次数，或选择不限量。');
+      if(new Set(gifts.map(g=>g.agentId)).size!==gifts.length) return err(p.name+'内不能重复赠送同一智能体。');
+    }
     if(!validNum(cycleMeta.year.validity, 1, 36)) return err('年付套餐有效期须为 1–36 的整数月。');
     if(!validNum(cycleMeta.month.validity, 1, 12)) return err('月付套餐有效期须为 1–12 的整数月。');
     if(!validNum(cycleMeta.year.limit, 1, 12) || !validNum(cycleMeta.month.limit, 1, 12)) return err('周期限购次数须为 1–12 的整数。');
@@ -382,12 +395,10 @@
     if(lc < lb) return err('登录赠豆每月上限不能小于每日赠送数量。');
     err('');
 
-    cfg.boosters = boosters.slice().sort(function(a,b){return a.price-b.price;}).map(function(b){
-      return { code: b.code, name: b.name, price: Number(b.price), ratio: Number(b.ratio), desc: String(b.desc||'').trim(), on: !!b.on };
-    });
+    cfg.boosters = boosters.map(b=>Object.assign({},b));
     var normPlans = function(arr){
       return arr.slice().sort(function(a,b){return a.price-b.price;}).map(function(p){
-        return { tier: p.tier, name: p.name, audience: String(p.audience||'').trim(), price: Number(p.price), ratio: Number(p.ratio), hot: !!p.hot, on: !!p.on, perks: p.perks || [], giftAgents: B.normGiftAgents(p.giftAgents) };
+        return { tier: p.tier, accounts:p.accounts, name: p.name, audience: String(p.audience||'').trim(), price: Number(p.price), ratio: Number(p.ratio), hot: !!p.hot, on: !!p.on, perks: p.perks || [], giftAgents: B.normGiftAgents(p.giftAgents) };
       });
     };
     cfg.yearPlans = normPlans(yearPlans);
